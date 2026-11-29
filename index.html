@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=15">
+<link rel="stylesheet" href="assets/site.css?v=16">
 <link rel="stylesheet" href="assets/login.css?v=4">
 </head>
 <body>
@@ -39,8 +39,9 @@
       <a href="#process">كيف نعمل</a>
       <a href="#pricing">الأسعار</a>
       <a href="#contact">تواصل معنا</a>
+      <a href="https://bot.shafqmedia.com/">شفق بوت</a>
     </nav>
-    <div class="nav-act"><a class="login-n team-login" href="?next=team" data-team-entry>دخول الفريق</a><a class="login-n" href="?login=1" data-site-login>تسجيل الدخول</a><button class="login-n" type="button" data-sign-out hidden>تسجيل الخروج</button></div>
+    <div class="nav-act"><a class="login-n team-login" href="shafq-app/">دخول الفريق</a><a class="login-n" href="?login=1" data-site-login>تسجيل الدخول</a><button class="login-n" type="button" data-sign-out hidden>تسجيل الخروج</button></div>
     <button class="burger" id="burger" aria-label="فتح القائمة" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 </header>
@@ -50,7 +51,8 @@
   <a href="#process">كيف نعمل</a>
   <a href="#pricing">الأسعار</a>
   <a href="#contact">تواصل معنا</a>
-  <a href="?next=team" data-team-entry>دخول الفريق</a>
+  <a href="https://bot.shafqmedia.com/">شفق بوت</a>
+  <a href="shafq-app/">دخول الفريق</a>
   <a href="?login=1" data-site-login>تسجيل الدخول</a>
   <a href="./" data-sign-out hidden>تسجيل الخروج</a>
 </div>
@@ -66,19 +68,6 @@
       <a class="btn btn-p" href="#services" data-alt-work>شاهد خدماتنا</a>
     </div>
     <p id="bot-status" role="status" hidden></p>
-    <div id="team-status" class="team-status" hidden>
-      <p id="team-message" role="status" tabindex="-1"></p>
-      <a class="btn btn-o" href="shafq-app/?legacy=1">الدخول برقم الحساب القديم</a>
-    </div>
-  </div>
-</section>
-
-<section id="app-shortcut" class="portal-app" hidden aria-label="تطبيق شفق">
-  <div class="wrap">
-    <a class="card hov portal-app-link" href="shafq-app/">
-      <span><span class="t">لوحة شفق</span><span class="d">افتح التطبيق لمتابعة شغلك حسب صلاحيات حسابك.</span></span>
-      <span class="btn btn-p">فتح التطبيق</span>
-    </a>
   </div>
 </section>
 
@@ -249,7 +238,6 @@
         <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128">
         <button type="submit">دخول</button>
         <div class="code-actions"><button class="secondary" type="button" data-mode="signup">إنشاء حساب</button><button class="secondary" type="button" data-mode="recover">تعيين أو استعادة كلمة المرور</button></div>
-        <a href="shafq-app/?legacy=1" id="legacy-team-login" class="secondary" hidden>الدخول برقم الحساب القديم</a>
       </form>
       <form method="post" id="signup-form" hidden>
         <label for="full-name">الاسم والكنية</label>
@@ -299,10 +287,10 @@
     </div>
 </dialog>
 <script src="shafq-app/config.js"></script>
-<script src="shafq-app/server.js?v=4"></script>
+<script src="assets/site-server.js?v=1"></script>
 <script src="assets/phone-countries.js"></script>
-<script src="assets/login.js?v=8"></script>
-<script src="assets/portal.js?v=9"></script>
+<script src="assets/login.js?v=9"></script>
+<script src="assets/portal.js?v=10"></script>
 <script src="assets/site.js?v=8"></script>
 </body>
 </html>

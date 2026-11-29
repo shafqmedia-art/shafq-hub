@@ -3,7 +3,7 @@
   'use strict';
   var CFG = window.SHAFQ_CONFIG || {};
   var URL_ = (CFG.serverUrl || '').replace(/\/+$/, ''), KEY = CFG.serverKey || '';
-  var SKEY = 'shafq.srv.session', DOMAIN = CFG.loginDomain || 'shafq.art';
+  var SKEY = 'shafq.srv.team-session', DOMAIN = CFG.loginDomain || 'shafq.art';
   var TABLES = { users: 'profiles', clients: 'clients', tasks: 'tasks', moves: 'moves', debts: 'debts', items: 'items' };
   var noItems = false;
   var LOCAL_ONLY = ['pass', 'salt', 'created_at'];
@@ -113,77 +113,21 @@
     digits: digits,
     hasManager: function () { return raw('POST', '/rest/v1/rpc/has_manager', {}, { anon: true }); },
     signIn: function (phone, pass) { return raw('POST', '/auth/v1/token?grant_type=password', { email: email(phone), password: pass }, { anon: true }).then(setSess); },
-    signInWithEmail: function (address, password) {
-      return raw('POST', '/auth/v1/token?grant_type=password', { email: address, password: password }, { anon: true }).then(setSess);
+    requestEmailCode: function (address) {
+      return raw('POST', '/auth/v1/otp', { email: address, create_user: false }, { anon: true });
     },
-    signUpWithEmail: function (address, password, profile) {
-      return raw('POST', '/auth/v1/signup', { email: address, password: password, data: profile }, { anon: true }).then(function (result) {
-        if (result && result.access_token) {
-          setSess(result);
-          return true;
-        }
-        return false;
-      });
-    },
-    claimSiteAccess: function () {
-      return call('POST', '/rest/v1/rpc/shafq_claim_site_access', {}).catch(function (error) {
-        // The site can authenticate while the access-management migration is pending.
-        if (error.status !== 404) throw error;
-      });
-    },
-    verifiedSiteUser: function () {
-      if (!sess || !sess.user_id) return Promise.resolve(null);
-      return call('GET', '/auth/v1/user').then(function (user) {
-        return sess && user && !user.is_anonymous && user.id === sess.user_id &&
-          user.email && user.email_confirmed_at ? user : null;
-      });
-    },
-    currentAccessToken: function () {
-      return this.verifiedSiteUser().then(function (user) {
-        return user && sess && user.id === sess.user_id ? sess.access_token : null;
-      });
-    },
-    siteProfile: function () {
-      var id = sess && sess.user_id;
-      if (!id) return Promise.resolve(null);
-      return call('GET', '/rest/v1/profiles?select=id,active,role,name&id=eq.' + encodeURIComponent(id)).then(function (rows) {
-        return sess && sess.user_id === id && Array.isArray(rows) ? rows.find(function (row) {
-          return row.id === id && row.active === true;
-        }) || null : null;
-      });
-    },
-    payRequest: async function (method, form) {
-      var token = await this.currentAccessToken();
-      if (!token) {
-        var error = new Error('سجّل الدخول لإكمال الطلب.');
-        error.status = 401;
-        throw error;
-      }
-      var response = await fetch(URL_ + '/functions/v1/pay' + (method === 'GET' ? '?details=1' : ''), {
-        method: method,
-        headers: { apikey: KEY, Authorization: 'Bearer ' + token },
-        body: form,
-        cache: 'no-store'
-      });
-      var result = await response.json().catch(function () { return {}; });
-      if (!response.ok || !result.ok) {
-        var failure = new Error(result.error || 'تعذّر إكمال الطلب. جرّب مرة ثانية.');
-        failure.status = response.status;
-        throw failure;
-      }
-      return result;
-    },
-    requestEmailCode: function (address, createAccount) {
-      return raw('POST', '/auth/v1/otp', { email: address, create_user: createAccount === true }, { anon: true });
-    },
-    verifiedEmailSession: function () { return this.verifiedSiteUser().then(Boolean); },
-    verifyEmailCode: function (address, token, type) {
-      return raw('POST', '/auth/v1/verify', { email: address, token: token, type: type || 'email' }, { anon: true }).then(function (r) {
+    verifyEmailCode: function (address, token) {
+      return raw('POST', '/auth/v1/verify', { email: address, token: token, type: 'email' }, { anon: true }).then(function (r) {
         if (!r || !r.access_token || !r.user || !r.user.id) throw new Error('Invalid session');
         setSess(r);
       });
     },
-    activeProfile: function () { return this.siteProfile().then(Boolean); },
+    activeProfile: function () {
+      if (!sess || !sess.user_id) return Promise.resolve(false);
+      return call('GET', '/rest/v1/profiles?select=id,active&id=eq.' + encodeURIComponent(sess.user_id)).then(function (rows) {
+        return Array.isArray(rows) && rows.some(function (row) { return row.id === sess.user_id && row.active === true; });
+      });
+    },
     // keep=false: إنشاء حساب لعضو الفريق دون تبديل جلسة المدير
     signUp: function (phone, pass, keep) {
       return raw('POST', '/auth/v1/signup', { email: email(phone), password: pass }, { anon: true }).then(function (r) {
@@ -207,14 +151,27 @@
         throw e;
       });
     },
-    setLoginEmail: function (profileId, address) {
-      return call('POST', '/functions/v1/link-login-email', { profileId: profileId, email: address });
-    },
     auditLog: function () { return call('GET', '/rest/v1/audit_log?select=at,actor_name,tbl,op,summary&order=id.desc&limit=60'); },
     rpc: function (name, body) { return call('POST', '/rest/v1/rpc/' + name, body || {}); },
     upload: function (bucket, path, blob) {
       var go = function () { return fetch(URL_ + '/storage/v1/object/' + bucket + '/' + String(path).split('/').map(encodeURIComponent).join('/'), { method: 'POST', headers: { apikey: KEY, Authorization: 'Bearer ' + sess.access_token, 'Content-Type': blob.type || 'application/octet-stream', 'x-upsert': 'true', 'cache-control': '3600' }, body: blob }).then(function (res) { if (!res.ok) return res.text().then(function (t) { var er = new Error('تعذر رفع الملف (' + res.status + ')' + (/bucket/i.test(t) ? ': شغّل ملف 11-plan-pages.sql أول' : '')); er.status = res.status; throw er; }); return URL_ + '/storage/v1/object/public/' + bucket + '/' + String(path).split('/').map(encodeURIComponent).join('/'); }, function () { throw new Error('تعذر الاتصال بالسيرفر. تحقق من الإنترنت.'); }); };
       return (sess && sess.exp - Date.now() < 60000 ? refresh() : Promise.resolve()).then(go);
+    },
+    planAssetUrl: function (source) {
+      var url = new URL(source, URL_);
+      var storage = new URL(URL_);
+      var prefix = '/storage/v1/object/public/plan-files/';
+      if (url.origin !== storage.origin || url.pathname.indexOf(prefix) !== 0 || url.search || url.hash) {
+        return Promise.reject(new Error('مسار مرفق الخطة غير مدعوم.'));
+      }
+      var path = url.pathname.slice(prefix.length);
+      return call('POST', '/storage/v1/object/sign/plan-files/' + path, { expiresIn: 300 }).then(function (r) {
+        var signed = new URL('/storage/v1' + r.signedURL, storage);
+        if (signed.origin !== storage.origin || signed.pathname.indexOf('/storage/v1/object/sign/plan-files/') !== 0) {
+          throw new Error('تعذر تجهيز رابط المرفق.');
+        }
+        return signed.href;
+      });
     },
     receiptUrl: function (path) { return call('POST', '/storage/v1/object/sign/receipts/' + String(path).split('/').map(encodeURIComponent).join('/'), { expiresIn: 300 }).then(function (r) { return URL_ + '/storage/v1' + r.signedURL; }); },
     notify: function (items) { if (!sess) return Promise.resolve(null); return call('POST', '/functions/v1/push', { action: 'notify', items: items }).catch(function () { return null; }); },

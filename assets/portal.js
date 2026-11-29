@@ -4,32 +4,19 @@
   var server = window.SHAFQ_SERVER;
   var login = window.SHAFQ_LOGIN;
   var user = null;
-  var authVersion = 0;
   var signingOut = false;
   var params = new URLSearchParams(location.search);
   var openingBot = false;
   var status = document.getElementById('bot-status');
-  var teamStatus = document.getElementById('team-status');
-  var teamMessage = document.getElementById('team-message');
 
-  async function showUser(account) {
-    var version = ++authVersion;
+  function showUser(account) {
     user = account;
     document.querySelectorAll('[data-site-login], [data-sign-out]').forEach(function (action) {
       action.hidden = action.hasAttribute('data-sign-out') ? !account : !!account;
     });
     document.getElementById('contact-login').hidden = !!account;
     document.getElementById('cform').hidden = !account;
-    document.getElementById('app-shortcut').hidden = true;
-    if (!account) return;
-    try {
-      await server.claimSiteAccess();
-      var profile = await server.siteProfile();
-      if (version !== authVersion || !profile) return;
-      document.getElementById('app-shortcut').hidden = false;
-    } catch (_) {
-      // Public browsing continues if the private app profile is unavailable.
-    }
+
   }
 
   async function session() {
@@ -51,7 +38,7 @@
       return;
     }
     if (user) showUser(null);
-    login.open(next, next === openTeam);
+    login.open(next);
   }
 
   async function sendToBot() {
@@ -80,25 +67,6 @@
     }
   }
 
-  async function openTeam() {
-    teamStatus.hidden = true;
-    try {
-      await server.claimSiteAccess();
-      var profile = await server.siteProfile();
-      if (signingOut) return;
-      if (profile && (profile.role === 'manager' || profile.role === 'member')) {
-        location.assign('shafq-app/');
-        return;
-      }
-      teamMessage.textContent = 'هالإيميل غير مرتبط بحساب فريق نشط. إذا كان حسابك القديم برقم الموبايل، فيك تدخل منه.';
-    } catch (_) {
-      if (signingOut) return;
-      teamMessage.textContent = 'تعذّر التحقق من صلاحية دخول الفريق. جرّب مرة ثانية.';
-    }
-    teamStatus.hidden = false;
-    teamMessage.focus();
-  }
-
   function signOut(event) {
     event.preventDefault();
     if (signingOut) return;
@@ -110,11 +78,10 @@
   document.addEventListener('shafq:signin', function (event) { showUser(event.detail); });
   document.querySelectorAll('[data-sign-out]').forEach(function (action) { action.addEventListener('click', signOut); });
   document.addEventListener('click', function (event) {
-    var action = event.target.closest('[data-site-login], [data-team-entry], [data-direct-contact], a[href^="request/index.html"]');
+    var action = event.target.closest('[data-site-login], [data-direct-contact], a[href^="request/index.html"]');
     if (!action) return;
     event.preventDefault();
-    if (action.hasAttribute('data-team-entry')) requireSession(openTeam);
-    else if (action.hasAttribute('data-site-login')) requireSession();
+    if (action.hasAttribute('data-site-login')) requireSession();
     else requireSession(function () { location.assign(action.dataset.directContact || action.href); });
   });
 
@@ -129,27 +96,25 @@
     if (event.persisted) location.reload();
   });
 
+  var teamView = params.get('view') || '';
+  if (params.get('next') === 'team' || /^#\/[a-z0-9/_%.-]{0,240}$/i.test(teamView)) {
+    location.replace('shafq-app/' + (/^#\/[a-z0-9/_%.-]{0,240}$/i.test(teamView) ? teamView : ''));
+    return;
+  }
+
   session().then(function (account) {
     if (account && !user && !signingOut) showUser(account);
     var next = params.get('next');
     var service = params.get('s') || '';
-    var view = params.get('view') || '';
     var action;
     if (next === 'bot') action = sendToBot;
-    if (next === 'team') action = openTeam;
     if (next === 'request') action = function () {
       location.replace('request/index.html' + (service ? '?s=' + encodeURIComponent(service) : ''));
-    };
-    if (/^#\/[a-z0-9/_%.-]{0,240}$/i.test(view)) action = async function () {
-      try {
-        await server.claimSiteAccess();
-        if (await server.activeProfile()) location.replace('shafq-app/' + view);
-      } catch (_) {}
     };
     if (action || params.has('login')) {
       history.replaceState(null, '', location.pathname + location.hash);
       if (account) { if (action) action(); }
-      else login.open(action, action === openTeam);
+      else login.open(action);
     }
   });
 })();
