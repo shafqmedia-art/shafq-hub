@@ -7,9 +7,10 @@
   var authVersion = 0;
   var signingOut = false;
   var params = new URLSearchParams(location.search);
-  var bot = document.getElementById('bot-entry');
+  var openingBot = false;
   var status = document.getElementById('bot-status');
   var teamStatus = document.getElementById('team-status');
+  var teamMessage = document.getElementById('team-message');
 
   async function showUser(account) {
     var version = ++authVersion;
@@ -19,20 +20,13 @@
     });
     document.getElementById('contact-login').hidden = !!account;
     document.getElementById('cform').hidden = !account;
-    document.getElementById('bot-account').hidden = !account;
     document.getElementById('app-shortcut').hidden = true;
-    var name = document.getElementById('bot-name');
-    var email = document.getElementById('bot-email');
-    var metadata = account && account.user_metadata;
-    name.textContent = metadata && typeof metadata.full_name === 'string' ? metadata.full_name.trim().slice(0, 120) : '';
-    email.textContent = account ? account.email : '';
     if (!account) return;
     try {
       await server.claimSiteAccess();
       var profile = await server.siteProfile();
       if (version !== authVersion || !profile) return;
       document.getElementById('app-shortcut').hidden = false;
-      if (!name.textContent) name.textContent = profile.name || '';
     } catch (_) {
       // Public browsing continues if the private app profile is unavailable.
     }
@@ -57,12 +51,12 @@
       return;
     }
     if (user) showUser(null);
-    login.open(next);
+    login.open(next, next === openTeam);
   }
 
   async function sendToBot() {
-    if (bot.getAttribute('aria-busy') === 'true') return;
-    bot.setAttribute('aria-busy', 'true');
+    if (openingBot) return;
+    openingBot = true;
     status.hidden = false;
     status.textContent = 'جارٍ فتح شفق بوت…';
     try {
@@ -82,7 +76,7 @@
     } catch (_) {
       status.textContent = 'تعذّر فتح شفق بوت. جرّب مرة ثانية.';
     } finally {
-      bot.removeAttribute('aria-busy');
+      openingBot = false;
     }
   }
 
@@ -96,13 +90,13 @@
         location.assign('shafq-app/');
         return;
       }
-      teamStatus.textContent = 'هذا الحساب ما عنده صلاحية دخول الفريق. تواصل مع مدير شفق لربط إيميلك.';
+      teamMessage.textContent = 'هالإيميل غير مرتبط بحساب فريق نشط. إذا كان حسابك القديم برقم الموبايل، فيك تدخل منه.';
     } catch (_) {
       if (signingOut) return;
-      teamStatus.textContent = 'تعذّر التحقق من صلاحية دخول الفريق. جرّب مرة ثانية.';
+      teamMessage.textContent = 'تعذّر التحقق من صلاحية دخول الفريق. جرّب مرة ثانية.';
     }
     teamStatus.hidden = false;
-    teamStatus.focus();
+    teamMessage.focus();
   }
 
   function signOut(event) {
@@ -116,11 +110,10 @@
   document.addEventListener('shafq:signin', function (event) { showUser(event.detail); });
   document.querySelectorAll('[data-sign-out]').forEach(function (action) { action.addEventListener('click', signOut); });
   document.addEventListener('click', function (event) {
-    var action = event.target.closest('[data-site-login], [data-open-bot], [data-team-entry], [data-direct-contact], a[href^="request/index.html"]');
+    var action = event.target.closest('[data-site-login], [data-team-entry], [data-direct-contact], a[href^="request/index.html"]');
     if (!action) return;
     event.preventDefault();
-    if (action.hasAttribute('data-open-bot')) requireSession(sendToBot);
-    else if (action.hasAttribute('data-team-entry')) requireSession(openTeam);
+    if (action.hasAttribute('data-team-entry')) requireSession(openTeam);
     else if (action.hasAttribute('data-site-login')) requireSession();
     else requireSession(function () { location.assign(action.dataset.directContact || action.href); });
   });
@@ -156,7 +149,7 @@
     if (action || params.has('login')) {
       history.replaceState(null, '', location.pathname + location.hash);
       if (account) { if (action) action(); }
-      else login.open(action);
+      else login.open(action, action === openTeam);
     }
   });
 })();

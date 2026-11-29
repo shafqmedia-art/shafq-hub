@@ -76,9 +76,10 @@
   }
 
   window.SHAFQ_LOGIN = {
-    open: function (next) {
+    open: function (next, team) {
       if (dialog.open) return;
       continuation = next;
+      document.getElementById('legacy-team-login').hidden = !team;
       show('login');
     }
   };

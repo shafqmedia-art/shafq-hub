@@ -62,7 +62,7 @@
     $('#wgrid').innerHTML = list.map(function (p) { return itemHtml(p[0], p[1]); }).join('');
   }
   function initWorks() {
-    if (!WORKS.length) { var b = $('[data-alt-work]'); if (b) b.hidden = true; return; }
+    if (!WORKS.length) return;
     $('#work').hidden = false;
     $$('[data-work-link]').forEach(function (a) { a.hidden = false; });
     var b = $('[data-alt-work]'); if (b) { b.textContent = 'شاهد أعمالنا'; b.href = '#work'; }

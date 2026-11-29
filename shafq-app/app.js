@@ -5,6 +5,7 @@
   var KEY = 'shafq.db.v1', SKEY = 'shafq.session', TKEY = 'shafq.theme';
   var SRV = window.SHAFQ_SERVER, ONLINE = !!(SRV && SRV.enabled);
   var state = { ready: !ONLINE, needSetup: false, err: '' };
+  var legacyLogin = ONLINE && new URLSearchParams(location.search).get('legacy') === '1';
   var LOGO_W = 'icons/logo-white.png', LOGO_B = 'icons/logo-black.png';
   var CATS_IN = ['دفعة عميل', 'دخل آخر'];
   var CATS_OUT = ['أجر فريق', 'تمويل إعلاني', 'إيجار معدات', 'مواصلات', 'مصروف آخر'];
@@ -50,6 +51,7 @@
   }
   function boot() {
     state.err = ''; state.ready = false; render();
+    if (legacyLogin) { state.ready = true; render(); return; }
     if (!SRV.hasSession()) return openEmailEntry();
     return SRV.pull().then(function (d) { db = d; state.ready = true; render(); }, function (e) {
       if (e.offline) { state.err = e.message; state.ready = true; render(); return; }
@@ -580,7 +582,7 @@
   function authTime() { var p = longDates().split(' · '); return '<div class="a-time"><span class="a-greet">' + h(greet()) + '</span><span class="clock" id="clock"></span><span class="a-date">' + h(p[0] || '') + '</span>' + (p[1] ? '<span class="a-hijri">' + h(p[1]) + '</span>' : '') + '</div>'; }
   function authCard(inner) { return '<div class="auth"><div class="a-bg"><i></i><i></i></div><div class="card"><div class="a-logo"><img class="lg-w" src="' + LOGO_W + '" alt="شعار شفق"><img class="lg-b" src="' + LOGO_B + '" alt="شعار شفق"></div>' + authTime() + inner + '</div></div>'; }
   function vSetup() { return authCard('<h1>إعداد نظام شفق</h1><p>أول دخول: أنشئ حساب المدير.</p><form class="fld" data-form="setup" style="gap:14px"><div class="fld"><label for="s_name">الاسم</label><input id="s_name" name="name" required></div><div class="fld"><label for="s_phone">رقم الموبايل</label><input id="s_phone" name="phone" type="tel" required></div><div class="fld"><label for="s_pass">كلمة السر</label><input id="s_pass" name="pass" type="password" minlength="6" required></div><p class="err" id="aerr"></p><button class="btn pri" type="submit">إنشاء الحساب والدخول</button></form>'); }
-  function vLogin() { return authCard('<h1>تسجيل الدخول</h1><p>شفق ميديا · نظام إدارة الأعمال</p><form class="fld" data-form="login" style="gap:14px"><div class="fld"><label for="l_phone">رقم الموبايل</label><input id="l_phone" name="phone" type="tel" required></div><div class="fld"><label for="l_pass">كلمة السر</label><input id="l_pass" name="pass" type="password" required></div><p class="err" id="aerr"></p><button class="btn pri" type="submit">دخول</button></form>' + (ONLINE ? '<button class="linkbtn" type="button" data-act="forgotOpen">نسيت كلمة السر؟</button>' : '<p>نسيت كلمة السر؟ اطلب من المدير إعادة تعيينها.</p>')); }
+  function vLogin() { return authCard('<h1>' + (legacyLogin ? 'دخول الحساب القديم' : 'تسجيل الدخول') + '</h1><p>شفق ميديا · نظام إدارة الأعمال</p><form class="fld" data-form="login" style="gap:14px"><div class="fld"><label for="l_phone">رقم الموبايل</label><input id="l_phone" name="phone" type="tel" required></div><div class="fld"><label for="l_pass">كلمة السر</label><input id="l_pass" name="pass" type="password" required></div><p class="err" id="aerr"></p><button class="btn pri" type="submit">دخول</button></form>' + (legacyLogin ? '<a class="linkbtn" href="../?next=team">الدخول بالإيميل</a>' : '<p>نسيت كلمة السر؟ اطلب من المدير إعادة تعيينها.</p>')); }
   var fstate = { open: false, sent: false, phone: '', wa: '' };
   function vForgot() {
     if (fstate.sent) return authCard('<h1>وصل طلبك ✓</h1><p>انبعت إشعار للإدارة. ولتتأكد إنه وصل، ابعت الرسالة على واتساب كمان:</p>' + (fstate.wa ? '<a class="btn pri wa-big" target="_blank" rel="noopener" href="' + h(fstate.wa) + '">إرسال واتساب</a>' : '<p class="warn">ما قدرت أجيب رقم شفق. تواصل مع المدير مباشرة.</p>') + '<button class="linkbtn" type="button" data-act="forgotClose">رجوع لتسجيل الدخول</button>');
@@ -1650,11 +1652,21 @@
     }
     if (kind === 'login') {
       if (ONLINE) {
-        var ee = document.getElementById('aerr'); ee.textContent = 'جارٍ الدخول…';
-        SRV.signIn(v.phone, v.pass).then(function () { return SRV.pull(); }).then(function (d) {
-          db = d; if (!me()) { return SRV.signOut().then(function () { throw new Error('هذا الحساب غير مفعّل. راجع المدير.'); }); }
-          location.hash = '#/'; render();
-        }).catch(function (e) { var x = document.getElementById('aerr'); if (x) x.textContent = e.message; });
+        var ee = document.getElementById('aerr'), submit = e.target.querySelector('[type=submit]');
+        if (submit.disabled) return;
+        submit.disabled = true;
+        ee.textContent = 'جارٍ الدخول…';
+        SRV.signIn(v.phone, v.pass).then(function () { return SRV.siteProfile(); }).then(function (profile) {
+          if (!profile || !['manager', 'member', 'client'].includes(profile.role)) {
+            return SRV.signOut().then(function () { throw new Error('هذا الحساب غير مفعّل في تطبيق شفق.'); });
+          }
+          var url = new URL(location.href);
+          url.searchParams.delete('legacy');
+          location.replace(url.href);
+        }).catch(function (error) {
+          ee.textContent = error.message;
+          submit.disabled = false;
+        });
         return;
       }
       var u = db.users.filter(function (x) { return normPhone(x.phone) === normPhone(v.phone); })[0], er2 = document.getElementById('aerr');
@@ -1675,6 +1687,7 @@
     var app = document.getElementById('app'), r = route(), html;
     if (ONLINE && !state.ready) html = vLoading();
     else if (ONLINE && state.err) html = authCard('<h1>تعذر الاتصال</h1><p>' + h(state.err) + '</p>' + btn('إعادة المحاولة', 'retry', {}, 'pri'));
+    else if (legacyLogin) html = vLogin();
     else if (ONLINE && !SRV.hasSession()) { openEmailEntry(); return; }
     else if (ONLINE && !me()) { location.replace('../'); return; }
     else if (!ONLINE && !db.users.length) html = vSetup();
@@ -1682,7 +1695,7 @@
     else if (r === '#/notes') html = vNotes();
     else if (me().role === 'client') html = vPortal();
     else if (!isMgr()) { if (r === '#/team-plans') html = vTeamPlans(); else if (/^#\/team-plan\/[a-z0-9-]+$/i.test(r)) html = vTeamPlan(r.slice(12)); else if (r === '#/profile') html = vProfile(); else if (r === '#/tasks') html = vMemberTasks(); else if (r === '#/clients') html = vMemberClients(); else if (r === '#/money') html = vMemberMoney(); else if (r.indexOf('#/mc/') === 0) html = vMemberClient(decodeURIComponent(r.slice(5))); else if (r === '#/' || r === '') html = vMemberHome(); else { location.hash = '#/'; return; } }
-    else if (r === '#/bot') html = shell(head('شفق بوت', 'إدارة ردود صفحات السوشال ميديا') + '<section class="tile"><a class="btn pri" href="../?next=bot#digital">فتح لوحة شفق بوت</a></section>');
+    else if (r === '#/bot') html = shell(head('شفق بوت', 'إدارة ردود صفحات السوشال ميديا') + '<section class="tile"><a class="btn pri" href="../?next=bot">فتح لوحة شفق بوت</a></section>');
     else if (r === '#/clients') html = vClients();
     else if (/^#\/client\/[^/]+\/plan$/.test(r)) html = vClientPlan(r.slice(9, -5));
     else if (r.indexOf('#/client/') === 0) html = vClient(r.slice(9));

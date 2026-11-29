@@ -385,25 +385,6 @@ i.kf{font-style:normal;display:inline-block;white-space:nowrap}
 
 .nav-act .team-login { white-space: nowrap; }
 .team-status { color: var(--tx); }
-.bot-card {
-  display: grid;
-  justify-items: start;
-  gap: 16px;
-  margin-top: 18px;
-  padding: clamp(24px, 4vw, 46px);
-  border-color: color-mix(in srgb, var(--lime) 35%, var(--ln));
-  background: radial-gradient(ellipse at top right, rgb(200 240 60 / 9%), transparent 55%), var(--bg2);
-  scroll-margin-top: 96px;
-}
-.bot-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; width: 100%; }
-.bot-brand { display: flex; align-items: center; gap: clamp(12px, 2vw, 20px); }
-.bot-brand img { flex: none; width: clamp(52px, 7vw, 72px); height: auto; }
-.bot-brand h3 { font-size: clamp(28px, 4vw, 48px); line-height: 1.2; font-weight: 900; }
-.bot-brand h3 span { color: var(--lime); }
-.bot-description { color: var(--mut); }
-.bot-account { display: grid; max-width: 100%; font-size: .875rem; line-height: 1.45; color: var(--mut); overflow-wrap: anywhere; }
-.bot-account bdi { max-width: 100%; }
-.bot-account bdi:first-child { font-weight: 700; color: var(--tx); }
-#bot-status { color: var(--mut); font-size: .875rem; }
+.team-status .btn { margin-top: 10px; }
 @media (max-width: 380px) { .nav-act .team-login { display: none; } }
 .contact-login { align-self: start; display: flex; justify-content: center; padding: 34px; }
