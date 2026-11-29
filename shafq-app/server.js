@@ -143,9 +143,13 @@
         return user && sess && user.id === sess.user_id ? sess.access_token : null;
       });
     },
-    siteProfileName: function (id) {
-      return call('GET', '/rest/v1/profiles?select=name&id=eq.' + encodeURIComponent(id)).then(function (rows) {
-        return rows && rows[0] && rows[0].name;
+    siteProfile: function () {
+      var id = sess && sess.user_id;
+      if (!id) return Promise.resolve(null);
+      return call('GET', '/rest/v1/profiles?select=id,active,role,name&id=eq.' + encodeURIComponent(id)).then(function (rows) {
+        return sess && sess.user_id === id && Array.isArray(rows) ? rows.find(function (row) {
+          return row.id === id && row.active === true;
+        }) || null : null;
       });
     },
     payRequest: async function (method, form) {
@@ -179,12 +183,7 @@
         setSess(r);
       });
     },
-    activeProfile: function () {
-      if (!sess || !sess.user_id) return Promise.resolve(false);
-      return call('GET', '/rest/v1/profiles?select=id,active&id=eq.' + encodeURIComponent(sess.user_id)).then(function (rows) {
-        return Array.isArray(rows) && rows.some(function (row) { return row.id === sess.user_id && row.active === true; });
-      });
-    },
+    activeProfile: function () { return this.siteProfile().then(Boolean); },
     // keep=false: إنشاء حساب لعضو الفريق دون تبديل جلسة المدير
     signUp: function (phone, pass, keep) {
       return raw('POST', '/auth/v1/signup', { email: email(phone), password: pass }, { anon: true }).then(function (r) {

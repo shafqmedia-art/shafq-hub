@@ -25,7 +25,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=13">
+<link rel="stylesheet" href="assets/site.css?v=14">
 <link rel="stylesheet" href="assets/login.css?v=4">
 </head>
 <body>
@@ -39,8 +39,9 @@
       <a href="#process">كيف نعمل</a>
       <a href="#pricing">الأسعار</a>
       <a href="#contact">تواصل معنا</a>
+      <a href="?next=bot#shafq-bot" data-open-bot>شفق بوت</a>
     </nav>
-    <div class="nav-act"><a class="login-n" href="?login=1" data-site-login>تسجيل الدخول</a><button class="login-n" type="button" data-sign-out hidden>تسجيل الخروج</button></div>
+    <div class="nav-act"><a class="login-n team-login" href="?next=team" data-team-entry>دخول الفريق</a><a class="login-n" href="?login=1" data-site-login>تسجيل الدخول</a><button class="login-n" type="button" data-sign-out hidden>تسجيل الخروج</button></div>
     <button class="burger" id="burger" aria-label="فتح القائمة" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 </header>
@@ -50,6 +51,8 @@
   <a href="#process">كيف نعمل</a>
   <a href="#pricing">الأسعار</a>
   <a href="#contact">تواصل معنا</a>
+  <a href="?next=bot#shafq-bot" data-open-bot>شفق بوت</a>
+  <a href="?next=team" data-team-entry>دخول الفريق</a>
   <a href="?login=1" data-site-login>تسجيل الدخول</a>
   <a href="./" data-sign-out hidden>تسجيل الخروج</a>
 </div>
@@ -62,9 +65,10 @@
     <h1><span>كل يوم</span> <span class="shafq-word">شفق</span> <span>جديد لعلامتك</span></h1>
     <p>وكالة تسويق ومحتوى من دمشق. ندير حساباتك، ونصوّر مشاريعك وفعالياتك، ونبني لك خطة محتوى تحقق النتيجة.</p>
     <div class="cta rv">
-      <a class="btn btn-p" href="#digital">شفق بوت</a>
+      <a class="btn btn-p" href="#shafq-bot">شفق بوت</a>
       <a class="btn btn-o" href="#services" data-alt-work>شاهد خدماتنا</a>
     </div>
+    <p id="team-status" class="team-status" role="status" tabindex="-1" hidden></p>
   </div>
 </section>
 
@@ -160,20 +164,22 @@
       <a class="card hov rv" href="request/index.html?s=website"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M8 21h8"/></svg></div><div class="t">مواقع إلكترونية</div><div class="d">موقع سريع يعرّف بعملك.</div></a>
       <a class="card hov rv" href="request/index.html?s=app"><div class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></div><div class="t">تطبيقات جوال</div><div class="d">تطبيق باسمك على الهاتف.</div></a>
       <a class="card hov rv" href="request/index.html?s=system"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></div><div class="t">أنظمة إدارة</div><div class="d">فريقك وحساباتك في مكان واحد.</div></a>
-      <div class="card rv bot-card">
-        <div class="bot-heading">
-          <div class="t">شفق بوت</div>
-          <div id="bot-account" class="bot-account" hidden>
-            <bdi id="bot-name" dir="auto"></bdi>
-            <bdi id="bot-email" dir="ltr"></bdi>
-          </div>
-        </div>
-        <div class="d">بوتات تردّ تلقائياً على رسائل وتعليقات صفحاتك.</div>
-        <a class="btn btn-p" id="bot-entry" href="?next=bot#digital">جرّب شفق بوت</a>
-        <p id="bot-status" role="status" hidden></p>
-      </div>
     </div>
-
+    <article id="shafq-bot" class="card rv bot-card" aria-labelledby="bot-title">
+      <div class="bot-heading">
+        <div class="bot-brand">
+          <img src="assets/shafq-bot-mark.png" alt="" width="72" height="72">
+          <h3 id="bot-title">شفق <span>بوت</span></h3>
+        </div>
+        <div id="bot-account" class="bot-account" hidden>
+          <bdi id="bot-name" dir="auto"></bdi>
+          <bdi id="bot-email" dir="ltr"></bdi>
+        </div>
+      </div>
+      <p class="bot-description">ردّ تلقائياً على رسائل وتعليقات صفحاتك، من لوحة واحدة.</p>
+      <a class="btn btn-p" id="bot-entry" data-open-bot href="?next=bot#shafq-bot">جرّب شفق بوت</a>
+      <p id="bot-status" role="status" hidden></p>
+    </article>
   </div>
 </section>
 
@@ -306,10 +312,10 @@
     </div>
 </dialog>
 <script src="shafq-app/config.js"></script>
-<script src="shafq-app/server.js?v=3"></script>
+<script src="shafq-app/server.js?v=4"></script>
 <script src="assets/phone-countries.js"></script>
 <script src="assets/login.js?v=7"></script>
-<script src="assets/portal.js?v=5"></script>
+<script src="assets/portal.js?v=7"></script>
 <script src="assets/site.js?v=7"></script>
 </body>
 </html>

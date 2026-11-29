@@ -9,6 +9,7 @@
   var params = new URLSearchParams(location.search);
   var bot = document.getElementById('bot-entry');
   var status = document.getElementById('bot-status');
+  var teamStatus = document.getElementById('team-status');
 
   async function showUser(account) {
     var version = ++authVersion;
@@ -28,13 +29,10 @@
     if (!account) return;
     try {
       await server.claimSiteAccess();
-      var active = await server.activeProfile();
-      if (version !== authVersion || !active) return;
+      var profile = await server.siteProfile();
+      if (version !== authVersion || !profile) return;
       document.getElementById('app-shortcut').hidden = false;
-      if (!name.textContent) {
-        var profileName = await server.siteProfileName(account.id);
-        if (version === authVersion) name.textContent = profileName || '';
-      }
+      if (!name.textContent) name.textContent = profile.name || '';
     } catch (_) {
       // Public browsing continues if the private app profile is unavailable.
     }
@@ -88,6 +86,25 @@
     }
   }
 
+  async function openTeam() {
+    teamStatus.hidden = true;
+    try {
+      await server.claimSiteAccess();
+      var profile = await server.siteProfile();
+      if (signingOut) return;
+      if (profile && (profile.role === 'manager' || profile.role === 'member')) {
+        location.assign('shafq-app/');
+        return;
+      }
+      teamStatus.textContent = 'هذا الحساب ما عنده صلاحية دخول الفريق. تواصل مع مدير شفق لربط إيميلك.';
+    } catch (_) {
+      if (signingOut) return;
+      teamStatus.textContent = 'تعذّر التحقق من صلاحية دخول الفريق. جرّب مرة ثانية.';
+    }
+    teamStatus.hidden = false;
+    teamStatus.focus();
+  }
+
   function signOut(event) {
     event.preventDefault();
     if (signingOut) return;
@@ -99,10 +116,11 @@
   document.addEventListener('shafq:signin', function (event) { showUser(event.detail); });
   document.querySelectorAll('[data-sign-out]').forEach(function (action) { action.addEventListener('click', signOut); });
   document.addEventListener('click', function (event) {
-    var action = event.target.closest('[data-site-login], #bot-entry, [data-direct-contact], a[href^="request/index.html"]');
+    var action = event.target.closest('[data-site-login], [data-open-bot], [data-team-entry], [data-direct-contact], a[href^="request/index.html"]');
     if (!action) return;
     event.preventDefault();
-    if (action === bot) requireSession(sendToBot);
+    if (action.hasAttribute('data-open-bot')) requireSession(sendToBot);
+    else if (action.hasAttribute('data-team-entry')) requireSession(openTeam);
     else if (action.hasAttribute('data-site-login')) requireSession();
     else requireSession(function () { location.assign(action.dataset.directContact || action.href); });
   });
@@ -125,6 +143,7 @@
     var view = params.get('view') || '';
     var action;
     if (next === 'bot') action = sendToBot;
+    if (next === 'team') action = openTeam;
     if (next === 'request') action = function () {
       location.replace('request/index.html' + (service ? '?s=' + encodeURIComponent(service) : ''));
     };

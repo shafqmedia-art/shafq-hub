@@ -662,7 +662,7 @@
         { k: 'email', label: 'إيميل الدخول', type: 'email', req: true, value: user.email }
       ], function (values) {
         return SRV.setLoginEmail(user.id, values.email.trim()).then(function () {
-          return 'تم ربط الإيميل. يمكنه الدخول من موقع شفق برمز التحقق.';
+          return 'تم ربط الإيميل. يقدر يدخل من «دخول الفريق» بالبريد وكلمة المرور، أو يعيّن كلمة مرور برمز التحقق.';
         }, function (error) { return { err: error.message }; });
       }, 'الإيميل يصبح طريقة الدخول لهذا الحساب. تأكد من العنوان قبل الحفظ.', 'ربط الإيميل');
     },
@@ -1108,7 +1108,7 @@
       var o = { role: 'client', client_id: cl.id, name: cl.name, title: 'عميل', phone: v.phone.trim(), login_phone: ph, active: true, kind: '', contract: 0 };
       if (ONLINE) return SRV.createUser(v.phone, v.pass).then(function (id) { db.users.push(Object.assign({ id: id }, o)); return 'أُنشئ دخول العميل'; });
       var salt = uid(); return hash(v.pass, salt).then(function (hh) { db.users.push(Object.assign({ id: uid(), pass: hh, salt: salt }, o)); return 'أُنشئ دخول العميل'; });
-    }, ONLINE ? 'بعد إنشاء الحساب، اربط إيميل العميل ليقدر يدخل برمز التحقق من موقع شفق.' : 'العميل يدخل برقمه وكلمة السر ويرى بوابته.');
+    }, ONLINE ? 'بعد إنشاء الحساب، اربط إيميل العميل ليقدر يعيّن كلمة مرور ويدخل من موقع شفق.' : 'العميل يدخل برقمه وكلمة السر ويرى بوابته.');
   }
   function portalLocal(cid) {
     var c = byId('clients', cid) || {};

@@ -156,7 +156,7 @@ h2{font-size:clamp(30px,3.6vw,44px);font-weight:800;line-height:1.35}
 .botstrip .hov:hover .btn-p{background:var(--ink);color:var(--lime)}
 
 /* digital */
-.dg{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.dg{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
 .demo{display:grid;grid-template-columns:1fr 1.05fr;gap:40px;align-items:center;margin-top:16px;padding:40px}
 .demo .k{font-size:14px;font-weight:800;color:var(--lime)}
 .demo h3{font-size:28px;font-weight:800;margin-top:4px}
@@ -383,11 +383,27 @@ i.kf{font-style:normal;display:inline-block;white-space:nowrap}
 @media(max-width:520px){.portal-app-link{align-items:flex-start;flex-direction:column}.portal-app-link .btn{align-self:stretch}}
 @media(prefers-reduced-motion:reduce){.portal-app-link,.portal-app-link::before,.portal-app-link *{transition:none!important}.portal-app-link:hover,.portal-app-link:focus-visible{transform:none}}
 
-.bot-card { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
-.bot-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; flex-wrap: wrap; width: 100%; }
-.bot-account { display: grid; max-width: 100%; font-size: .8rem; line-height: 1.45; color: var(--mut); overflow-wrap: anywhere; }
+.nav-act .team-login { white-space: nowrap; }
+.team-status { color: var(--tx); }
+.bot-card {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+  margin-top: 18px;
+  padding: clamp(24px, 4vw, 46px);
+  border-color: color-mix(in srgb, var(--lime) 35%, var(--ln));
+  background: radial-gradient(ellipse at top right, rgb(200 240 60 / 9%), transparent 55%), var(--bg2);
+  scroll-margin-top: 96px;
+}
+.bot-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; width: 100%; }
+.bot-brand { display: flex; align-items: center; gap: clamp(12px, 2vw, 20px); }
+.bot-brand img { flex: none; width: clamp(52px, 7vw, 72px); height: auto; }
+.bot-brand h3 { font-size: clamp(28px, 4vw, 48px); line-height: 1.2; font-weight: 900; }
+.bot-brand h3 span { color: var(--lime); }
+.bot-description { color: var(--mut); }
+.bot-account { display: grid; max-width: 100%; font-size: .875rem; line-height: 1.45; color: var(--mut); overflow-wrap: anywhere; }
 .bot-account bdi { max-width: 100%; }
 .bot-account bdi:first-child { font-weight: 700; color: var(--tx); }
-.bot-card .btn { margin-top: auto; }
-#bot-status { color: var(--mut); font-size: .85rem; }
+#bot-status { color: var(--mut); font-size: .875rem; }
+@media (max-width: 380px) { .nav-act .team-login { display: none; } }
 .contact-login { align-self: start; display: flex; justify-content: center; padding: 34px; }
