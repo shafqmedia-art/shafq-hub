@@ -1,171 +1,154 @@
 (function () {
   'use strict';
-  var server = window.SHAFQ_SERVER;
-  var emailForm = document.getElementById('email-form');
-  var codeForm = document.getElementById('code-form');
-  var email = document.getElementById('email');
-  var code = document.getElementById('code');
+
+  var api = window.SHAFQ_SERVER;
+  var dialog = document.getElementById('access');
   var title = document.getElementById('title');
-  var accessContent = document.getElementById('access-content');
-  var reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-  var destination = document.getElementById('delivery-address');
-  var emailMessage = document.getElementById('email-message');
-  var codeMessage = document.getElementById('code-message');
-  var edit = document.getElementById('edit');
-  var resend = document.getElementById('resend');
-  var intro = document.getElementById('email-intro');
-  var sendCode = document.getElementById('send-code');
-  var confirmCode = document.getElementById('confirm-code');
-  var switchMode = document.getElementById('switch-mode');
-  var createAccount = false;
-  var address = '';
+  var message = document.getElementById('auth-message');
+  var params = new URLSearchParams(location.search);
+  var forms = Array.from(dialog.querySelectorAll('form'));
+  var titles = {
+    login: 'تسجيل الدخول', signup: 'إنشاء حساب', recover: 'تعيين أو استعادة كلمة المرور',
+    confirm: 'تأكيد البريد', reset: 'كلمة مرور جديدة'
+  };
+  var confirmation = null;
   var busy = false;
 
-  function announce(text) {
-    var message = codeForm.hidden ? emailMessage : codeMessage;
+  function inform(text) {
     message.textContent = text;
     message.hidden = !text;
   }
 
-  async function run(form, operation) {
-    if (busy) return;
-    if (!server || !server.enabled) {
-      announce('تسجيل الدخول بالإيميل يحتاج إعداد الاتصال بخادم شفق.');
-      return;
-    }
-    busy = true;
-    form.setAttribute('aria-busy', 'true');
-    var buttons = Array.from(form.querySelectorAll('button'));
-    buttons.forEach(function (button) { button.disabled = true; });
-    announce('');
-    try { await operation(); }
-    finally {
-      busy = false;
-      form.removeAttribute('aria-busy');
-      buttons.forEach(function (button) { button.disabled = false; });
-    }
+  function show(mode) {
+    inform('');
+    title.textContent = titles[mode];
+    forms.forEach(function (form) { form.hidden = form.id !== mode + '-form'; });
+    if (!dialog.open) dialog.showModal();
+    dialog.querySelector('form:not([hidden]) input').focus();
   }
 
-  async function send(form) {
-    await run(form, async function () {
+  async function continueToSite() {
+    if (params.get('next') === 'bot') {
+      location.replace('portal.html?next=bot');
+      return;
+    }
+    var view = params.get('view') || '';
+    if (/^#\/[a-z0-9/_%.-]{0,240}$/i.test(view) && await api.activeProfile()) {
+      location.replace('shafq-app/' + view);
+      return;
+    }
+    location.replace('portal.html');
+  }
+
+  async function enter() {
+    if (dialog.open || busy) return;
+    if (api && api.enabled && api.hasSession()) {
+      busy = true;
       try {
-        await server.requestEmailCode(address, createAccount);
+        if (await api.verifiedEmailSession()) {
+          await continueToSite();
+          return;
+        }
+      } catch (_) {
+        // An expired or inaccessible session can be renewed by signing in.
+      } finally { busy = false; }
+    }
+    show('login');
+  }
+
+  document.getElementById('continue').addEventListener('click', enter);
+  document.getElementById('close-access').addEventListener('click', function () {
+    if (!busy) dialog.close();
+  });
+  dialog.addEventListener('cancel', function (event) { if (busy) event.preventDefault(); });
+  window.addEventListener('wheel', function (event) {
+    if (event.deltaY > 0 && !event.ctrlKey) enter();
+  }, { passive: true });
+  var touchY;
+  window.addEventListener('touchstart', function (event) {
+    touchY = event.touches.length === 1 ? event.touches[0].clientY : null;
+  }, { passive: true });
+  window.addEventListener('touchend', function (event) {
+    if (touchY != null && touchY - event.changedTouches[0].clientY > 35) enter();
+  }, { passive: true });
+  window.addEventListener('keydown', function (event) {
+    if (!dialog.open && !event.defaultPrevented && ['PageDown', 'ArrowDown', 'End'].includes(event.key)) enter();
+  });
+
+  dialog.addEventListener('click', function (event) {
+    var mode = event.target.dataset.mode;
+    if (mode && !busy) show(mode);
+  });
+
+  var actions = {
+    login: async function (values) {
+      await api.signInWithEmail(values.email.trim(), values.password);
+      await continueToSite();
+    },
+    signup: async function (values) {
+      if (values.password !== values.confirm) {
+        inform('كلمتا المرور غير متطابقتين.');
+        return;
+      }
+      var profile = { full_name: values.name.trim(), phone: values.phone.trim(), nationality: values.nationality.trim() };
+      if (!profile.full_name || !profile.phone || !profile.nationality) {
+        inform('أكمل معلومات الحساب.');
+        return;
+      }
+      var email = values.email.trim();
+      if (await api.signUpWithEmail(email, values.password, profile)) {
+        await continueToSite();
+        return;
+      }
+      confirmation = { email: email, type: 'signup' };
+      show('confirm');
+    },
+    recover: async function (values) {
+      var email = values.email.trim();
+      await api.requestEmailCode(email, false);
+      confirmation = { email: email, type: 'email' };
+      show('confirm');
+    },
+    confirm: async function (values) {
+      var token = values.code.trim().replace(/[٠-٩۰-۹]/g, function (ch) {
+        var digit = ch.charCodeAt(0);
+        return String(digit >= 1776 ? digit - 1776 : digit - 1632);
+      });
+      if (!confirmation || !/^[0-9]{6}$/.test(token)) {
+        inform('اكتب رمز التحقق من ٦ أرقام.');
+        return;
+      }
+      await api.verifyEmailCode(confirmation.email, token, confirmation.type);
+      if (confirmation.type === 'signup') await continueToSite();
+      else show('reset');
+    },
+    reset: async function (values) {
+      await api.setPassword(values.password);
+      await continueToSite();
+    }
+  };
+
+  forms.forEach(function (form) {
+    form.addEventListener('submit', async function (event) {
+      event.preventDefault();
+      if (busy) return;
+      if (!api || !api.enabled) { inform('خدمة الدخول غير متاحة حالياً.'); return; }
+      var button = form.querySelector('[type=submit]');
+      var mode = form.id.slice(0, -5);
+      var values = Object.fromEntries(new FormData(form));
+      busy = button.disabled = true;
+      inform('');
+      try {
+        await actions[mode](values);
       } catch (error) {
-        announce('تعذر إرسال الرمز. تأكد من البريد وجرّب بعد قليل.');
-        return;
-      }
-      var firstSend = form === emailForm;
-      emailForm.hidden = true;
-      codeForm.hidden = false;
-      title.textContent = 'أدخل رمز التحقق';
-      confirmCode.textContent = createAccount ? 'تأكيد الحساب' : 'تأكيد الدخول';
-      destination.textContent = address;
-      code.value = '';
-      if (!firstSend) announce('أعدنا إرسال الرمز.');
-      if (firstSend && !reduceMotion.matches && accessContent.animate) {
-        accessContent.animate([{ opacity: .35 }, { opacity: 1 }], { duration: 180, easing: 'ease-out' });
-      }
-      code.focus({ preventScroll: true });
-      code.scrollIntoView({ block: 'nearest' });
-    });
-  }
-
-  function pressFeedback(event) {
-    var button = event.target.closest('button[type="submit"]');
-    if (!button || button.disabled || reduceMotion.matches || !button.animate) return;
-    button.animate([
-      { transform: 'scale(.98)', offset: 0 },
-      { transform: 'scale(.98)', offset: .82 },
-      { transform: 'scale(1)', offset: 1 }
-    ], { duration: 100 });
-  }
-
-  emailForm.addEventListener('pointerdown', function (event) {
-    if (event.isPrimary && event.button === 0) pressFeedback(event);
-  });
-  emailForm.addEventListener('click', function (event) {
-    if (event.detail === 0) pressFeedback(event);
-  });
-
-  emailForm.addEventListener('submit', function (event) {
-    event.preventDefault();
-    if (busy) return;
-    address = email.value.trim();
-    send(emailForm);
-  });
-
-  function renderEmailStep() {
-    title.textContent = createAccount ? 'إنشاء حساب' : 'تسجيل الدخول';
-    intro.textContent = createAccount ? 'أدخل بريدك الإلكتروني لإنشاء حسابك في شفق.' : 'أدخل بريدك الإلكتروني لنرسل لك رمز الدخول.';
-    sendCode.textContent = createAccount ? 'إرسال رمز التحقق' : 'إرسال رمز الدخول';
-    switchMode.textContent = createAccount ? 'عندك حساب؟ سجّل الدخول' : 'جديد على شفق؟ أنشئ حساباً';
-  }
-
-  switchMode.addEventListener('click', function () {
-    createAccount = !createAccount;
-    announce('');
-    renderEmailStep();
-    email.focus();
-  });
-
-  edit.addEventListener('click', function () {
-    announce('');
-    codeForm.hidden = true;
-    emailForm.hidden = false;
-    code.value = '';
-    renderEmailStep();
-    destination.textContent = '';
-    email.focus();
-  });
-
-  resend.addEventListener('click', function () { send(codeForm); });
-
-  codeForm.addEventListener('submit', function (event) {
-    event.preventDefault();
-    var token = code.value.replace(/[٠-٩]/g, function (digit) { return String(digit.charCodeAt(0) - 1632); })
-      .replace(/[۰-۹]/g, function (digit) { return String(digit.charCodeAt(0) - 1776); }).trim();
-    if (!/^[0-9]{6}$/.test(token)) {
-      announce('اكتب الرمز من 6 أرقام.');
-      code.focus();
-      return;
-    }
-
-    run(codeForm, async function () {
-      try { await server.verifyEmailCode(address, token); }
-      catch (error) {
-        announce(error.offline ? 'تحقق من الإنترنت وجرّب مرة تانية.' : 'تعذر التحقق من الرمز. تأكد منه أو اطلب رمز جديد.');
-        return;
-      }
-
-      try { await openAccount(); }
-      catch (error) {
-        announce('تعذر فتح حسابك. حمّل الصفحة من جديد للمتابعة.');
+        inform(error.offline ? 'تحقق من اتصالك وحاول مرة ثانية.' :
+          mode === 'login' ? 'تعذّر الدخول. تأكد من البريد وكلمة المرور أو عيّن كلمة مرور جديدة.' :
+          mode === 'confirm' ? 'الرمز غير صالح أو انتهت صلاحيته.' : 'تعذّر إكمال الطلب. حاول مرة ثانية.');
+      } finally {
+        busy = button.disabled = false;
       }
     });
   });
 
-  async function openAccount() {
-    if (!await server.verifiedEmailSession()) {
-      await server.signOut();
-      announce('انتهت جلسة الدخول. اطلب رمزاً جديداً.');
-      return;
-    }
-    var requestedRoute = new URLSearchParams(window.location.search).get('view') || '';
-    var appRoute = /^#\/[a-z0-9/_%.-]{0,240}$/i.test(requestedRoute) ? requestedRoute : '';
-    if (appRoute && await server.activeProfile()) {
-      window.location.replace('shafq-app/' + appRoute);
-      return;
-    }
-    window.location.replace('portal.html');
-  }
-
-  if (server && server.enabled && server.hasSession()) {
-    run(emailForm, async function () {
-      try { await openAccount(); }
-      catch (error) {
-        if (error.status === 401 || error.status === 403) server.clear();
-        else announce('تعذر فتح حسابك. تحقق من اتصالك وحمّل الصفحة من جديد.');
-      }
-    });
-  }
+  if (params.has('view') || params.get('next') === 'bot') enter();
 })();

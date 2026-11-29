@@ -5,13 +5,13 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
 <meta name="theme-color" content="#000000">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>إنشاء حساب أو تسجيل الدخول | شفق</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'self' https://*.supabase.co; object-src 'none'; base-uri 'none'; form-action https://bot.shafqmedia.com">
+<title>شفق ميديا | وكالة تسويق ومحتوى</title>
 <link rel="icon" href="assets/icon-192.png">
-<link rel="stylesheet" href="assets/login.css">
+<link rel="stylesheet" href="assets/login.css?v=2">
 <script src="shafq-app/config.js" defer></script>
 <script src="shafq-app/server.js" defer></script>
-<script src="assets/login.js?v=2" defer></script>
+<script src="assets/login.js?v=5" defer></script>
 </head>
 <body>
 <main class="entry">
@@ -22,25 +22,59 @@
     </div>
     <div class="brand-line"><p>كل يوم شفق جديد لعلامتك</p></div>
   </section>
-  <section class="access" aria-labelledby="title">
+  <div class="entry-intro">
+    <h1>وكالة تسويق ومحتوى من دمشق</h1>
+    <p>إدارة حسابات التواصل، إنتاج الفيديو والتصوير الجوي.</p>
+    <button type="button" id="continue">تابع إلى الموقع</button>
+  </div>
+</main>
+<dialog class="access" id="access" aria-labelledby="title">
+    <button type="button" id="close-access" class="secondary">إغلاق</button>
     <div id="access-content">
-      <h1 id="title">تسجيل الدخول</h1>
-      <form id="email-form">
-        <p class="intro" id="email-intro">أدخل بريدك الإلكتروني لنرسل لك رمز الدخول.</p>
+      <h2 id="title">تسجيل الدخول</h2>
+      <form method="post" id="login-form">
         <label for="email">البريد الإلكتروني</label>
-        <input id="email" type="email" dir="ltr" autocomplete="email" required maxlength="254" aria-describedby="email-message">
-        <p id="email-message" class="field-message" role="status" hidden></p>
-        <button id="send-code" type="submit">إرسال رمز الدخول</button>
-        <div class="account-switch"><button id="switch-mode" class="secondary" type="button">جديد في شفق؟ أنشئ حساباً</button></div>
+        <input id="email" name="email" type="email" dir="ltr" autocomplete="email" required maxlength="254">
+        <label for="password">كلمة المرور</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128">
+        <button type="submit">دخول</button>
+        <div class="code-actions"><button class="secondary" type="button" data-mode="signup">إنشاء حساب</button><button class="secondary" type="button" data-mode="recover">تعيين أو استعادة كلمة المرور</button></div>
       </form>
-      <form id="code-form" hidden>
-        <p id="delivery">أرسلنا رمز التحقق إلى <bdi id="delivery-address" dir="ltr"></bdi></p>
-        <label for="code">رمز الدخول</label>
-        <input id="code" type="text" inputmode="numeric" autocomplete="one-time-code" dir="ltr" required maxlength="6" minlength="6" aria-describedby="code-message">
-        <p id="code-message" class="field-message" role="status" hidden></p>
-        <button id="confirm-code" type="submit">تأكيد الدخول</button>
-        <div class="code-actions"><button id="edit" class="secondary" type="button">تعديل البريد</button><button id="resend" class="secondary" type="button">إعادة إرسال الرمز</button></div>
+      <form method="post" id="signup-form" hidden>
+        <label for="full-name">الاسم والكنية</label>
+        <input id="full-name" name="name" autocomplete="name" required maxlength="100">
+        <label for="new-email">البريد الإلكتروني</label>
+        <input id="new-email" name="email" type="email" dir="ltr" autocomplete="email" required maxlength="254">
+        <label for="phone">رقم التواصل</label>
+        <input id="phone" name="phone" type="tel" dir="ltr" autocomplete="tel" required maxlength="32">
+        <label for="nationality">الجنسية</label>
+        <input id="nationality" name="nationality" required maxlength="80">
+        <label for="new-password">كلمة المرور (٨ أحرف على الأقل)</label>
+        <input id="new-password" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128">
+        <label for="confirm-password">تأكيد كلمة المرور</label>
+        <input id="confirm-password" name="confirm" type="password" autocomplete="new-password" required minlength="8" maxlength="128">
+        <button type="submit">إنشاء حساب</button>
+        <button class="secondary" type="button" data-mode="login">العودة لتسجيل الدخول</button>
       </form>
+      <form method="post" id="recover-form" hidden>
+        <label for="recover-email">البريد الإلكتروني</label>
+        <input id="recover-email" name="email" type="email" dir="ltr" autocomplete="email" required maxlength="254">
+        <button type="submit">إرسال رمز التحقق</button>
+        <button class="secondary" type="button" data-mode="login">العودة لتسجيل الدخول</button>
+      </form>
+      <form method="post" id="confirm-form" hidden>
+        <p>أدخل رمز التحقق المرسل إلى بريدك.</p>
+        <label for="code">رمز التحقق</label>
+        <input id="code" name="code" type="text" dir="ltr" inputmode="numeric" autocomplete="one-time-code" required minlength="6" maxlength="6">
+        <button type="submit">تأكيد البريد</button>
+        <button class="secondary" type="button" data-mode="login">العودة لتسجيل الدخول</button>
+      </form>
+      <form method="post" id="reset-form" hidden>
+        <label for="replacement">كلمة مرور جديدة (٨ أحرف على الأقل)</label>
+        <input id="replacement" name="password" type="password" autocomplete="new-password" required minlength="8" maxlength="128">
+        <button type="submit">حفظ كلمة المرور</button>
+      </form>
+      <p id="auth-message" class="field-message" role="status" hidden></p>
     </div>
     <nav class="card-social" aria-label="قنوات التواصل مع شفق">
       <div class="social-item">
@@ -54,7 +88,6 @@
         </a>
       </div>
     </nav>
-  </section>
-</main>
+</dialog>
 </body>
 </html>

@@ -42,23 +42,20 @@ body {
 }
 
 .entry {
-  /* Anchor both steps to the first card's center without fixing the card height. */
-  --initial-card-height: 418px;
   min-height: 100vh;
   min-height: 100svh;
   max-width: 1440px;
   margin-inline: auto;
   padding-inline: clamp(28px, 5vw, 80px);
-  padding-block: max(32px, calc((100svh - var(--initial-card-height)) / 2)) 32px;
+  padding-block: 32px;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(360px, 420px);
   gap: clamp(36px, 6.5vw, 106px);
-  align-items: start;
+  align-items: center;
   direction: ltr;
 }
 
 .brand {
-  min-height: var(--initial-card-height);
   display: grid;
   align-content: center;
   direction: rtl;
@@ -275,3 +272,24 @@ button:disabled { cursor: wait; opacity: .6; }
   .access:has(#code-form:not([hidden])) { padding-bottom: 8px; }
   .access { --slide-x: 0px; --slide-y: 8px; }
 }
+
+.entry-intro {
+  direction: rtl;
+  align-self: center;
+  text-align: center;
+  padding: 24px;
+}
+.entry-intro button { width: auto; padding-inline: 32px; }
+#access {
+  width: min(100% - 32px, 460px);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  border: 0;
+  margin: auto;
+}
+#access::backdrop { background: rgb(0 0 0 / 72%); }
+#access h2 { margin-block: 6px 18px; }
+#access form label { margin-block-start: 12px; }
+#access nav { margin-block-start: 14px; }
+#close-access { display: block; margin-inline-start: auto; }
+@media (max-width: 700px) { .entry-intro { padding: 4px 14px 24px; } }

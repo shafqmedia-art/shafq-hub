@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com; media-src 'self' blob:; connect-src 'self' https://ypsarmfjbkxgoepmibia.supabase.co https://script.google.com https://script.googleusercontent.com; frame-src https://drive.google.com; object-src 'none'; base-uri 'self'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com; media-src 'self' blob:; connect-src 'self' https://ypsarmfjbkxgoepmibia.supabase.co https://script.google.com https://script.googleusercontent.com; frame-src https://drive.google.com; object-src 'none'; base-uri 'self'; form-action https://bot.shafqmedia.com">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>شفق ميديا | وكالة تسويق ومحتوى من دمشق</title>
@@ -66,12 +66,22 @@
   </div>
 </section>
 
-<section class="portal-app" hidden aria-label="تطبيق شفق">
+<section id="app-shortcut" class="portal-app" hidden aria-label="تطبيق شفق">
   <div class="wrap">
     <a class="card hov portal-app-link" href="shafq-app/">
       <span><span class="t">لوحة شفق</span><span class="d">افتح التطبيق لمتابعة شغلك حسب صلاحيات حسابك.</span></span>
       <span class="btn btn-p">فتح التطبيق</span>
     </a>
+  </div>
+</section>
+
+<section class="portal-app" aria-label="شفق بوت">
+  <div class="wrap">
+    <a id="bot-entry" class="card hov portal-app-link" href="./?next=bot">
+      <span><span class="t">شفق بوت</span><span class="d">إدارة الردود على رسائل وتعليقات صفحاتك.</span></span>
+      <span class="btn btn-p">فتح شفق بوت</span>
+    </a>
+    <p id="bot-status" role="status" hidden></p>
   </div>
 </section>
 
@@ -234,6 +244,6 @@
 
 <script src="shafq-app/config.js"></script>
 <script src="shafq-app/server.js"></script>
-<script src="assets/portal.js?v=2"></script>
+<script src="assets/portal.js?v=3"></script>
 </body>
 </html>

@@ -113,6 +113,24 @@
     digits: digits,
     hasManager: function () { return raw('POST', '/rest/v1/rpc/has_manager', {}, { anon: true }); },
     signIn: function (phone, pass) { return raw('POST', '/auth/v1/token?grant_type=password', { email: email(phone), password: pass }, { anon: true }).then(setSess); },
+    signInWithEmail: function (address, password) {
+      return raw('POST', '/auth/v1/token?grant_type=password', { email: address, password: password }, { anon: true }).then(setSess);
+    },
+    signUpWithEmail: function (address, password, profile) {
+      return raw('POST', '/auth/v1/signup', { email: address, password: password, data: profile }, { anon: true }).then(function (result) {
+        if (result && result.access_token) {
+          setSess(result);
+          return true;
+        }
+        return false;
+      });
+    },
+    currentAccessToken: function () {
+      if (!sess) return Promise.resolve(null);
+      return call('GET', '/auth/v1/user').then(function (user) {
+        return sess && user && user.id === sess.user_id && user.email_confirmed_at ? sess.access_token : null;
+      });
+    },
     requestEmailCode: function (address, createAccount) {
       return raw('POST', '/auth/v1/otp', { email: address, create_user: createAccount === true }, { anon: true });
     },
@@ -122,8 +140,8 @@
         return !!(sess && user && user.id === sess.user_id && user.email_confirmed_at);
       });
     },
-    verifyEmailCode: function (address, token) {
-      return raw('POST', '/auth/v1/verify', { email: address, token: token, type: 'email' }, { anon: true }).then(function (r) {
+    verifyEmailCode: function (address, token, type) {
+      return raw('POST', '/auth/v1/verify', { email: address, token: token, type: type || 'email' }, { anon: true }).then(function (r) {
         if (!r || !r.access_token || !r.user || !r.user.id) throw new Error('Invalid session');
         setSess(r);
       });
