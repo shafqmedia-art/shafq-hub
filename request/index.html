@@ -46,7 +46,8 @@
 </div></header>
 <main class="rq"><div class="wrap">
   <div class="head rv in"><div class="eyebrow">طلب خدمة</div><h2>اطلب خدمتك</h2><p class="lead">أخبرنا بما تحتاجه، ونعود إليك بعرض سعر حسب التفاصيل.</p></div>
-  <div id="rqbox">
+  <p id="request-status" role="status">جارٍ التحقق من تسجيل الدخول…</p>
+  <div id="rqbox" hidden>
   <form class="card" id="rqform" novalidate>
     <div class="sec"><span class="lab">ما الخدمة التي تحتاجها؟</span><div class="svcs" id="svcs"></div></div>
     <div class="sec grid2">
@@ -64,6 +65,8 @@
   </form>
   </div>
 </div></main>
-<script src="../assets/request.js"></script>
+<script src="../shafq-app/config.js"></script>
+<script src="../shafq-app/server.js?v=3"></script>
+<script src="../assets/request.js?v=2"></script>
 </body>
 </html>

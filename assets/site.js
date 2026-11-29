@@ -7,11 +7,14 @@
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function safeSrc(u) { u = String(u || ''); return /^(media\/|assets\/)[\w\-./]+$/.test(u) && u.indexOf('..') < 0 ? u : ''; }
 
-  // WhatsApp links
-  function bindWa(root) {
-    $$('[data-wa]', root).forEach(function (a) { a.href = wa(a.getAttribute('data-wa')); a.target = '_blank'; a.rel = 'noopener'; });
-  }
-  bindWa(document);
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest('[data-wa]');
+    if (!link) return;
+    event.preventDefault();
+    window.SHAFQ_ACCESS.requireSession(function () {
+      location.assign(wa(link.getAttribute('data-wa')));
+    });
+  });
 
   // nav
   var nav = $('#nav');
@@ -149,7 +152,6 @@
         '<ul>' + pl.f.map(function (x) { return '<li>' + CHECK + '<span>' + x + '</span></li>'; }).join('') + '</ul>' +
         '<button type="button" class="btn ' + (pl.feat ? 'btn-p' : 'btn-o') + '" data-plan="' + pl.k + '">اختر الباقة</button></div>';
     }).join('');
-    bindWa($('#plans'));
   }
   tg.addEventListener('click', function (e) {
     var b = e.target.closest('button'); if (!b) return;
@@ -163,13 +165,12 @@
     var r = Number(d && d.rate); if (r > 0 && isFinite(r)) { RATE = r; renderPlans(); var n = $('#ratenote'); if (n) n.textContent = 'سعر الصرف المعتمد اليوم: 1$ = ' + r.toLocaleString('en-US') + ' ل.س.'; }
   }).catch(function () {});
   // ===== الدفع والاشتراك =====
-  var FN = 'https://ypsarmfjbkxgoepmibia.supabase.co/functions/v1/pay';
-  var PUBKEY = 'sb_publishable_nH-QKU_Mwjkd1xvMQTOldg_irMRYWZY';
+  var server = window.SHAFQ_SERVER;
   var METHODS = {
-    shamcash: { n: 'شام كاش', logo: 'pay/img/shamcash-logo.png', qr: 'pay/img/shamcash-qr.png', rows: [['اسم الحساب', 'AbdulrhmanYabrodi', 1], ['رمز الحساب', 'f0757ef594a215dbd142d2cc8b3c62f6', 1]] },
-    haram: { n: 'الهرم للحوالات', logo: 'pay/img/haram.png', rows: [['اسم المستلم', 'عبد الرحمن هيثم فتال يبرودي', 1], ['رقم الهاتف', '0952584579', 1], ['المدينة', 'دمشق', 0]] },
-    fuad: { n: 'الفؤاد للحوالات', logo: 'pay/img/fuad.png', dark: true, rows: [['اسم المستلم', 'عبد الرحمن هيثم فتال يبرودي', 1], ['رقم الهاتف', '0952584579', 1], ['المدينة', 'دمشق', 0]] },
-    other: { n: 'شركة حوالات أخرى', icon: '<svg viewBox="0 0 24 24"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>', rows: [['اسم المستلم', 'عبد الرحمن هيثم فتال يبرودي', 1], ['رقم الهاتف', '0952584579', 1], ['المدينة', 'دمشق', 0]] },
+    shamcash: { n: 'شام كاش', logo: 'pay/img/shamcash-logo.png' },
+    haram: { n: 'الهرم للحوالات', logo: 'pay/img/haram.png' },
+    fuad: { n: 'الفؤاد للحوالات', logo: 'pay/img/fuad.png', dark: true },
+    other: { n: 'شركة حوالات أخرى', icon: '<svg viewBox="0 0 24 24"><path d="M4 7h13l-3-3M20 17H7l3 3"/></svg>' },
     cash: { n: 'دفع نقدي', icon: '<svg viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5v5M18 9.5v5"/></svg>', cash: true }
   };
   var pay = $('#pay'), pbody = $('#pbody'), st = {}, payFocus = null;
@@ -190,7 +191,7 @@
     payFocus = document.activeElement; pay.classList.add('open'); document.body.style.overflow = 'hidden';
     step1();
   }
-  function closePay() { pay.classList.remove('open'); document.body.style.overflow = ''; pbody.innerHTML = ''; if (payFocus) payFocus.focus(); }
+  function closePay() { st = {}; pay.classList.remove('open'); document.body.style.overflow = ''; pbody.innerHTML = ''; if (payFocus) payFocus.focus(); }
   function step1() {
     show('<h3 id="ptitle">بيانات الاشتراك</h3><p class="sub">تأكد من باقتك، واكتب بيانات علامتك.</p>' + summary() +
       '<div class="grid2"><div><label for="pco">اسم الشركة أو العلامة</label><input type="text" id="pco" maxlength="80" autocomplete="organization" value="' + esc(st.company || '') + '"></div>' +
@@ -209,18 +210,31 @@
       if (!$('#pagree').checked) return err('وافق على الشروط وسياسة الاسترجاع للمتابعة.', '#pagree');
       st.agree = true;
       st.company = co; st.contact = ct; st.phone = ph; st.date = dt; st.hp = $('#phw').value;
-      step2();
+      var next = $('#pnext1');
+      var draft = st;
+      next.disabled = true;
+      server.payRequest('GET').then(function (result) {
+        if (st !== draft) return;
+        st.payment = result.methods;
+        step2();
+      }, function (error) {
+        if (st !== draft) return;
+        next.disabled = false;
+        err(error.message);
+      });
     });
   }
   function err(m, sel) { var e = $('#perr'); if (e) e.textContent = m; if (sel) $(sel).focus(); return false; }
   function detail() {
     var M = METHODS[st.method]; if (!M) return '';
     if (M.cash) return '<div class="pdetail noqr"><div class="info"><div class="row"><span>المبلغ</span><b>' + money(calc().total) + (RATE ? ' · ' + syp(calc().total) : '') + '</b><i class="cp"></i></div></div></div><p class="sub" style="margin-top:12px">تدفع المبلغ نقداً عند أول لقاء مع فريقنا. أكّد طلبك، وسنتواصل معك على رقمك لنحدد الموعد والمكان.</p>';
+    var info = st.payment[st.method];
+    var qr = /^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(info.qr || '') ? info.qr : '';
     var extra = st.method === 'other' ? '<div class="grid2" style="margin-top:14px"><div><label for="poc">اسم شركة الحوالات</label><input type="text" id="poc" maxlength="60" value="' + esc(st.otherCo || '') + '"></div><div><label for="poi">رقم الحوالة أو تفاصيل أخرى</label><input type="text" id="poi" maxlength="300" value="' + esc(st.otherInfo || '') + '"></div></div>' : '';
-    var rows = M.rows.map(function (r) { return '<div class="row"><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b>' + (r[2] ? '<button type="button" class="copyb" data-copy="' + esc(r[1]) + '">نسخ</button>' : '<i class="cp"></i>') + '</div>'; }).join('') +
+    var rows = info.rows.map(function (r) { return '<div class="row"><span>' + r[0] + '</span><b>' + esc(r[1]) + '</b>' + (r[2] ? '<button type="button" class="copyb" data-copy="' + esc(r[1]) + '">نسخ</button>' : '<i class="cp"></i>') + '</div>'; }).join('') +
       '<div class="row"><span>المبلغ</span><b>' + money(calc().total) + (RATE ? ' · ' + syp(calc().total) : '') + '</b><i class="cp"></i></div>';
-    return '<div class="pdetail' + (M.qr ? '' : ' noqr') + '">' + (M.qr ? '<div class="qr"><img src="' + M.qr + '" alt="رمز QR لحساب شام كاش"></div>' : '') + '<div class="info">' + rows + '</div></div>' +
-      '<p class="sub" style="margin-top:12px">' + (M.qr ? 'امسح الرمز من تطبيق شام كاش، أو انسخ رمز الحساب، وحوّل المبلغ.' : st.method === 'other' ? 'أرسل الحوالة باسم المستلم من أي شركة حوالات، واكتب اسمها هنا.' : 'أرسل الحوالة باسم المستلم من أقرب مكتب ' + esc(M.n) + '، واحتفظ بالوصل.') + '</p>' + extra;
+    return '<div class="pdetail' + (qr ? '' : ' noqr') + '">' + (qr ? '<div class="qr"><img src="' + qr + '" alt="رمز QR لحساب شام كاش"></div>' : '') + '<div class="info">' + rows + '</div></div>' +
+      '<p class="sub" style="margin-top:12px">' + (qr ? 'امسح الرمز من تطبيق شام كاش، أو انسخ رمز الحساب، وحوّل المبلغ.' : st.method === 'other' ? 'أرسل الحوالة باسم المستلم من أي شركة حوالات، واكتب اسمها هنا.' : 'أرسل الحوالة باسم المستلم من أقرب مكتب ' + esc(M.n) + '، واحتفظ بالوصل.') + '</p>' + extra;
   }
   function step2() {
     show('<h3 id="ptitle">طريقة الدفع</h3><p class="sub">اختر الطريقة المناسبة لك، وحوّل المبلغ.</p>' +
@@ -273,13 +287,16 @@
     fd.append('type', 'sub'); fd.append('website', st.hp || '');
     if (st.method === 'other') { fd.append('other_company', st.otherCo || ''); fd.append('other_info', st.otherInfo || ''); }
     if (st.file) fd.append('receipt', st.file, st.file.name);
-    fetch(FN, { method: 'POST', headers: { apikey: PUBKEY }, body: fd }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok || !d.ok) throw new Error(d.error || 'تعذر الإرسال.'); return d; });
-    }).then(function (d) { st.sub = d.sub; step4(); }, function (e) {
-      b.disabled = false; b.textContent = label;
-      var el = $('#perr'); el.innerHTML = esc(e.message || 'تعذر الإرسال.') + ' يمكنك إرسال الطلب مباشرة على واتساب.';
-      var a = document.createElement('a'); a.className = 'btn btn-o'; a.style.marginTop = '10px'; a.textContent = 'إرسال الطلب على واتساب'; a.target = '_blank'; a.rel = 'noopener';
-      a.href = wa(payText('لم يُسجّل بعد')); el.appendChild(document.createElement('br')); el.appendChild(a);
+    var draft = st;
+    server.payRequest('POST', fd).then(function (d) {
+      if (st !== draft) return;
+      st.sub = d.sub;
+      step4();
+    }, function (error) {
+      if (st !== draft) return;
+      b.disabled = false;
+      b.textContent = label;
+      err(error.message);
     });
   }
   function payText(sub) {
@@ -304,7 +321,7 @@
     if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(v).then(ok, function () {});
     else { var t = document.createElement('textarea'); t.value = v; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); ok(); } catch (x) {} t.remove(); }
   });
-  $('#plans').addEventListener('click', function (e) { var b = e.target.closest('[data-plan]'); if (b) openPay(b.getAttribute('data-plan')); });
+  $('#plans').addEventListener('click', function (e) { var b = e.target.closest('[data-plan]'); if (b) window.SHAFQ_ACCESS.requireSession(function () { openPay(b.getAttribute('data-plan')); }); });
   $('#pclose').addEventListener('click', closePay);
   pay.addEventListener('click', function (e) { if (e.target === pay) closePay(); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && pay.classList.contains('open')) closePay(); });
@@ -327,9 +344,7 @@
     var fd = new FormData();
     fd.append('type', 'req'); fd.append('service', chosen); fd.append('company', name); fd.append('contact', name); fd.append('phone', phone);
     fd.append('purpose', msg.slice(0, 200)); fd.append('details', msg); fd.append('website', $('#chw').value);
-    fetch(FN, { method: 'POST', headers: { apikey: PUBKEY }, body: fd }).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok || !d.ok) throw new Error(d.error || 'تعذر الإرسال.'); return d; });
-    }).then(function (d) {
+    server.payRequest('POST', fd).then(function (d) {
       $('#cform').innerHTML = '<div class="done" style="padding:10px 0"><h3 style="font-size:26px">وصلتنا رسالتك</h3><p>رقم طلبك</p><div class="subno">' + esc(d.sub) + '</div><p style="margin-top:12px">سنراجع التفاصيل ونتواصل معك على رقمك.</p></div>';
     }, function (x) { b.disabled = false; b.textContent = 'إرسال'; err.textContent = x.message || 'تعذر الإرسال. جرّب مرة ثانية.'; });
   });

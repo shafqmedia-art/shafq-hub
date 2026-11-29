@@ -125,21 +125,54 @@
         return false;
       });
     },
-    currentAccessToken: function () {
-      if (!sess) return Promise.resolve(null);
-      return call('GET', '/auth/v1/user').then(function (user) {
-        return sess && user && user.id === sess.user_id && user.email_confirmed_at ? sess.access_token : null;
+    claimSiteAccess: function () {
+      return call('POST', '/rest/v1/rpc/shafq_claim_site_access', {}).catch(function (error) {
+        // The site can authenticate while the access-management migration is pending.
+        if (error.status !== 404) throw error;
       });
+    },
+    verifiedSiteUser: function () {
+      if (!sess || !sess.user_id) return Promise.resolve(null);
+      return call('GET', '/auth/v1/user').then(function (user) {
+        return sess && user && !user.is_anonymous && user.id === sess.user_id &&
+          user.email && user.email_confirmed_at ? user : null;
+      });
+    },
+    currentAccessToken: function () {
+      return this.verifiedSiteUser().then(function (user) {
+        return user && sess && user.id === sess.user_id ? sess.access_token : null;
+      });
+    },
+    siteProfileName: function (id) {
+      return call('GET', '/rest/v1/profiles?select=name&id=eq.' + encodeURIComponent(id)).then(function (rows) {
+        return rows && rows[0] && rows[0].name;
+      });
+    },
+    payRequest: async function (method, form) {
+      var token = await this.currentAccessToken();
+      if (!token) {
+        var error = new Error('سجّل الدخول لإكمال الطلب.');
+        error.status = 401;
+        throw error;
+      }
+      var response = await fetch(URL_ + '/functions/v1/pay' + (method === 'GET' ? '?details=1' : ''), {
+        method: method,
+        headers: { apikey: KEY, Authorization: 'Bearer ' + token },
+        body: form,
+        cache: 'no-store'
+      });
+      var result = await response.json().catch(function () { return {}; });
+      if (!response.ok || !result.ok) {
+        var failure = new Error(result.error || 'تعذّر إكمال الطلب. جرّب مرة ثانية.');
+        failure.status = response.status;
+        throw failure;
+      }
+      return result;
     },
     requestEmailCode: function (address, createAccount) {
       return raw('POST', '/auth/v1/otp', { email: address, create_user: createAccount === true }, { anon: true });
     },
-    verifiedEmailSession: function () {
-      if (!sess || !sess.user_id) return Promise.resolve(false);
-      return call('GET', '/auth/v1/user').then(function (user) {
-        return !!(sess && user && user.id === sess.user_id && user.email_confirmed_at);
-      });
-    },
+    verifiedEmailSession: function () { return this.verifiedSiteUser().then(Boolean); },
     verifyEmailCode: function (address, token, type) {
       return raw('POST', '/auth/v1/verify', { email: address, token: token, type: type || 'email' }, { anon: true }).then(function (r) {
         if (!r || !r.access_token || !r.user || !r.user.id) throw new Error('Invalid session');

@@ -46,7 +46,7 @@
   function resync() { return SRV.pull().then(function (d) { db = d; if (me() && me().role === 'member' && route().indexOf('#/team-plan/') !== 0) resetTeamPlans(); if (me() && me().role === 'client') pstate.data = null; render(); }).catch(function () { if (!SRV.hasSession()) render(); }); }
   function openEmailEntry() {
     var hash = location.hash;
-    location.replace('../' + (hash ? '?view=' + encodeURIComponent(hash) : ''));
+    location.replace('../?login=1' + (hash ? '&view=' + encodeURIComponent(hash) : ''));
   }
   function boot() {
     state.err = ''; state.ready = false; render();
@@ -479,10 +479,48 @@
     body += '<div class="acts">' + btn('دفع له', 'addMove', { user: u.id }, 'sm pri') + '<a class="btn sm" target="_blank" rel="noopener" href="' + h(waLink(u)) + '">واتساب</a>' + (ONLINE ? btn('إشعار', 'sendNote', { uid: u.id }, 'sm') : '') + btn('تعديل', 'editMember', { id: u.id }, 'sm') + (ONLINE ? btn('ربط إيميل الدخول', 'linkLoginEmail', { id: u.id }, 'sm') : '') + btn(u.active === false ? 'تفعيل' : 'إيقاف', 'toggleMember', { id: u.id }, 'sm') + '</div>';
     return '<details class="mrow' + (u.active === false ? ' off' : '') + '"><summary>' + avatar(u) + '<span class="mr-main"><b>' + h(u.name) + '</b><small>' + h(tags(u.title).join(' · ') || 'بدون اختصاص') + (u.active === false ? ' · موقوف' : '') + '</small></span><span class="mr-due"><small>المتبقي</small><b class="ltr">' + h(usd(d.left)) + '</b></span>' + CHEV + '</summary><div class="mr-body">' + body + '</div></details>';
   }
+  function vSiteAccounts() {
+    return shell(head('حسابات الموقع', 'بيانات الحسابات المسجّلة في شفق ميديا',
+      '<a class="btn" href="#/team">الفريق</a>') +
+      '<section class="sbox" id="site-accounts" aria-live="polite"></section>');
+  }
+  function loadSiteAccounts(box, offset) {
+    box.textContent = 'جارٍ تحميل الحسابات…';
+    SRV.rpc('shafq_list_site_accounts', { p_offset: offset }).then(function (rows) {
+      if (!box.isConnected) return;
+      var roles = { manager: 'مدير', member: 'عضو فريق', client: 'عميل', visitor: 'حساب موقع' };
+      var states = { verified: 'مؤكّد', unverified: 'بانتظار تأكيد البريد', pending: 'دعوة قيد الانتظار', disabled: 'موقوف' };
+      var region = new Intl.DisplayNames(['ar'], { type: 'region' });
+      box.innerHTML = rows.slice(0, 20).map(function (row) {
+        var country = /^[A-Z]{2}$/.test(row.country || '') ? region.of(row.country) : '';
+        var fields = [
+          row.phone && '<bdi dir="ltr">' + h(row.phone) + '</bdi>',
+          h(country), h(row.profession), h(row.contact_handle),
+          h(roles[row.account_role]), h(states[row.status]), h(dateAr(row.created_at.slice(0, 10)))
+        ].filter(Boolean).join(' · ');
+        return '<div class="sline"><span class="s-main"><b>' + h(row.name || row.email) + '</b>' +
+          '<small><bdi dir="ltr">' + h(row.email) + '</bdi></small><small>' + fields + '</small></span></div>';
+      }).join('') || '<p class="empty">لا توجد حسابات في هذه الصفحة.</p>';
+      if (offset) box.appendChild(pageButton('السابق', offset - 20));
+      if (rows.length > 20) box.appendChild(pageButton('التالي', offset + 20));
+    }).catch(function () {
+      box.textContent = 'تعذّر تحميل حسابات الموقع.';
+      box.appendChild(pageButton('إعادة المحاولة', offset));
+    });
+    function pageButton(label, position) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.className = 'btn';
+      button.textContent = label;
+      button.addEventListener('click', function () { loadSiteAccounts(box, position); });
+      return button;
+    }
+  }
   function vTeam() {
     var all = db.users.filter(function (u) { return u.role === 'member'; }), act = all.filter(function (u) { return u.active !== false; }), sp = mstate.teamSpec || '';
     var specs = {}; all.forEach(function (u) { tags(u.title).forEach(function (t) { specs[t] = (specs[t] || 0) + 1; }); });
-    var c = head('الفريق', act.length + ' أشخاص', btn('+ عضو جديد', 'addMember', {}, 'pri'));
+    var c = head('الفريق', act.length + ' أشخاص', btn('+ عضو جديد', 'addMember', {}, 'pri') +
+      (ONLINE ? '<a class="btn" href="#/site-accounts">حسابات الموقع</a>' : ''));
     c += '<div class="kpis">' + kpi('موظفون', String(act.filter(function (u) { return u.kind === 'employee'; }).length)) + kpi('فريلانس', String(act.filter(function (u) { return u.kind !== 'employee'; }).length)) + kpi('مستحقات الفريق', usd(sum(act, function (u) { return memberDue(u).left; })), true) + '</div>';
     if (!all.length) return shell(c + '<p class="empty">لا أعضاء بعد. أضف أول عضو من الزر في الأعلى.</p>');
     c += '<div class="tfilter"><label for="teamspec">الاختصاص</label><select id="teamspec" data-chg="teamspec"><option value="">كل الاختصاصات</option>' + Object.keys(specs).sort().map(function (k) { return '<option value="' + h(k) + '"' + (k === sp ? ' selected' : '') + '>' + h(k) + ' (' + specs[k] + ')</option>'; }).join('') + '</select></div>';
@@ -1638,17 +1676,18 @@
     if (ONLINE && !state.ready) html = vLoading();
     else if (ONLINE && state.err) html = authCard('<h1>تعذر الاتصال</h1><p>' + h(state.err) + '</p>' + btn('إعادة المحاولة', 'retry', {}, 'pri'));
     else if (ONLINE && !SRV.hasSession()) { openEmailEntry(); return; }
-    else if (ONLINE && !me()) { location.replace('../portal.html'); return; }
+    else if (ONLINE && !me()) { location.replace('../'); return; }
     else if (!ONLINE && !db.users.length) html = vSetup();
     else if (!ONLINE && !me()) html = vLogin();
     else if (r === '#/notes') html = vNotes();
     else if (me().role === 'client') html = vPortal();
     else if (!isMgr()) { if (r === '#/team-plans') html = vTeamPlans(); else if (/^#\/team-plan\/[a-z0-9-]+$/i.test(r)) html = vTeamPlan(r.slice(12)); else if (r === '#/profile') html = vProfile(); else if (r === '#/tasks') html = vMemberTasks(); else if (r === '#/clients') html = vMemberClients(); else if (r === '#/money') html = vMemberMoney(); else if (r.indexOf('#/mc/') === 0) html = vMemberClient(decodeURIComponent(r.slice(5))); else if (r === '#/' || r === '') html = vMemberHome(); else { location.hash = '#/'; return; } }
-    else if (r === '#/bot') html = shell(head('شفق بوت', 'إدارة ردود صفحات السوشال ميديا') + '<section class="tile"><a class="btn pri" href="https://bot.shafqmedia.com/">فتح لوحة شفق بوت</a></section>');
+    else if (r === '#/bot') html = shell(head('شفق بوت', 'إدارة ردود صفحات السوشال ميديا') + '<section class="tile"><a class="btn pri" href="../?next=bot#digital">فتح لوحة شفق بوت</a></section>');
     else if (r === '#/clients') html = vClients();
     else if (/^#\/client\/[^/]+\/plan$/.test(r)) html = vClientPlan(r.slice(9, -5));
     else if (r.indexOf('#/client/') === 0) html = vClient(r.slice(9));
     else if (r === '#/team') html = vTeam();
+    else if (ONLINE && r === '#/site-accounts') html = vSiteAccounts();
     else if (r === '#/tasks') html = vTasks();
     else if (r === '#/finance') html = vFinance();
     else if (r === '#/profile') html = vProfile();
@@ -1663,6 +1702,8 @@
     if (ONLINE && SRV.hasSession() && me() && state.ready) pushSync();
     var openTiles = Array.prototype.map.call(app.querySelectorAll('details.tile'), function (d) { return d.open; }), same = app.getAttribute('data-r') === r;
     app.innerHTML = html; app.setAttribute('data-r', r); if (me()) updateBadge();
+    var accounts = document.getElementById('site-accounts');
+    if (accounts) loadSiteAccounts(accounts, 0);
     if (same) Array.prototype.forEach.call(app.querySelectorAll('details.tile'), function (d, i) { if (openTiles[i] != null) d.open = openTiles[i]; });
     tick();
   }

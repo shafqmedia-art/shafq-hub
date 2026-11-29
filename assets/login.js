@@ -5,7 +5,6 @@
   var dialog = document.getElementById('access');
   var title = document.getElementById('title');
   var message = document.getElementById('auth-message');
-  var params = new URLSearchParams(location.search);
   var forms = Array.from(dialog.querySelectorAll('form'));
   var titles = {
     login: 'تسجيل الدخول', signup: 'إنشاء حساب', recover: 'تعيين أو استعادة كلمة المرور',
@@ -13,6 +12,43 @@
   };
   var confirmation = null;
   var busy = false;
+  var continuation;
+
+  var countryField = document.getElementById('phone-country');
+  var countryCodes = window.SHAFQ_PHONE_COUNTRIES;
+  var countryNames = new Intl.DisplayNames(['ar'], { type: 'region' });
+  var phoneLibrary;
+  var phoneField = document.getElementById('phone');
+
+  var countries = Object.keys(countryCodes).filter(function (code) { return code !== 'SY'; });
+  countries.sort(function (a, b) { return countryNames.of(a).localeCompare(countryNames.of(b), 'ar'); });
+  countries.forEach(function (code) {
+    var flag = Array.from(code, function (letter) {
+      return String.fromCodePoint(127397 + letter.charCodeAt(0));
+    }).join('');
+    countryField.add(new Option(flag + ' ' + countryNames.of(code) + ' (+' + countryCodes[code] + ')', code));
+  });
+
+  countryField.addEventListener('change', function () {
+    phoneField.placeholder = countryField.value === 'SY' ? '09XXXXXXXX' : '';
+  });
+
+  function loadPhoneLibrary() {
+    if (!phoneLibrary) {
+      phoneLibrary = new Promise(function (resolve, reject) {
+        var script = document.createElement('script');
+        script.src = 'assets/phone-validation.min.js';
+        script.onload = function () { resolve(window.libphonenumber); };
+        script.onerror = function () {
+          phoneLibrary = null;
+          script.remove();
+          reject(new Error('Phone validation unavailable'));
+        };
+        document.head.appendChild(script);
+      });
+    }
+    return phoneLibrary;
+  }
 
   function inform(text) {
     message.textContent = text;
@@ -24,80 +60,78 @@
     title.textContent = titles[mode];
     forms.forEach(function (form) { form.hidden = form.id !== mode + '-form'; });
     if (!dialog.open) dialog.showModal();
-    dialog.querySelector('form:not([hidden]) input').focus();
+    dialog.scrollTop = 0;
+    dialog.querySelector('form:not([hidden]) input').focus({ preventScroll: true });
   }
 
-  async function continueToSite() {
-    if (params.get('next') === 'bot') {
-      location.replace('portal.html?next=bot');
-      return;
-    }
-    var view = params.get('view') || '';
-    if (/^#\/[a-z0-9/_%.-]{0,240}$/i.test(view) && await api.activeProfile()) {
-      location.replace('shafq-app/' + view);
-      return;
-    }
-    location.replace('portal.html');
+  async function finishSignIn() {
+    var user = await api.verifiedSiteUser();
+    if (!user) throw new Error('Unverified session');
+    document.getElementById('close-access').hidden = false;
+    dialog.close();
+    var next = continuation;
+    continuation = null;
+    document.dispatchEvent(new CustomEvent('shafq:signin', { detail: user }));
+    if (next) next();
   }
 
-  async function enter() {
-    if (dialog.open || busy) return;
-    if (api && api.enabled && api.hasSession()) {
-      busy = true;
-      try {
-        if (await api.verifiedEmailSession()) {
-          await continueToSite();
-          return;
-        }
-      } catch (_) {
-        // An expired or inaccessible session can be renewed by signing in.
-      } finally { busy = false; }
+  window.SHAFQ_LOGIN = {
+    open: function (next) {
+      if (dialog.open) return;
+      continuation = next;
+      show('login');
     }
-    show('login');
-  }
+  };
 
-  document.getElementById('continue').addEventListener('click', enter);
   document.getElementById('close-access').addEventListener('click', function () {
     if (!busy) dialog.close();
   });
-  dialog.addEventListener('cancel', function (event) { if (busy) event.preventDefault(); });
-  window.addEventListener('wheel', function (event) {
-    if (event.deltaY > 0 && !event.ctrlKey) enter();
-  }, { passive: true });
-  var touchY;
-  window.addEventListener('touchstart', function (event) {
-    touchY = event.touches.length === 1 ? event.touches[0].clientY : null;
-  }, { passive: true });
-  window.addEventListener('touchend', function (event) {
-    if (touchY != null && touchY - event.changedTouches[0].clientY > 35) enter();
-  }, { passive: true });
-  window.addEventListener('keydown', function (event) {
-    if (!dialog.open && !event.defaultPrevented && ['PageDown', 'ArrowDown', 'End'].includes(event.key)) enter();
+  dialog.addEventListener('cancel', function (event) { if (busy || !document.getElementById('reset-form').hidden) event.preventDefault(); });
+  dialog.addEventListener('close', function () {
+    if (!dialog.open) confirmation = null;
   });
 
   dialog.addEventListener('click', function (event) {
     var mode = event.target.dataset.mode;
-    if (mode && !busy) show(mode);
+    if (mode && !busy) {
+      if (mode === 'signup') document.getElementById('new-email').value = document.getElementById('email').value;
+      show(mode);
+    }
   });
 
   var actions = {
     login: async function (values) {
       await api.signInWithEmail(values.email.trim(), values.password);
-      await continueToSite();
+      await finishSignIn();
     },
     signup: async function (values) {
       if (values.password !== values.confirm) {
         inform('كلمتا المرور غير متطابقتين.');
         return;
       }
-      var profile = { full_name: values.name.trim(), phone: values.phone.trim(), nationality: values.nationality.trim() };
-      if (!profile.full_name || !profile.phone || !profile.nationality) {
-        inform('أكمل معلومات الحساب.');
+      var name = values.name.trim();
+      var profession = values.profession.trim();
+      var phones = await loadPhoneLibrary();
+      var parsed = phones.parsePhoneNumberFromString(values.phone.trim(), { defaultCountry: values.country, extract: false });
+      if (!parsed || !parsed.isPossible() || parsed.countryCallingCode !== String(countryCodes[values.country])) {
+        inform('تأكد من رقم الموبايل ومفتاح البلد.');
+        phoneField.focus();
         return;
       }
+      if (!name || !profession) {
+        inform('أكمل الاسم والمهنة.');
+        return;
+      }
+      var profile = {
+        full_name: name,
+        phone: parsed.number,
+        country_code: values.country,
+        profession: profession,
+        contact_handle: values.handle.trim()
+      };
       var email = values.email.trim();
       if (await api.signUpWithEmail(email, values.password, profile)) {
-        await continueToSite();
+        await finishSignIn();
         return;
       }
       confirmation = { email: email, type: 'signup' };
@@ -119,12 +153,15 @@
         return;
       }
       await api.verifyEmailCode(confirmation.email, token, confirmation.type);
-      if (confirmation.type === 'signup') await continueToSite();
-      else show('reset');
+      if (confirmation.type === 'signup') await finishSignIn();
+      else {
+        show('reset');
+        document.getElementById('close-access').hidden = true;
+      }
     },
     reset: async function (values) {
       await api.setPassword(values.password);
-      await continueToSite();
+      await finishSignIn();
     }
   };
 
@@ -150,5 +187,4 @@
     });
   });
 
-  if (params.has('view') || params.get('next') === 'bot') enter();
 })();
