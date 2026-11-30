@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com; media-src 'self' blob:; connect-src 'self' https://ypsarmfjbkxgoepmibia.supabase.co https://script.google.com https://script.googleusercontent.com; frame-src https://drive.google.com; object-src 'none'; base-uri 'self'; form-action https://bot.shafqmedia.com">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob: https://drive.google.com https://*.googleusercontent.com; media-src 'self' blob: https://www.googleapis.com https://*.googleusercontent.com; connect-src 'self' https://ypsarmfjbkxgoepmibia.supabase.co https://script.google.com https://script.googleusercontent.com; frame-src https://drive.google.com; object-src 'none'; base-uri 'self'; form-action https://bot.shafqmedia.com">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>شفق ميديا | وكالة تسويق ومحتوى من دمشق</title>
 <meta name="description" content="شفق ميديا وكالة تسويق ومحتوى من دمشق. ندير حساباتك على وسائل التواصل، ونصوّر مشاريعك وفعالياتك، ونبني لك خطة محتوى تحقق النتيجة.">
@@ -22,11 +22,10 @@
 <meta name="theme-color" content="#F6F5F0">
 <link rel="icon" type="image/png" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-180.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=17">
+<link rel="stylesheet" href="assets/site.css?v=102">
 <link rel="stylesheet" href="assets/login.css?v=4">
+<link rel="stylesheet" href="assets/cairo.css">
+<link rel="stylesheet" href="assets/gallery.css?v=3">
 </head>
 <body>
 
@@ -39,9 +38,10 @@
       <a href="#process">كيف نعمل</a>
       <a href="#pricing">الأسعار</a>
       <a href="#contact">تواصل معنا</a>
-      <a href="https://bot.shafqmedia.com/">شفق بوت</a>
+      <a href="https://bot.shafqmedia.com/" target="_blank" rel="noopener">شفق بوت</a>
     </nav>
-    <div class="nav-act"></div>
+    <div class="nav-act"><a class="login-n" href="shafq-app/" data-site-login><span>دخول</span></a>
+      <div class="ucard" data-user-card hidden><button type="button" class="uc-main" data-open-bot title="فتح شفق بوت"><b data-user-name></b><small dir="ltr" data-user-email></small></button><button type="button" class="uc-out" data-sign-out>خروج</button></div></div>
     <button class="burger" id="burger" aria-label="فتح القائمة" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 </header>
@@ -51,7 +51,9 @@
   <a href="#process">كيف نعمل</a>
   <a href="#pricing">الأسعار</a>
   <a href="#contact">تواصل معنا</a>
-  <a href="https://bot.shafqmedia.com/">شفق بوت</a>
+  <a href="https://bot.shafqmedia.com/" target="_blank" rel="noopener">شفق بوت</a>
+  <a href="shafq-app/" data-site-login>تسجيل الدخول</a>
+  <div class="mm-user" data-user-card hidden><button type="button" class="uc-main" data-open-bot><b data-user-name></b><small dir="ltr" data-user-email></small></button><button type="button" class="uc-out" data-sign-out>تسجيل الخروج</button></div>
 </div>
 
 <main id="top">
@@ -77,8 +79,10 @@
       <div class="rv">
         <div class="eyebrow">من نحن</div>
         <h2>شريكك في المحتوى</h2>
-        <p class="body">شفق ميديا وكالة تسويق عبر وسائل التواصل الاجتماعي من دمشق. نعمل مع المطاعم والعيادات والمتاجر والشركات وأصحاب العلامات الشخصية، ونبني لكل عميل خطة محتوى واضحة بدلاً من منشورات متفرقة.</p>
-        <p class="body">نبدأ دائماً بفهم عملك وجمهورك قبل أي تصوير، ثم نضع خطة شهرية تعرف فيها ماذا سيُنشر ومتى. فريقنا يصوّر وينتج في الميدان، من المحتوى اليومي إلى التصوير الجوي وتغطية الفعاليات، وننشر في المواعيد المتفق عليها، ونراجع معك النتائج كل شهر لنطوّر الخطة.</p>
+        <p class="about-short">من دمشق، نصنع محتوى علامتك وندير حضورها، من الخطة والتصوير إلى النشر ومراجعة النتائج.</p>
+        <button class="about-toggle" type="button" aria-expanded="false" aria-controls="about-detail"><span>اقرأ المزيد</span><svg class="ab-chev" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>
+        <div id="about-detail">        <p class="body">شفق ميديا وكالة تسويق عبر وسائل التواصل الاجتماعي من دمشق. نعمل مع المطاعم والعيادات والمتاجر والشركات وأصحاب العلامات الشخصية، ونبني لكل عميل خطة محتوى واضحة بدلاً من منشورات متفرقة.</p>
+        <p class="body">نبدأ دائماً بفهم عملك وجمهورك قبل أي تصوير، ثم نضع خطة شهرية تعرف فيها ماذا سيُنشر ومتى. فريقنا يصوّر وينتج في الميدان، من المحتوى اليومي إلى التصوير الجوي وتغطية الفعاليات، وننشر في المواعيد المتفق عليها، ونراجع معك النتائج كل شهر لنطوّر الخطة.</p></div>
       </div>
     </div>
     <div class="vm">
@@ -88,7 +92,7 @@
   </div>
 </section>
 
-<section id="services" class="dk">
+<section id="services" class="dk sec-in">
   <div class="wrap">
     <div class="head c rv"><div class="eyebrow">الخدمات</div><h2>خدماتنا</h2><p class="lead">كل ما تحتاجه علامتك في مكان واحد.</p></div>
     <div class="svc" id="svc"></div>
@@ -97,25 +101,15 @@
 
 <section id="work" hidden>
   <div class="wrap">
-    <div class="head rv"><div class="eyebrow">أعمالنا</div><h2>أعمالنا</h2><p class="lead">نماذج من مشاريع نفّذناها لعملائنا.</p></div>
+    <div class="head rv"><h2>أعمالنا</h2><p class="lead">نماذج من مشاريع نفّذناها لعملائنا.</p></div>
     <div class="filters rv" id="filters"></div>
     <div class="wgrid" id="wgrid"></div>
   </div>
 </section>
 
-<section id="clients">
-  <div class="wrap">
-    <div class="head c rv"><div class="eyebrow">قطاعاتنا</div><h2>من نخدم</h2><p class="lead">أياً كان مجالك، نبني لك المحتوى المناسب لجمهورك.</p></div>
-    <div class="aud rv">
-      <span class="hov"><i class="kf">الشركات والمؤسسات</i></span><span class="hov"><i class="kf">المؤتمرات والمعارض</i></span><span class="hov"><i class="kf">المتاجر والعلامات التجارية</i></span><span class="hov"><i class="kf">المطاعم والمقاهي</i></span>
-      <span class="hov"><i class="kf">العيادات والصيدليات</i></span><span class="hov"><i class="kf">العلامات الشخصية</i></span><span class="hov"><i class="kf">العقارات والإنشاءات</i></span><span class="hov"><i class="kf">المدارس والجامعات</i></span>
-    </div>
-  </div>
-</section>
-
 <section id="process">
   <div class="wrap">
-    <div class="head c rv"><div class="eyebrow">كيف نعمل</div><h2>كيف نعمل</h2><p class="lead">أربع خطوات واضحة، ونطوّر النتائج كل شهر.</p></div>
+    <div class="head c rv"><h2>كيف نعمل</h2><p class="lead">أربع خطوات واضحة، ونطوّر النتائج كل شهر.</p></div>
     <div class="steps">
       <div class="card hov rv"><div class="no">01</div><div class="t">نسمع أفكارك</div><div class="d"><i class="kf" data-kf="steps">نفهم مشروعك وأهدافك.</i></div></div>
       <div class="card hov rv"><div class="no">02</div><div class="t">نخطط محتواك</div><div class="d"><i class="kf" data-kf="steps">خطة شهرية توافق عليها.</i></div></div>
@@ -127,20 +121,20 @@
 
 <section id="rules">
   <div class="wrap">
-    <div class="head c rv"><div class="eyebrow">مبادئنا</div><h2>قواعدنا الخمس</h2><p class="lead">لا نتنازل عنها في أي مشروع.</p></div>
+    <div class="head c rv"><h2>قواعدنا الخمس</h2><p class="lead">لا نتنازل عنها في أي مشروع.</p></div>
     <div class="rules">
-      <div class="card hov rv"><div class="no">01</div><div class="t"><i class="kf" data-kf="rules">محتوى نظيف</i></div><div class="d"><i class="kf" data-kf="rulesd">نلتزم بالضوابط الدينية والأخلاقية في كل ما ننتجه.</i></div></div>
-      <div class="card hov rv"><div class="no">02</div><div class="t"><i class="kf" data-kf="rules">الخطة قبل الكاميرا</i></div><div class="d"><i class="kf" data-kf="rulesd">لا نصوّر قبل أن نعرف الهدف ونفهم الجمهور.</i></div></div>
-      <div class="card hov rv"><div class="no">03</div><div class="t"><i class="kf" data-kf="rules">مراجعة الأرقام</i></div><div class="d"><i class="kf" data-kf="rulesd">نراجع النتائج كل شهر ونطوّر الخطة على أساسها.</i></div></div>
-      <div class="card hov rv"><div class="no">04</div><div class="t"><i class="kf" data-kf="rules">سرعة في التسليم</i></div><div class="d"><i class="kf" data-kf="rulesd">نسلّم في الموعد، ومحتوى الفعاليات خلال أيام.</i></div></div>
-      <div class="card hov rv"><div class="no">05</div><div class="t"><i class="kf" data-kf="rules">قريبون منك</i></div><div class="d"><i class="kf" data-kf="rulesd">نفهم عملك ولغة جمهورك قبل أن نتحدث عنه.</i></div></div>
+      <div class="card hov rv"><div class="no">01</div><button class="t rule-toggle" type="button" aria-expanded="false"><i class="kf" data-kf="rules">محتوى نظيف</i><span class="rule-plus" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button><div class="d"><i class="kf" data-kf="rulesd">نلتزم بالضوابط الدينية والأخلاقية في كل ما ننتجه.</i></div></div>
+      <div class="card hov rv"><div class="no">02</div><button class="t rule-toggle" type="button" aria-expanded="false"><i class="kf" data-kf="rules">الخطة قبل الكاميرا</i><span class="rule-plus" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button><div class="d"><i class="kf" data-kf="rulesd">لا نصوّر قبل أن نعرف الهدف ونفهم الجمهور.</i></div></div>
+      <div class="card hov rv"><div class="no">03</div><button class="t rule-toggle" type="button" aria-expanded="false"><i class="kf" data-kf="rules">مراجعة الأرقام</i><span class="rule-plus" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button><div class="d"><i class="kf" data-kf="rulesd">نراجع النتائج كل شهر ونطوّر الخطة على أساسها.</i></div></div>
+      <div class="card hov rv"><div class="no">04</div><button class="t rule-toggle" type="button" aria-expanded="false"><i class="kf" data-kf="rules">سرعة في التسليم</i><span class="rule-plus" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button><div class="d"><i class="kf" data-kf="rulesd">نسلّم في الموعد، ومحتوى الفعاليات خلال أيام.</i></div></div>
+      <div class="card hov rv"><div class="no">05</div><button class="t rule-toggle" type="button" aria-expanded="false"><i class="kf" data-kf="rules">قريبون منك</i><span class="rule-plus" aria-hidden="true"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></span></button><div class="d"><i class="kf" data-kf="rulesd">نفهم عملك ولغة جمهورك قبل أن نتحدث عنه.</i></div></div>
     </div>
   </div>
 </section>
 
 <section id="pricing">
   <div class="wrap">
-    <div class="head c rv"><div class="eyebrow">الأسعار</div><h2>الباقات</h2><p class="lead">اختر الباقة المناسبة، وكلما طالت المدة زاد الخصم.</p></div>
+    <div class="head c"><div class="eyebrow">الأسعار</div><h2>الباقات</h2><p class="lead">اختر الباقة المناسبة، وكلما طالت المدة زاد الخصم.</p></div>
     <div style="text-align:center" class="rv"><div class="toggle" id="toggle" role="tablist" aria-label="مدة الاشتراك"></div></div>
     <div class="plans" id="plans"></div>
     <p class="pnote">الأسعار بالدولار أو ما يعادلها بالليرة السورية حسب سعر الصرف، ولا تشمل ميزانية الإعلانات الممولة. <span id="ratenote"></span> <a href="request/index.html?s=custom">تحتاج عرضاً مخصصاً لمشروعك؟ اطلبه من هنا</a></p>
@@ -149,7 +143,7 @@
 
 <section id="digital">
   <div class="wrap">
-    <div class="head rv"><div class="eyebrow">الحلول الرقمية</div><h2>الحلول الرقمية</h2><p class="lead">نبني لك الأدوات التي تدير بها عملك.</p></div>
+    <div class="head rv"><h2>الحلول الرقمية</h2><p class="lead">نبني لك الأدوات التي تدير بها عملك.</p></div>
     <div class="dg">
       <a class="card hov rv" href="request/index.html?s=website"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="14" rx="2"/><path d="M3 8h18M8 21h8"/></svg></div><div class="t">مواقع إلكترونية</div><div class="d">موقع سريع يعرّف بعملك.</div></a>
       <a class="card hov rv" href="request/index.html?s=app"><div class="ico"><svg viewBox="0 0 24 24"><rect x="7" y="2.5" width="10" height="19" rx="2"/><path d="M11 18.5h2"/></svg></div><div class="t">تطبيقات جوال</div><div class="d">تطبيق باسمك على الهاتف.</div></a>
@@ -198,6 +192,7 @@
       <div>
         <a class="lg" href="#top" aria-label="العودة للأعلى"><img src="assets/logo-dark.png" alt="شعار شفق ميديا" width="213" height="437"></a>
         <p>وكالة تسويق ومحتوى من دمشق.</p>
+        <p><a href="drone/" style="text-decoration:underline;text-underline-offset:4px">اطلب تصوير بالدرون</a></p>
         <div class="soc">
           <a href="https://wa.me/966563079286?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D8%B4%D9%81%D9%82%20%D9%85%D9%8A%D8%AF%D9%8A%D8%A7." target="_blank" rel="noopener" aria-label="واتساب"><svg viewBox="0 0 24 24"><path d="M20.5 11.6A8.5 8.5 0 0 1 8 19.1L3.5 20.5l1.4-4.3A8.5 8.5 0 1 1 20.5 11.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5"/></svg></a>
           <a href="https://www.instagram.com/shafq.media" target="_blank" rel="noopener" aria-label="إنستغرام"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></a>
@@ -237,6 +232,7 @@
         <label for="password">كلمة المرور</label>
         <input id="password" name="password" type="password" autocomplete="current-password" required maxlength="128">
         <button type="submit">دخول</button>
+        <a class="team-link" href="shafq-app/">دخول الفريق والعملاء</a>
         <div class="code-actions"><button class="secondary" type="button" data-mode="signup">إنشاء حساب</button><button class="secondary" type="button" data-mode="recover">تعيين أو استعادة كلمة المرور</button></div>
       </form>
       <form method="post" id="signup-form" hidden>
@@ -290,7 +286,8 @@
 <script src="assets/site-server.js?v=1"></script>
 <script src="assets/phone-countries.js"></script>
 <script src="assets/login.js?v=9"></script>
-<script src="assets/portal.js?v=10"></script>
-<script src="assets/site.js?v=8"></script>
+<script src="assets/portal.js?v=12"></script>
+<script src="assets/gallery.js?v=3"></script>
+<script src="assets/site.js?v=16"></script>
 </body>
 </html>

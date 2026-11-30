@@ -1,0 +1,46 @@
+/* شفق: معرض الأعمال + المشغّل. مستطيلات 5px، خطوط رفيعة، Cairo. */
+.sg{position:fixed;inset:0;z-index:130;background:#0c0c0b;display:none;flex-direction:column;align-items:center;justify-content:center;padding:24px;font-family:Cairo,sans-serif;color:#F5F4EE}
+.sg.open{display:flex}
+.sg-head{width:min(980px,100%);display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:12px}
+.sg-head b{font-weight:700;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sg-x{width:38px;height:38px;border:1px solid #3a3a37;border-radius:5px;display:grid;place-items:center;color:#fff;flex:none}
+.sg-x:hover{border-color:#C3FA4F}
+.sg-x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2}
+.sg-stage{position:relative;width:min(980px,100%);aspect-ratio:16/9;max-height:calc(100vh - 190px);background:#000;border-radius:5px;overflow:hidden;display:grid;place-items:center}
+.sg-stage img{width:100%;height:100%;object-fit:contain}
+.sg-stage iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.sg-nav{position:absolute;top:50%;transform:translateY(-50%);width:36px;height:52px;background:rgba(20,20,18,.7);border-radius:5px;display:grid;place-items:center;color:#fff;z-index:3}
+.sg-nav:hover{color:#C3FA4F}.sg-nav svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2}
+.sg-nav.p{inset-inline-start:10px}.sg-nav.n{inset-inline-end:10px}
+.sg-nav[hidden]{display:none}
+.sg-strip{width:min(980px,100%);display:flex;gap:8px;margin-top:12px;overflow-x:auto;padding:3px}
+.sg-strip button{flex:none;width:88px;aspect-ratio:4/3;border-radius:5px;overflow:hidden;opacity:.55;background:#222;position:relative}
+.sg-strip button.on{opacity:1;outline:1px solid #C3FA4F;outline-offset:2px}
+.sg-strip img{width:100%;height:100%;object-fit:cover}
+.sg-strip i{position:absolute;inset-inline-start:4px;bottom:4px;width:16px;height:16px;border-radius:3px;background:#141412;display:grid;place-items:center}
+.sg-strip i svg{width:7px;height:7px;fill:#C3FA4F}
+/* player */
+.sp{position:absolute;inset:0;background:#000;user-select:none;-webkit-user-select:none}
+.sp video{width:100%;height:100%;object-fit:contain;display:block}
+.sp-big{position:absolute;inset:0;display:grid;place-items:center;background:none}
+.sp-big span{width:64px;height:64px;border-radius:5px;background:#C3FA4F;display:grid;place-items:center}
+.sp-big svg{width:24px;height:24px;fill:#141412}
+.sp.play .sp-big{display:none}
+.sp-load{position:absolute;inset-inline:0;top:0;height:2px;background:#C3FA4F;transform-origin:right;animation:spl 1.1s infinite ease-in-out;display:none}
+.sp.wait .sp-load{display:block}
+@keyframes spl{0%{transform:scaleX(0)}60%{transform:scaleX(1)}100%{transform:scaleX(0)}}
+.sp-c{position:absolute;inset-inline:0;bottom:0;padding:26px 14px 10px;background:linear-gradient(transparent,rgba(0,0,0,.62));display:flex;align-items:center;gap:12px;transition:opacity .25s}
+.sp.idle.play .sp-c{opacity:0;pointer-events:none}.sp.idle.play{cursor:none}
+.sp-c button{width:30px;height:30px;display:grid;place-items:center;color:#fff;flex:none}
+.sp-c button:hover{color:#C3FA4F}
+.sp-c svg{width:18px;height:18px;fill:currentColor}
+.sp-t{font-size:12.5px;font-weight:600;color:#ddd;font-variant-numeric:tabular-nums;direction:ltr;flex:none}
+.sp-bar{flex:1;height:22px;display:flex;align-items:center;cursor:pointer;position:relative;touch-action:none}
+.sp-bar:before{content:"";position:absolute;inset-inline:0;height:3px;background:rgba(255,255,255,.28);border-radius:1px}
+.sp-bar .bf{position:absolute;inset-block:auto;height:3px;inset-inline-start:0;background:#C3FA4F;width:0;border-radius:1px}
+.sp-bar .bb{position:absolute;height:3px;inset-inline-start:0;background:rgba(255,255,255,.28);width:0}
+.sp-bar .bk{position:absolute;width:3px;height:11px;background:#fff;inset-inline-start:0;margin-inline-start:-1px}
+.sp-vol{width:0;overflow:hidden}
+.sp-err{position:absolute;inset:0;display:none;place-items:center;text-align:center;padding:20px;color:#ccc;font-size:14px}
+.sp.err .sp-err{display:grid}
+@media(max-width:700px){.sg{padding:12px}.sg-strip button{width:68px}.sg-stage{max-height:calc(100vh - 170px)}.sp-c{gap:8px;padding-inline:10px}.sp-c .sp-vbtn{display:none}}

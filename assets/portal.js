@@ -7,16 +7,22 @@
   var signingOut = false;
   var params = new URLSearchParams(location.search);
   var openingBot = false;
-  var status = document.getElementById('bot-status');
+  var status = document.getElementById('bot-status') || { hidden: true, textContent: '' };
 
   function showUser(account) {
     user = account;
-    document.querySelectorAll('[data-site-login], [data-sign-out]').forEach(function (action) {
-      action.hidden = action.hasAttribute('data-sign-out') ? !account : !!account;
-    });
-    document.getElementById('contact-login').hidden = !!account;
-    document.getElementById('cform').hidden = !account;
-
+    document.querySelectorAll('[data-site-login]').forEach(function (a) { a.hidden = !!account; });
+    document.querySelectorAll('[data-user-card]').forEach(function (c) { c.hidden = !account; });
+    if (account) {
+      var meta = account.user_metadata || {};
+      var nm = (meta.full_name || '').trim() || (account.email || '').split('@')[0];
+      document.querySelectorAll('[data-user-name]').forEach(function (e) { e.textContent = nm; });
+      document.querySelectorAll('[data-user-email]').forEach(function (e) { e.textContent = account.email || ''; });
+    }
+    var cl = document.querySelector('.contact-login');
+    if (cl) cl.hidden = !!account;
+    var cf = document.getElementById('cform');
+    if (cf) cf.hidden = !account;
   }
 
   async function session() {
@@ -75,6 +81,13 @@
     server.signOut().then(function () { location.reload(); });
   }
 
+  document.querySelectorAll('[data-open-bot]').forEach(function (b) { b.addEventListener('click', sendToBot); });
+  function recheck() {
+    if (signingOut || !user) return;
+    session().then(function (a) { if (!a && user && !signingOut) showUser(null); });
+  }
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) recheck(); });
+  setInterval(recheck, 5 * 60 * 1000);
   document.addEventListener('shafq:signin', function (event) { showUser(event.detail); });
   document.querySelectorAll('[data-sign-out]').forEach(function (action) { action.addEventListener('click', signOut); });
   document.addEventListener('click', function (event) {
@@ -111,6 +124,7 @@
     if (next === 'request') action = function () {
       location.replace('request/index.html' + (service ? '?s=' + encodeURIComponent(service) : ''));
     };
+    if (next === 'drone') action = function () { location.replace('drone/#order'); };
     if (action || params.has('login')) {
       history.replaceState(null, '', location.pathname + location.hash);
       if (account) { if (action) action(); }

@@ -1,7 +1,7 @@
 :root{--bg:#121212;--bg2:#171717;--card:#1b1b1b;--ln:#2a2a2a;--ln2:#383838;--tx:#F5F4EE;--mut:#a9a8a2;--mut2:#85847e;--lime:#C8F03C;--ink:#121212;--r:10px;--rb:8px;--w:1280px;--ez:cubic-bezier(.65,0,.35,1)}
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-text-size-adjust:100%}
-body{font-family:Cairo,system-ui,sans-serif;background:var(--bg);color:var(--tx);line-height:1.75;font-size:16px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+body{font-family:Cairo,sans-serif;background:var(--bg);color:var(--tx);line-height:1.75;font-size:16px;-webkit-font-smoothing:antialiased;overflow-x:hidden}
 ::selection{background:var(--lime);color:var(--ink)}
 a{color:inherit;text-decoration:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}

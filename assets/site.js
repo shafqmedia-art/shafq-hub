@@ -82,6 +82,7 @@
     WORKS = (d && Array.isArray(d.works) ? d.works : []).filter(function (w) { return w && (safeSrc(w.image) || safeSrc(w.video)); }).map(function (w) {
       return { title: String(w.title || '').slice(0, 80), service: w.service || '', image: w.image || '', video: w.video || '' };
     });
+    DRIVE_KEY = d && typeof d.driveKey === 'string' && /^[\w-]{20,60}$/.test(d.driveKey) ? d.driveKey : '';
     var api = d && typeof d.drive === 'string' && /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(d.drive) ? d.drive : '';
     if (!api) return initWorks();
     return fetch(api).then(function (r) { return r.ok ? r.json() : {}; }).then(function (x) {
@@ -93,7 +94,20 @@
 
   // lightbox
   var lb = $('#lb'), lbin = $('#lbin');
+  var DRIVE_KEY = '';
+  function toItem(w) {
+    var did = driveId(w.drive);
+    if (did) return { title: w.title, kind: w.kind, thumb: thumb(did, 400), full: thumb(did, 2000), preview: 'https://drive.google.com/file/d/' + did + '/preview',
+      video: w.kind === 'video' && DRIVE_KEY ? 'https://www.googleapis.com/drive/v3/files/' + did + '?alt=media&key=' + encodeURIComponent(DRIVE_KEY) : '' };
+    var vid = safeSrc(w.video), img = safeSrc(w.image);
+    return { title: w.title, kind: vid ? 'video' : 'image', thumb: img || '', full: img || '', video: vid || '' };
+  }
   function openLb(w) {
+    if (window.ShafqGallery) {
+      var same = WORKS.filter(function (x) { return x.service === w.service; });
+      window.ShafqGallery.open(same.map(toItem), Math.max(0, same.indexOf(w)));
+      return;
+    }
     var did = driveId(w.drive), img = safeSrc(w.image), vid = safeSrc(w.video);
     if (did) lbin.innerHTML = w.kind === 'video' ? '<iframe class="dv" src="https://drive.google.com/file/d/' + did + '/preview" allow="autoplay; fullscreen" allowfullscreen title="' + esc(w.title) + '"></iframe>' : '<img src="' + thumb(did, 2000) + '" alt="' + esc(w.title) + '" referrerpolicy="no-referrer">';
     else lbin.innerHTML = vid ? '<video src="' + vid + '" controls autoplay playsinline></video>' : '<img src="' + img + '" alt="' + esc(w.title) + '">';
@@ -118,7 +132,7 @@
     $('#mgal').innerHTML = mine.length ? '<div class="gal">' + mine.map(function (p) { return itemHtml(p[0], p[1]); }).join('') + '</div>'
       : (id === 'digital' ? '<div class="empty">شاهد قسم الحلول الرقمية، وجرّب نظام شفق بنفسك.<div style="margin-top:14px"><a class="btn btn-o" href="#digital" id="mgo">الحلول الرقمية</a></div></div>' : '<div class="empty">نضيف نماذج من أعمالنا في هذه الخدمة قريباً. تواصل معنا لنرسل لك أمثلة.</div>');
     var go = $('#mgo'); if (go) go.addEventListener('click', closeSvc);
-    $('#mwa').href = 'request/index.html' + (id === 'digital' ? '' : '?s=' + id); $('#mwa').removeAttribute('target');
+    $('#mwa').href = id === 'aerial' ? 'drone/' : 'request/index.html' + (id === 'digital' ? '' : '?s=' + id); $('#mwa').textContent = id === 'aerial' ? 'اطلب عرض درون' : 'اطلب هذه الخدمة'; $('#mwa').removeAttribute('target');
     lastFocus = document.activeElement; modal.classList.add('open'); document.body.style.overflow = 'hidden'; $('#mclose').focus();
   }
   function closeSvc() { modal.classList.remove('open'); document.body.style.overflow = ''; if (lastFocus) lastFocus.focus(); }
@@ -352,8 +366,8 @@
   // reveal
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
     es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
-  }, { rootMargin: '0px 0px -8% 0px' }) : null;
-  function observe() { $$('.rv:not(.in)').forEach(function (el) { if (io) io.observe(el); else el.classList.add('in'); }); }
+  }, { rootMargin: '0px 0px -8% 0px', threshold: [0, 0.01] }) : null;
+  function observe() { $$('.rv:not(.in), .sec-in:not(.in)').forEach(function (el) { if (io) io.observe(el); else el.classList.add('in'); }); }
   observe();
 
   $('#yr').textContent = new Date().getFullYear();
@@ -408,7 +422,7 @@
       else els.forEach(function (el) { if (el.dataset.orig) el.textContent = el.dataset.orig; });
     });
     var aud = Array.prototype.slice.call(document.querySelectorAll('.aud .kf'));
-    if (rules.length) fit(rules);
+    if (rules.length) { if(window.innerWidth>900) fit(rules); else rules.forEach(function(el){if(el.dataset.orig)el.textContent=el.dataset.orig;}); }
     if (aud.length) {
       if (window.innerWidth > 900) fit(aud);
       else aud.forEach(function (el) { if (el.dataset.orig) el.textContent = el.dataset.orig; });
@@ -419,4 +433,21 @@
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(run); else window.addEventListener('load', run);
   window.addEventListener('load', later);
   window.addEventListener('resize', later);
+})();
+
+(function(){
+ var b=document.querySelector('.about-toggle');
+ if(b)b.addEventListener('click',function(){var on=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(on));document.getElementById('about-detail').classList.toggle('expanded',on);b.querySelector('span').textContent=on?'عرض أقل':'اقرأ المزيد';});
+ document.querySelectorAll('.rule-toggle').forEach(function(b){b.addEventListener('click',function(){var on=b.getAttribute('aria-expanded')!=='true';b.setAttribute('aria-expanded',String(on));b.closest('.rule')?.classList.toggle('expanded',on);b.closest('.rv')?.classList.toggle('expanded',on);});});
+ ['process','rules','pricing'].forEach(function(id){
+  var sec=document.getElementById(id);if(!sec)return;
+  var wrap=sec.querySelector('.wrap'),head=wrap.querySelector('.head'),h=head&&head.querySelector('h2');if(!h)return;
+  var body=document.createElement('div');body.className='section-fold-body';body.id=id+'-fold';
+  while(head.nextSibling)body.appendChild(head.nextSibling);wrap.appendChild(body);
+  var btn=document.createElement('button');btn.className='section-fold-toggle';btn.type='button';btn.setAttribute('aria-controls',body.id);btn.setAttribute('aria-expanded',String(window.innerWidth>900));
+  var plus=document.createElement('span');plus.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>';plus.setAttribute('aria-hidden','true');
+  btn.appendChild(document.createTextNode(h.textContent));btn.appendChild(plus);
+  h.textContent='';h.appendChild(btn);sec.classList.add('section-fold');
+  btn.addEventListener('click',function(){var on=!sec.classList.contains('fold-open');sec.classList.toggle('fold-open',on);btn.setAttribute('aria-expanded',String(on));});
+ });
 })();

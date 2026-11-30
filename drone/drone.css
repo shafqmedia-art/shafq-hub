@@ -1,0 +1,55 @@
+.dr{min-height:100vh;min-height:100svh;padding:110px 0 70px}
+.dr-grid{display:flex;gap:80px;align-items:flex-start;max-width:1100px}
+.dr-form{flex:1;max-width:520px}
+.dr h1{font-size:clamp(30px,4vw,44px);font-weight:400;line-height:1.35}
+.dr h1 b{font-weight:700}
+.dr .lead{color:var(--mut);margin:8px 0 26px}
+.dr .f{margin-bottom:16px}
+.dr label{display:block;font-size:14px;color:var(--mut);margin-bottom:4px}
+.dr label small{margin-right:6px}
+.dr input,.dr textarea{width:100%;background:transparent;border:0;border-bottom:1px solid var(--tx);border-radius:0;font:inherit;font-size:16px;padding:7px 0;outline:none;color:var(--tx)}
+.dr textarea{min-height:70px;resize:vertical}
+.dr input:focus,.dr textarea:focus{border-bottom-color:var(--acc)}
+.dr .hp{position:absolute;left:-9999px;opacity:0;height:0;width:0}
+.dr .err{color:#b3402f;min-height:22px;font-size:14px;margin:4px 0 8px}
+.dr .more{margin-top:34px;padding-top:14px;border-top:1px solid var(--ln);color:var(--mut);font-size:14px}
+.dr .more a{color:var(--tx);text-decoration:underline;text-underline-offset:4px}
+.dr-show{flex:1;max-width:340px;order:2}
+.dr-show .cap{font-size:13px;color:var(--mut);margin-bottom:14px}
+.stack{position:relative;width:100%;aspect-ratio:9/16;margin-inline-start:44px;width:calc(100% - 44px)}
+.stack .c{position:absolute;inset:0;overflow:hidden;transition:transform .5s cubic-bezier(.22,1,.36,1),opacity .5s}
+.stack .c video,.stack .c img{width:100%;height:100%;object-fit:cover;display:block}
+.stack .c.l1{background:#141412;z-index:3}
+.stack .c.l2{background:var(--lime);transform:translate(-22px,22px);z-index:2}
+.stack .c.l3{background:#fff;border:1px solid #141412;transform:translate(-44px,44px);z-index:1}
+.stack .c.l2 *,.stack .c.l3 *{visibility:hidden}
+.cnt{display:flex;gap:14px;align-items:center;margin-top:70px;font-size:13px;color:var(--mut)}
+.cnt .bar{flex:1;height:1px;background:var(--ln);position:relative}
+.cnt .bar i{position:absolute;right:0;top:-1px;height:3px;background:var(--tx);width:0;transition:width .3s}
+.dr-done h2{font-size:30px;margin-bottom:8px}
+.dr-done .msg{border:1px solid var(--tx);padding:16px 18px;margin:14px 0}
+.dr-done .msg small{display:block;color:var(--mut);margin-bottom:4px}
+.dr-done p{color:var(--mut);font-size:14px;line-height:1.9;margin-top:12px}
+@media (max-width:820px){.dr-grid{flex-direction:column;gap:40px}.dr-show{order:-1;max-width:260px;width:100%}.dr{padding-top:96px}}
+@media (prefers-reduced-motion:reduce){.stack .c{transition:none}}
+.topbar{position:fixed;inset:0 0 auto;z-index:50;background:rgba(246,245,240,.92);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-bottom:1px solid var(--ln)}
+.topbar .wrap{display:flex;align-items:center;justify-content:space-between;height:76px;max-width:var(--w)}
+.topbar img{height:44px;width:auto}
+/* v2: صفحة الدرون = لقطات (ريلز) ثم نموذج الطلب */
+.dr{padding-top:110px}
+.dr-hero h1{font-size:clamp(32px,5vw,52px)}
+.dr-hero .lead{margin-bottom:30px}
+.dr-reels{margin-bottom:56px}
+.dr-reels .cap{font-size:13px;color:var(--mut);margin-bottom:12px}
+.rl{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:2px 2px 14px;-webkit-overflow-scrolling:touch;scrollbar-width:thin}
+.rc{flex:none;width:200px;aspect-ratio:9/16;position:relative;border-radius:5px;overflow:hidden;background:#141412;scroll-snap-align:start;cursor:pointer;border:1px solid var(--ln);padding:0;text-align:start}
+.rc img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .5s}
+.rc:hover img{transform:scale(1.03)}
+.rc .pl{position:absolute;top:10px;inset-inline-start:10px;width:30px;height:30px;border-radius:5px;background:#141412;display:grid;place-items:center}
+.rc .pl svg{width:12px;height:12px;fill:#C3FA4F}
+.rc .t{position:absolute;inset:auto 0 0;padding:10px 12px;background:rgba(20,20,18,.78);color:#fff;font-size:13.5px;font-weight:700;line-height:1.5}
+.dr-order{scroll-margin-top:90px}
+.dr-order .dr-form{max-width:520px}
+.dr-order h2{font-size:clamp(26px,3.4vw,34px);font-weight:700;line-height:1.35}
+.dr .note{color:var(--mut);font-size:13px;margin-top:12px}
+@media(max-width:820px){.rc{width:62vw;max-width:240px}.dr{padding-top:96px}}
