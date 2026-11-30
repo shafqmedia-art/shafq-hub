@@ -2,7 +2,7 @@
 (function () {
   'use strict';
   var CFG = window.SHAFQ_CONFIG || { mode: 'local', countryCode: '963' };
-  var KEY = 'shafq.db.v1', SKEY = 'shafq.session', TKEY = 'shafq.theme';
+  var KEY = 'shafq.db.v1', SKEY = 'shafq.session', TKEY = 'shafq.theme.v2';
   var SRV = window.SHAFQ_SERVER, ONLINE = !!(SRV && SRV.enabled);
   var state = { ready: !ONLINE, needSetup: false, err: '' };
   var LOGO_W = 'icons/logo-white.png', LOGO_B = 'icons/logo-black.png';
@@ -482,8 +482,8 @@
     var roles = normRoles(cl), rl = roleList();
     var rolesHtml = '<div class="rows">' + roles.map(function (r, i) {
       var u = byId('users', r.user);
-      var sel = '<select aria-label="الشخص" data-chg="roleuser" data-id="' + h(id) + '" data-i="' + i + '" style="min-height:44px;background:var(--p2);border:1px solid var(--ln);border-radius:12px;padding:0 10px"><option value="">اختر الشخص</option>' + team.filter(function (x) { return x.role !== 'client'; }).map(function (x) { return '<option value="' + h(x.id) + '"' + (r.user === x.id ? ' selected' : '') + '>' + h(x.name) + '</option>'; }).join('') + '</select>';
-      var nm = '<input aria-label="اسم الدور" list="dl_roles" autocomplete="off" placeholder="اسم الدور" data-chg="rolename" data-id="' + h(id) + '" data-i="' + i + '" value="' + h(r.role) + '" style="min-height:44px;width:150px;background:var(--p2);border:1px solid var(--ln);border-radius:12px;padding:0 10px">';
+      var sel = '<select aria-label="الشخص" data-chg="roleuser" data-id="' + h(id) + '" data-i="' + i + '" style="min-height:44px;background:var(--p2);border:1px solid var(--ln);border-radius:5px;padding:0 10px"><option value="">اختر الشخص</option>' + team.filter(function (x) { return x.role !== 'client'; }).map(function (x) { return '<option value="' + h(x.id) + '"' + (r.user === x.id ? ' selected' : '') + '>' + h(x.name) + '</option>'; }).join('') + '</select>';
+      var nm = '<input aria-label="اسم الدور" list="dl_roles" autocomplete="off" placeholder="اسم الدور" data-chg="rolename" data-id="' + h(id) + '" data-i="' + i + '" value="' + h(r.role) + '" style="min-height:44px;width:150px;background:var(--p2);border:1px solid var(--ln);border-radius:5px;padding:0 10px">';
       return '<div><span class="acts">' + nm + sel + '</span><span class="acts">' + (u ? '<a class="btn sm" target="_blank" rel="noopener" href="' + h(waLink(u, cl.name)) + '">شو صار معك؟ · واتساب</a>' : '') + btn('حذف', 'delRole', { id: id, i: i }, 'sm') + '</span></div>';
     }).join('') + '</div><datalist id="dl_roles">' + rl.map(function (x) { return '<option value="' + h(x) + '">'; }).join('') + '</datalist>' + btn('+ إضافة دور', 'addRole', { id: id }, 'sm');
     var c = head(cl.name, (cl.kind === 'project' ? 'مشروع' : 'إدارة صفحات') + (e ? ' · ينتهي ' + dateAr(e) : ''), '<a class="btn pri" href="#/client/' + h(id) + '/plan">خطة المحتوى</a><details class="menu opts"><summary><span>خيارات</span>' + CHEV + '</summary><div class="pop">' + btn('+ دفعة من العميل', 'addMove', { client: id }) + btn('تعديل بيانات العميل', 'editClient', { id: id }) + (ONLINE && clientUser(cl) ? btn('إرسال إشعار', 'sendNote', { client: id }) : '') + clientLoginBtn(cl) + (isMgr() ? btn('حذف العميل', 'delClient', { id: id }, 'danger') : '') + '</div></details>');
@@ -908,7 +908,7 @@
   function allTags(l, f) { var o = {}; l.forEach(function (x) { tags(x[f]).forEach(function (t) { o[t] = 1; }); }); return Object.keys(o); }
   function personActs(it) { var acc = String(it.account || '').replace(/^@/, '').trim(); return (acc ? '<a class="btn sm" target="_blank" rel="noopener" href="https://instagram.com/' + encodeURIComponent(acc) + '">فتح الحساب</a>' : '') + (it.phone ? '<a class="btn sm" target="_blank" rel="noopener" href="' + h(waTo(it.phone, 'السلام عليكم ورحمة الله، معك عبد الرحمن من شفق ميديا. شفت شغلك وحبيت نتعاون.')) + '">واتساب</a>' : ''); }
   function chipRow(label, list, cur, act, mod) { return '<div class="chips" role="group" aria-label="' + h(label) + '">' + list.map(function (x) { var on = (cur || '') === x[0]; return '<button type="button" class="btn sm' + (on ? ' pri' : '') + '" aria-pressed="' + on + '" data-act="' + act + '" data-mod="' + mod + '" data-v="' + h(x[0]) + '">' + h(x[1]) + '</button>'; }).join('') + '</div>'; }
-  function statusSel(m, it) { return '<select aria-label="الحالة" data-chg="istatus" data-id="' + h(it.id) + '" style="min-height:36px;background:var(--p2);border:1px solid var(--ln);border-radius:12px;padding:0 8px;font-size:13px">' + m.statuses.map(function (s) { return '<option' + (s === it.status ? ' selected' : '') + '>' + h(s) + '</option>'; }).join('') + '</select>'; }
+  function statusSel(m, it) { return '<select aria-label="الحالة" data-chg="istatus" data-id="' + h(it.id) + '" style="min-height:36px;background:var(--p2);border:1px solid var(--ln);border-radius:5px;padding:0 8px;font-size:13px">' + m.statuses.map(function (s) { return '<option' + (s === it.status ? ' selected' : '') + '>' + h(s) + '</option>'; }).join('') + '</select>'; }
   function itemActs(key, m, it) { return '<div class="acts">' + (m.noEdit && it.status ? '' : statusSel(m, it)) + (m.acts ? m.acts(it) : '') + (m.noEdit ? '' : btn('تعديل', 'editItem', { mod: key, id: it.id }, 'sm')) + (m.noDelete ? '' : btn('حذف', 'delItem', { id: it.id }, 'sm')) + '</div>'; }
   function vMod(key) {
     var m = MODS[key], all = items(m.kind), f = mstate.filter[key] || '', tg = mstate.tag[key] || '';
@@ -1684,10 +1684,10 @@
     tick();
   }
   function enter() { var a = document.getElementById('app'); if (!a) return; a.classList.remove('enter'); void a.offsetWidth; a.classList.add('enter'); clearTimeout(enter.t); enter.t = setTimeout(function () { a.classList.remove('enter'); }, 900); }
-  function themeMeta() { var c = document.body.classList.contains('t-light') ? '#F5F5F0' : '#141414'; var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', c); }
+  function themeMeta() { var c = document.body.classList.contains('t-light') ? '#F6F5F0' : '#141414'; var m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', c); }
   function tick() { var c = document.getElementById('clock'); if (c) { var d = new Date(), t = pad(d.getHours()) + ':' + pad(d.getMinutes()); if (c.textContent !== t) c.textContent = t; } }
   function start() {
-    if (localStorage.getItem(TKEY) === 'light') { document.body.classList.remove('t-dark'); document.body.classList.add('t-light'); } themeMeta();
+    if (localStorage.getItem(TKEY) === 'dark') { document.body.classList.remove('t-light'); document.body.classList.add('t-dark'); } themeMeta();
     load(); if (ONLINE) boot(); else render(); setInterval(tick, 5000);
     if (ONLINE) {
       var soft = function () { var a = document.activeElement, typing = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName); if (SRV.hasSession() && state.ready && document.getElementById('modal').hidden && !typing) SRV.idle().then(resync); };
