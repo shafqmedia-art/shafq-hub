@@ -606,3 +606,40 @@ h1,h2,h3,.head h1,.hello h1{font-weight:800}
 .t-light .tabbar{background:var(--p)}
 @media (max-width:900px){.t-light .appbar{background:var(--bg)}.head h1{font-size:24px}}
 @media (max-width:900px){.top{grid-template-columns:1fr auto auto}.top>.btn{grid-column:auto;grid-row:1}}
+
+/* theme toggle: icon only, one soft crossfade */
+::view-transition-old(root),::view-transition-new(root){animation-duration:.45s;animation-timing-function:cubic-bezier(.65,0,.35,1)}
+.btn.ic[data-act=theme]{width:40px;height:40px;padding:0;display:inline-flex;align-items:center;justify-content:center}
+.btn.ic[data-act=theme] svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+
+/* login: softer corners, fits a phone screen */
+.auth .card{border-radius:14px}
+.auth input,.auth .btn.pri,.auth .btn,.auth .linkbtn{border-radius:10px}
+@media (max-width:600px){
+  .auth{padding:0;align-items:flex-start;min-height:100dvh}
+  .auth .card{width:100%;min-height:100dvh;border:0;border-radius:0;background:transparent;padding:18px 20px 16px;gap:10px;justify-content:center}
+  .auth .a-logo img{height:44px}
+  .auth .a-logo .lg-b,.auth .a-logo .lg-w{height:44px}
+  .a-time .clock{font-size:40px;line-height:1}
+  .a-date{font-size:14px}.a-hijri{font-size:12.5px}.a-greet{font-size:14px}
+  .auth h1{font-size:22px}
+  .auth p{font-size:13.5px}
+  .auth label{font-size:14px;font-weight:700}
+  .auth input{min-height:48px;font-size:16px;padding:0 14px;border-radius:12px}
+  .auth .btn.pri{min-height:50px;font-size:17px;border-radius:12px}
+  .auth .err{font-size:13px}
+  .linkbtn{font-size:14px;min-height:36px;padding:4px}
+}
+@media (max-width:600px){.auth .a-logo{margin-bottom:2px}.auth .a-logo img{height:44px!important;width:auto}.auth .card{min-height:0;height:100dvh}.auth .a-bg{display:none}}
+@media (max-width:900px){body:has(.auth){padding-bottom:0}}
+
+/* section tabs live in the main area; the right rail lists only the 4 sections */
+.nav a.sec{min-height:48px;font-weight:700;font-size:16px}
+.stabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px}
+.stabs a{display:inline-flex;align-items:center;min-height:42px;padding:0 18px;border-radius:5px;text-decoration:none;font-weight:700;color:var(--mu);transition:background .3s,color .3s}
+.stabs a:hover{color:var(--tx);background:var(--p)}
+.stabs a.on{background:var(--ac);color:var(--onac)}
+.stabs a.soon{opacity:.7}
+@media (max-width:600px){.stabs{gap:4px;margin-bottom:4px}.stabs a{min-height:38px;padding:0 12px;font-size:14px}}
+
+.more-g .more-s{grid-column:1/-1;margin:10px 0 0;font-size:13px;font-weight:800;color:var(--mu)}
