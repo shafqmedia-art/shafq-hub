@@ -19,20 +19,20 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://shafqmedia.com/">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "ProfessionalService", "name": "شفق ميديا", "alternateName": "Shafq Media", "url": "https://shafqmedia.com/", "logo": "https://shafqmedia.com/assets/icon-192.png", "image": "https://shafqmedia.com/assets/og.jpg", "description": "وكالة تسويق ومحتوى من دمشق: إدارة حسابات التواصل، إنتاج الفيديو، التصوير الجوي، وتغطية المؤتمرات والمعارض.", "email": "shafqmedia@gmail.com", "address": {"@type": "PostalAddress", "addressLocality": "دمشق", "addressCountry": "SY"}, "areaServed": "SY", "sameAs": ["https://www.instagram.com/shafq.media"]}</script>
-<meta name="theme-color" content="#121212">
+<meta name="theme-color" content="#F6F5F0">
 <link rel="icon" type="image/png" href="assets/icon-192.png">
 <link rel="apple-touch-icon" href="assets/apple-touch-180.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/site.css?v=16">
+<link rel="stylesheet" href="assets/site.css?v=17">
 <link rel="stylesheet" href="assets/login.css?v=4">
 </head>
 <body>
 
 <header class="nav" id="nav">
   <div class="wrap">
-    <a class="lg" href="#top" aria-label="شفق ميديا، العودة للأعلى"><img src="assets/logo-white.png" alt="شعار شفق ميديا" width="213" height="437"></a>
+    <a class="lg" href="#top" aria-label="شفق ميديا، العودة للأعلى"><img src="assets/logo-dark.png" alt="شعار شفق ميديا" width="213" height="437"></a>
     <nav class="links" aria-label="القائمة الرئيسية">
       <a href="#services">الخدمات</a>
       <a href="#work" data-work-link hidden>أعمالنا</a>
@@ -41,7 +41,7 @@
       <a href="#contact">تواصل معنا</a>
       <a href="https://bot.shafqmedia.com/">شفق بوت</a>
     </nav>
-    <div class="nav-act"><a class="login-n team-login" href="shafq-app/">دخول الفريق</a><a class="login-n" href="?login=1" data-site-login>تسجيل الدخول</a><button class="login-n" type="button" data-sign-out hidden>تسجيل الخروج</button></div>
+    <div class="nav-act"></div>
     <button class="burger" id="burger" aria-label="فتح القائمة" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
   </div>
 </header>
@@ -52,22 +52,22 @@
   <a href="#pricing">الأسعار</a>
   <a href="#contact">تواصل معنا</a>
   <a href="https://bot.shafqmedia.com/">شفق بوت</a>
-  <a href="shafq-app/">دخول الفريق</a>
-  <a href="?login=1" data-site-login>تسجيل الدخول</a>
-  <a href="./" data-sign-out hidden>تسجيل الخروج</a>
 </div>
 
 <main id="top">
 
 <section class="hero">
-  <div class="wrap">
-    <img class="lgo" src="assets/logo-white.png" alt="شعار شفق ميديا" width="213" height="437">
-    <h1><span>كل يوم</span> <span class="shafq-word">شفق</span> <span>جديد لعلامتك</span></h1>
-    <p>وكالة تسويق ومحتوى من دمشق. ندير حساباتك، ونصوّر مشاريعك وفعالياتك، ونبني لك خطة محتوى تحقق النتيجة.</p>
-    <div class="cta rv">
-      <a class="btn btn-p" href="#services" data-alt-work>شاهد خدماتنا</a>
+  <div class="wrap hero-grid">
+    <div class="hero-txt">
+      <div class="k">وكالة تسويق ومحتوى · دمشق</div>
+      <h1><span>كل يوم</span> <span class="shafq-word">شفق</span> <span>جديد لعلامتك</span></h1>
+      <p>وكالة تسويق ومحتوى من دمشق. ندير حساباتك، ونصوّر مشاريعك وفعالياتك، ونبني لك خطة محتوى تحقق النتيجة.</p>
+      <div class="cta rv">
+        <a class="btn btn-p" href="#services" data-alt-work>شاهد خدماتنا</a>
+      </div>
+      <p id="bot-status" role="status" hidden></p>
     </div>
-    <p id="bot-status" role="status" hidden></p>
+    <div class="hero-art" aria-hidden="true"><div class="blk"></div><div class="pic"><img src="assets/logo-white.png" alt="" width="213" height="437"></div></div>
   </div>
 </section>
 
@@ -88,7 +88,7 @@
   </div>
 </section>
 
-<section id="services">
+<section id="services" class="dk">
   <div class="wrap">
     <div class="head c rv"><div class="eyebrow">الخدمات</div><h2>خدماتنا</h2><p class="lead">كل ما تحتاجه علامتك في مكان واحد.</p></div>
     <div class="svc" id="svc"></div>
@@ -166,12 +166,12 @@
         <h2>لديك مشروع؟<br><span>لنبدأ معاً.</span></h2>
         <p class="lead">أرسل لنا فكرتك، ونعود إليك بخطة واضحة.</p>
         <div class="ways">
-          <a class="card hov" href="?login=1#contact" data-wa="مرحباً شفق ميديا."><span class="ico"><svg viewBox="0 0 24 24"><path d="M20.5 11.6A8.5 8.5 0 0 1 8 19.1L3.5 20.5l1.4-4.3A8.5 8.5 0 1 1 20.5 11.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5"/></svg></span><span><b>راسلنا على واتساب</b><small>نرد عادة خلال ساعات العمل</small></span></a>
+          <a class="card hov" href="https://wa.me/966563079286?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D8%B4%D9%81%D9%82%20%D9%85%D9%8A%D8%AF%D9%8A%D8%A7." target="_blank" rel="noopener"><span class="ico"><svg viewBox="0 0 24 24"><path d="M20.5 11.6A8.5 8.5 0 0 1 8 19.1L3.5 20.5l1.4-4.3A8.5 8.5 0 1 1 20.5 11.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5"/></svg></span><span><b>راسلنا على واتساب</b><small>نرد عادة خلال ساعات العمل</small></span></a>
           <a class="card hov" href="https://www.instagram.com/shafq.media" target="_blank" rel="noopener"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></span><span><b>إنستغرام</b><small>@shafq.media</small></span></a>
-          <a class="card hov" href="?login=1#contact" data-direct-contact="mailto:shafqmedia@gmail.com"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span><b>البريد الإلكتروني</b><small>shafqmedia@gmail.com</small></span></a>
+          <a class="card hov" href="mailto:shafqmedia@gmail.com"><span class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></span><span><b>البريد الإلكتروني</b><small>shafqmedia@gmail.com</small></span></a>
         </div>
       </div>
-      <div id="contact-login" class="card rv contact-login"><a class="btn btn-p" href="?login=1#contact" data-site-login>سجّل الدخول للمراسلة</a></div>
+      <div class="card rv contact-login"><a class="btn btn-p" href="request/">صفحة طلب الخدمة</a></div>
       <form method="post" class="card rv" id="cform" novalidate hidden>
         <div class="f"><label for="cname">الاسم أو اسم الشركة</label><input id="cname" name="name" autocomplete="name" maxlength="80" required></div>
         <div class="f"><label for="cphone">رقم الواتساب</label><input id="cphone" name="phone" type="tel" dir="ltr" autocomplete="tel" maxlength="20" placeholder="09xxxxxxxx"></div>
@@ -196,12 +196,12 @@
   <div class="wrap">
     <div class="grid">
       <div>
-        <a class="lg" href="#top" aria-label="العودة للأعلى"><img src="assets/logo-white.png" alt="شعار شفق ميديا" width="213" height="437"></a>
+        <a class="lg" href="#top" aria-label="العودة للأعلى"><img src="assets/logo-dark.png" alt="شعار شفق ميديا" width="213" height="437"></a>
         <p>وكالة تسويق ومحتوى من دمشق.</p>
         <div class="soc">
-          <a href="?login=1#contact" data-wa="مرحباً شفق ميديا." aria-label="واتساب"><svg viewBox="0 0 24 24"><path d="M20.5 11.6A8.5 8.5 0 0 1 8 19.1L3.5 20.5l1.4-4.3A8.5 8.5 0 1 1 20.5 11.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5"/></svg></a>
+          <a href="https://wa.me/966563079286?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D8%B4%D9%81%D9%82%20%D9%85%D9%8A%D8%AF%D9%8A%D8%A7." target="_blank" rel="noopener" aria-label="واتساب"><svg viewBox="0 0 24 24"><path d="M20.5 11.6A8.5 8.5 0 0 1 8 19.1L3.5 20.5l1.4-4.3A8.5 8.5 0 1 1 20.5 11.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5"/></svg></a>
           <a href="https://www.instagram.com/shafq.media" target="_blank" rel="noopener" aria-label="إنستغرام"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><path d="M17.5 6.5h.01"/></svg></a>
-          <a href="?login=1#contact" data-direct-contact="mailto:shafqmedia@gmail.com" aria-label="البريد الإلكتروني"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a>
+          <a href="mailto:shafqmedia@gmail.com" aria-label="البريد الإلكتروني"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/></svg></a>
         </div>
       </div>
     </div>
@@ -209,7 +209,7 @@
   </div>
 </footer>
 
-<a class="fab" href="?login=1#contact" data-wa="مرحباً شفق ميديا." aria-label="راسلنا على واتساب"><svg viewBox="0 0 24 24"><path d="M20.5 11.6A8.5 8.5 0 0 1 8 19.1L3.5 20.5l1.4-4.3A8.5 8.5 0 1 1 20.5 11.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5"/></svg></a>
+<a class="fab" href="https://wa.me/966563079286?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D8%B4%D9%81%D9%82%20%D9%85%D9%8A%D8%AF%D9%8A%D8%A7." target="_blank" rel="noopener" aria-label="راسلنا على واتساب"><svg viewBox="0 0 24 24"><path d="M20.5 11.6A8.5 8.5 0 0 1 8 19.1L3.5 20.5l1.4-4.3A8.5 8.5 0 1 1 20.5 11.6z"/><path d="M9 8.5c0 3.5 3 6.5 6.5 6.5"/></svg></a>
 
 <div class="modal" id="modal" role="dialog" aria-modal="true" aria-labelledby="mtitle">
   <div class="box">

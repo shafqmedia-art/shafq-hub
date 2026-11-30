@@ -1,17 +1,10 @@
 (function(){
 'use strict';
-var API='https://ypsarmfjbkxgoepmibia.supabase.co/rest/v1/rpc/get_plan',KEY='sb_publishable_nH-QKU_Mwjkd1xvMQTOldg_irMRYWZY';
 var root=document.getElementById('plan');
 var REDUCE=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
 function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function pad(n){return n<10?'0'+n:''+n}
 function each(list,fn){Array.prototype.forEach.call(list,fn)}
-function token(){
-  var m=location.pathname.match(/^\/p\/([a-z0-9-]{6,64})\/?$/i);
-  if(m)return m[1];
-  var q=new URLSearchParams(location.search).get('t');
-  return q&&/^[a-z0-9-]{6,64}$/i.test(q)?q:null;
-}
 var CHEV='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>';
 var LOGO='/assets/logo-white.png';
 var DAYS=['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
@@ -212,22 +205,23 @@ function wire(byN,tabs){
 // boot
 var Q=new URLSearchParams(location.search);
 if(Q.get('embed'))document.documentElement.classList.add('embed');
-if(Q.has('team')){
-  var teamData = null;
-  try {
-    if (parent !== window && parent.SHAFQ) teamData = parent.SHAFQ.teamPlanForFrame(Q.get('team'));
-  } catch (e) {}
-  if (teamData) render(teamData);
-  else state('الخطة غير متاحة','افتح الخطة من قائمة خطط المحتوى في حساب الفريق.');
-  return;
-}
+/* Plans are private: no public token, no anon key. Data arrives only from the signed-in app (same origin parent). */
 if(window.__PLAN__){render(window.__PLAN__);return}
 if(Q.get('demo')){try{var dd=JSON.parse(localStorage.getItem('shafq.demo.plan')||'null');if(dd){render(dd);return}}catch(e){}}
-var t=token();
-if(!t){state('الرابط غير صحيح','تأكد من الرابط اللي وصلك من شفق ميديا.');return}
-state('','',true);
-fetch(API,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','apikey':KEY},body:JSON.stringify({p_token:t}),cache:'no-store',referrerPolicy:'no-referrer'})
-  .then(function(r){if(!r.ok)throw r.status;return r.json()})
-  .then(function(d){if(!d||!d.client)throw 404;render(d)})
-  .catch(function(e){e===404?state('الخطة غير متاحة','الرابط انتهى أو غير صحيح. تواصل مع شفق ميديا لرابط جديد.'):state('ما قدرنا نفتح الخطة','تأكد من الإنترنت وجرّب مرة تانية.')});
+var pk=Q.get('private');
+if(pk){
+  var fn=null;
+  try{if(parent!==window&&parent.SHAFQ&&parent.SHAFQ.privatePlanForFrame)fn=parent.SHAFQ.privatePlanForFrame}catch(e){}
+  if(!fn){signIn();return}
+  state('','',true);
+  Promise.resolve(fn(pk)).then(function(d){
+    if(d&&d.client)render(d);
+    else state('الخطة غير متاحة','ما في خطة مفعّلة متاحة إلك. راجع شفق ميديا إذا كانت الخطة جاهزة.');
+  }).catch(function(){state('ما قدرنا نفتح الخطة','تأكد من الإنترنت وجرّب مرة ثانية.')});
+  return;
+}
+signIn();
+function signIn(){
+  root.innerHTML='<div class="state"><img src="'+LOGO+'" alt="شفق ميديا" width="39" height="80"><h1>سجّل دخولك لتشوف الخطة</h1><p>خطط المحتوى صارت داخل حسابك فقط. افتح تطبيق شفق وسجّل دخول، وبتلاقي الخطة بقسم الخطة.</p><a class="btn" href="/shafq-app/">تسجيل الدخول</a></div>';
+}
 })();
