@@ -25,6 +25,12 @@
           (it.kind === 'video' ? '<span class="pl"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></span>' : '') + (it.title ? '<span class="t">' + esc(it.title) + '</span>' : '') + '</button>';
       }).join('');
       $('#dr-reels').hidden = false;
+      var rl = $('#dr-rl'), pv = $('#dr-prev'), nx = $('#dr-next');
+      function step() { var c = rl.querySelector('.rc'); return c ? c.offsetWidth + 12 : 220; }
+      function upd() { var m = rl.scrollWidth - rl.clientWidth - 2; pv.disabled = rl.scrollLeft <= 2; nx.disabled = rl.scrollLeft >= m; }
+      pv.addEventListener('click', function () { rl.scrollBy({ left: -step() * 2, behavior: 'smooth' }); });
+      nx.addEventListener('click', function () { rl.scrollBy({ left: step() * 2, behavior: 'smooth' }); });
+      rl.addEventListener('scroll', upd); window.addEventListener('resize', upd); setTimeout(upd, 100); setTimeout(upd, 800);
       $('#dr-rl').addEventListener('click', function (e) { var b = e.target.closest('.rc'); if (b && window.ShafqGallery) window.ShafqGallery.open(items, +b.getAttribute('data-i')); });
     });
   }).catch(function () {});
