@@ -53,3 +53,17 @@
 .dr-order h2{font-size:clamp(26px,3.4vw,34px);font-weight:700;line-height:1.35}
 .dr .note{color:var(--mut);font-size:13px;margin-top:12px}
 @media(max-width:820px){.rc{width:62vw;max-width:240px}.dr{padding-top:96px}}
+/* v3: العنوان والسطر والكروت على اليسار، الريلز بسلايدر وأسهم */
+.dr-hero,.dr-reels .cap,.dr-order .dr-form{text-align:left}
+.dr-order .dr-form{margin-right:auto;margin-left:0}
+.dr-order .dr-form .btn{float:none}
+.car{display:flex;align-items:center;gap:10px;direction:ltr}
+.car .rl{flex:1;min-width:0;direction:ltr;scrollbar-width:none;padding-bottom:2px}
+.car .rl::-webkit-scrollbar{display:none}
+.car .rc{width:210px}
+.car .rc .t{text-align:right;direction:rtl}
+.ar{flex:none;width:44px;height:44px;border:1px solid var(--ln2);border-radius:5px;background:var(--bg2);display:grid;place-items:center;cursor:pointer;transition:background .25s,border-color .25s}
+.ar svg{width:20px;height:20px;fill:none;stroke:var(--tx);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ar:hover:not(:disabled){background:var(--lime);border-color:var(--lime)}
+.ar:disabled{opacity:.35;cursor:default}
+@media(max-width:820px){.car{gap:6px}.ar{width:36px;height:36px}.car .rc{width:58vw;max-width:220px}}
