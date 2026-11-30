@@ -106,10 +106,9 @@
 
   var NAV = [
     ['الرئيسية', [['لوحة اليوم', '#/'], ['التقويم', '#/calendar'], ['المهام', '#/tasks']]],
-    ['العمل', [['العملاء', '#/clients'], ['المشاريع', '#/m/projects'], ['الدرون', '#/m/drone']]],
+    ['العمل', [['العملاء', '#/clients'], ['المشاريع', '#/m/projects'], ['الدرون', '#/m/drone'], ['المعدات', '#/m/gear'], ['التسويق', ''], ['ميتا', ''], ['المراسل', '#/reporter']]],
     ['الناس', [['الفريق', '#/team'], ['فريلانس', '#/m/talent'], ['بنك المؤثرين', '#/m/influencers'], ['العملاء المحتملون', '#/m/leads'], ['صندوق الطلبات', '#/m/inbox']]],
-    ['المال', [['المالية', '#/finance'], ['الأوراق', '#/m/papers'], ['التقارير', '#/reports']]],
-    ['الأدوات', [['المعدات', '#/m/gear'], ['التسويق', ''], ['ميتا', ''], ['المراسل', '#/reporter']]]
+    ['المال', [['المالية', '#/finance'], ['الأوراق', '#/m/papers'], ['التقارير', '#/reports']]]
   ];
   var MNAV = [['اليوم', '#/'], ['مهامي', '#/tasks'], ['العملاء', '#/clients'], ['مالي', '#/money'], ['ملفي', '#/profile']];
   var TI = {"bell": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z\"/><path d=\"M10 20.5a2 2 0 0 0 4 0\"/></svg>", "cal": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16M9 3v4M15 3v4\"/></svg>", "send": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20.5 3.5 3.5 10.6l6.8 2.6 2.6 6.8z\"/><path d=\"m10.3 13.2 4.4-4.4\"/></svg>", "sun": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4\"/></svg>", "moon": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z\"/></svg>", "home": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z\"/></svg>", "tasks": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"m8 12 3 3 5-6\"/></svg>", "users": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"9\" r=\"3.2\"/><path d=\"M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6\"/><path d=\"M15.5 6.2a3 3 0 0 1 0 5.6M17.5 14.6c1.6.6 2.7 2 3 4.4\"/></svg>", "money": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"6\" width=\"18\" height=\"12\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2.6\"/><path d=\"M6.5 9.5v5M17.5 9.5v5\"/></svg>", "more": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 7h16M4 12h16M4 17h16\"/></svg>", "user": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8.5\" r=\"3.6\"/><path d=\"M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6\"/></svg>", "x": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6 6 18\"/></svg>"};
@@ -126,10 +125,14 @@
   function moreSheet() {
     if (!isMgr()) return '';
     var skip = ['#/', '#/tasks', '#/clients', '#/finance'], r = route();
-    var tiles = [];
-    NAV.forEach(function (g) { g[1].forEach(function (i) { if (i[1] && skip.indexOf(i[1]) < 0) tiles.push([i[0], i[1]]); }); });
-    tiles.push(['ملفي', '#/profile']);
-    return '<div class="more" role="dialog" aria-label="كل الأقسام"><div class="more-h"><h2>كل الأقسام</h2><button type="button" class="nav-x" data-act="moreNav" aria-label="إغلاق">' + TI.x + '</button></div><div class="more-g">' + tiles.map(function (t) { return '<a href="' + t[1] + '" class="' + (r === t[1] ? 'on' : '') + '">' + h(t[0]) + '</a>'; }).join('') + '</div></div>';
+    var body = '';
+    NAV.forEach(function (g) {
+      var ts = g[1].filter(function (i) { return i[1] && skip.indexOf(i[1]) < 0; });
+      if (!ts.length) return;
+      body += '<h3 class="more-s">' + h(g[0]) + '</h3>' + ts.map(function (t) { return '<a href="' + t[1] + '" class="' + (r === t[1] ? 'on' : '') + '">' + h(t[0]) + '</a>'; }).join('');
+    });
+    body += '<h3 class="more-s">حسابي</h3><a href="#/profile" class="' + (r === '#/profile' ? 'on' : '') + '">ملفي</a>';
+    return '<div class="more" role="dialog" aria-label="كل الأقسام"><div class="more-h"><h2>كل الأقسام</h2><button type="button" class="nav-x" data-act="moreNav" aria-label="إغلاق">' + TI.x + '</button></div><div class="more-g">' + body + '</div></div>';
   }
   function appbar() { return '<header class="appbar"><a class="ab-brand" href="#/" aria-label="الرئيسية"><img class="lg-w" src="' + LOGO_W + '" alt=""><img class="lg-b" src="' + LOGO_B + '" alt=""><b>شفق</b></a><span class="ab-acts">' + (isMgr() || me().role === 'client' ? '' : '<button type="button" class="ab-ic" data-act="msgAdmin" aria-label="راسل الإدارة">' + TI.send + '</button>') + bellBtn('ab-ic') + '<button type="button" class="ab-ic" data-act="theme" aria-label="تبديل الثيم">' + (document.body.classList.contains('t-light') ? TI.moon : TI.sun) + '</button><a class="ab-who" href="' + (me().role === 'client' ? '#/account' : '#/profile') + '" aria-label="حسابي">' + avatar(me()) + '</a></span></header>'; }
   function isPhone() { return window.matchMedia && window.matchMedia('(max-width:900px)').matches; }
@@ -138,16 +141,26 @@
     var r = route(), base = r.indexOf('#/client/') === 0 ? '#/clients' : r, out = '';
     out += '<a class="brand" href="/" title="ارجع لموقع شفق ميديا"><img class="lg-w" src="' + LOGO_W + '" alt="شعار شفق"><img class="lg-b" src="' + LOGO_B + '" alt="شعار شفق"><div><b>شفق ميديا</b><span>' + (isMgr() ? 'نظام إدارة الأعمال' : 'واجهة الفريق') + '</span></div></a>';
     if (!isMgr()) { return out + MNAV.map(function (i) { return '<a href="' + i[1] + '" class="' + (base === i[1] ? 'on' : '') + '">' + i[0] + '</a>'; }).join('') + timeBox(); }
-    NAV.forEach(function (g) {
-      var has = g[1].some(function (i) { return i[1] && i[1] === base; }) || (r.indexOf('#/soon/') === 0 && g[1].some(function (i) { return '#/soon/' + encodeURIComponent(i[0]) === r; }));
-      out += '<details' + (has || g[0] === 'الرئيسية' ? ' open' : '') + '><summary><span>' + g[0] + '</span>' + CHEV + '</summary><div class="items">';
-      g[1].forEach(function (i) {
-        var href = i[1] || '#/soon/' + encodeURIComponent(i[0]);
-        out += '<a href="' + href + '" class="' + (href === base || href === r ? 'on' : '') + (i[1] ? '' : ' soon') + '">' + i[0] + '</a>';
-      });
-      out += '</div></details>';
+    var cur = secOf(r);
+    NAV.forEach(function (g, gi) {
+      out += '<a class="sec' + (gi === cur ? ' on' : '') + '" href="' + secHref(g) + '"' + (gi === cur ? ' aria-current="page"' : '') + '>' + g[0] + '</a>';
     });
     return out + timeBox();
+  }
+  function secHref(g) { for (var k = 0; k < g[1].length; k++) if (g[1][k][1]) return g[1][k][1]; return '#/soon/' + encodeURIComponent(g[1][0][0]); }
+  function secOf(r) {
+    var base = r.indexOf('#/client/') === 0 ? '#/clients' : r === '#/full' ? '#/' : r;
+    for (var a = 0; a < NAV.length; a++) for (var b = 0; b < NAV[a][1].length; b++) { var i = NAV[a][1][b]; if ((i[1] && i[1] === base) || (!i[1] && r === '#/soon/' + encodeURIComponent(i[0]))) return a; }
+    return -1;
+  }
+  function secTabs() {
+    if (!isMgr()) return '';
+    var r = route(), g = secOf(r); if (g < 0) return '';
+    var base = r.indexOf('#/client/') === 0 ? '#/clients' : r === '#/full' ? '#/' : r;
+    return '<nav class="stabs" aria-label="' + h(NAV[g][0]) + '">' + NAV[g][1].map(function (i) {
+      var href = i[1] || '#/soon/' + encodeURIComponent(i[0]), on = href === base || href === r;
+      return '<a href="' + href + '" class="' + (on ? 'on' : '') + (i[1] ? '' : ' soon') + '"' + (on ? ' aria-current="page"' : '') + '>' + h(i[0]) + '</a>';
+    }).join('') + '</nav>';
   }
   function timeBox() { return '<div class="timebox"><span class="clock" id="clock"></span><span>' + h(longDates()).replace(' · ', '</span><span>') + '</span></div>'; }
   function topHtml() {
@@ -160,11 +173,11 @@
       if (rateSug()) out += rateSugHtml('side');
       out += '<div class="pill"><label for="rate">سعر الصرف اليوم</label><input id="rate" inputmode="numeric" data-chg="rate" placeholder="أدخل السعر" value="' + (r ? h(r) : '') + '"><span>ل.س</span></div>';
     }
-    out += '<div class="grow"></div>' + bellBtn('btn ic') + btn(document.body.classList.contains('t-light') ? 'الثيم الغامق' : 'الثيم الفاتح', 'theme');
+    out += '<div class="grow"></div>' + bellBtn('btn ic') + '<button type="button" class="btn ic" data-act="theme" aria-label="تبديل الثيم" title="تبديل الثيم">' + (document.body.classList.contains('t-light') ? TI.moon : TI.sun) + '</button>';
     out += '<a class="who" href="#/profile" aria-label="الملف الشخصي">' + avatar(u) + '<span><b>' + h(u.name) + '</b><small>' + h(u.title || (isMgr() ? 'المدير' : 'عضو الفريق')) + ' · ملفي</small></span></a></div>';
     return out;
   }
-  function shell(content) { return appbar() + '<div class="shell"><nav class="nav" aria-label="أقسام النظام"><button type="button" class="nav-x" data-act="moreNav" aria-label="إغلاق القائمة">' + TI.x + '</button>' + navHtml() + '</nav>' + moreSheet() + '<main' + (route() === '#/finance' ? ' class="show-top"' : '') + '>' + topHtml() + content + '</main></div>' + tabbar(); }
+  function shell(content) { return appbar() + '<div class="shell"><nav class="nav" aria-label="أقسام النظام"><button type="button" class="nav-x" data-act="moreNav" aria-label="إغلاق القائمة">' + TI.x + '</button>' + navHtml() + '</nav>' + moreSheet() + '<main' + (route() === '#/finance' ? ' class="show-top"' : '') + '>' + topHtml() + secTabs() + content + '</main></div>' + tabbar(); }
   function head(h1, sub, acts) { return '<div class="head"><div><h1>' + h(h1) + '</h1><p>' + h(sub) + '</p></div><div class="acts">' + (acts || '') + '</div></div>'; }
 
   /* ---------- الشاشات ---------- */
@@ -192,7 +205,7 @@
     var team = db.users.filter(function (u) { return u.role === 'member' && u.active !== false; });
     var dues = team.map(function (u) { return [u, memberDue(u)]; }).filter(function (x) { return x[1].left > 0; });
     var c = '<div class="head" style="border-bottom:1px solid var(--ln);padding-bottom:20px"><div><h1>' + greet() + '، ' + h(me().name) + '</h1></div></div>';
-    c += '<div class="kpis">' + kpi('دخل اليوم', usd(inT), true) + kpi('مصاريف اليوم', usd(outT)) + kpi('ديون عليّ', usd(sum(owe, function (d) { return d.usd; })), false, owe.length + ' دين') + kpi('ديون لي', usd(sum(owed, function (d) { return d.usd; })), false, owed.length + ' دين') + kpi('الصندوق', usd(bx.total), false, 'دولار ' + usd(bx.USD) + ' · ليرة ' + syp(bx.SYP)) + '</div>';
+    c += '<div class="kpis">' + kpi('الصندوق', usd(bx.total), false, 'دولار ' + usd(bx.USD) + ' · ليرة ' + syp(bx.SYP)) + '</div>';
     c += '<div class="tiles">' +
       tile('اليوم', tToday.length + ' مهام', taskList(tToday, true)) +
       tile('غداً', tTom.length + ' مهام', taskList(tTom, true)) +
@@ -568,7 +581,7 @@
   function vSoon(name) { return shell(head(name, 'هذا القسم لم يُبنَ بعد', '') + '<p class="empty">القسم مصمم على لوحة التصميم، وسيُبنى في خطوة قادمة.</p>'); }
 
   function vLoading() { return '<div class="loading"><div class="l-ring"><img class="lg-w" src="' + LOGO_W + '" alt="شعار شفق"><img class="lg-b" src="' + LOGO_B + '" alt="شعار شفق"></div><p>جارٍ تجهيز مكتبك<span class="dots"><i>.</i><i>.</i><i>.</i></span></p></div>'; }
-  function authTime() { var p = longDates().split(' · '); return '<div class="a-time"><span class="a-greet">' + h(greet()) + '</span><span class="clock" id="clock"></span><span class="a-date">' + h(p[0] || '') + '</span>' + (p[1] ? '<span class="a-hijri">' + h(p[1]) + '</span>' : '') + '</div>'; }
+  function authTime() { return ''; }
   function authCard(inner) { return '<div class="auth"><div class="a-bg"><i></i><i></i></div><div class="card"><div class="a-logo"><img class="lg-w" src="' + LOGO_W + '" alt="شعار شفق"><img class="lg-b" src="' + LOGO_B + '" alt="شعار شفق"></div>' + authTime() + inner + '</div></div>'; }
   function vSetup() { return authCard('<h1>إعداد نظام شفق</h1><p>أول دخول: أنشئ حساب المدير.</p><form class="fld" data-form="setup" style="gap:14px"><div class="fld"><label for="s_name">الاسم</label><input id="s_name" name="name" required></div><div class="fld"><label for="s_phone">رقم الموبايل</label><input id="s_phone" name="phone" type="tel" required></div><div class="fld"><label for="s_pass">كلمة السر</label><input id="s_pass" name="pass" type="password" minlength="6" required></div><p class="err" id="aerr"></p><button class="btn pri" type="submit">إنشاء الحساب والدخول</button></form>'); }
   function vLogin() { return authCard('<h1>تسجيل الدخول</h1><p>شفق ميديا · نظام إدارة الأعمال</p><form class="fld" data-form="login" style="gap:14px"><div class="fld"><label for="l_phone">رقم الموبايل</label><input id="l_phone" name="phone" type="tel" required></div><div class="fld"><label for="l_pass">كلمة السر</label><input id="l_pass" name="pass" type="password" required></div><p class="err" id="aerr"></p><button class="btn pri" type="submit">دخول</button></form>' + (ONLINE ? '<button class="linkbtn" type="button" data-act="forgotOpen">نسيت كلمة السر؟</button>' : '<p>نسيت كلمة السر؟ اطلب من المدير إعادة تعيينها.</p>')); }
@@ -621,7 +634,7 @@
     teamPlanRefresh: function () { resetTeamPlans(); render(); },
     close: closeForm,
     openReceipt: function (d) { var it = byId('items', d.id); if (!it || !it.receipt || !isMgr()) return; var w = window.open('', '_blank'); SRV.receiptUrl(it.receipt).then(function (u) { if (w) w.location = u; else location.href = u; }, function () { if (w) w.close(); toast('تعذر فتح الوصل'); }); },
-    theme: function () { var l = document.body.classList.toggle('t-light'); document.body.classList.toggle('t-dark', !l); localStorage.setItem(TKEY, l ? 'light' : 'dark'); themeMeta(); render(); },
+    theme: function () { var go = function () { var l = document.body.classList.toggle('t-light'); document.body.classList.toggle('t-dark', !l); localStorage.setItem(TKEY, l ? 'light' : 'dark'); themeMeta(); render(); }; if (document.startViewTransition && !(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches)) document.startViewTransition(go); else go(); },
     moreNav: function () { document.body.classList.toggle('navopen'); },
     msgAdmin: function (d) { if (isMgr()) return; msgAdminForm(d.kind); },
     logout: function () { resetTeamPlans(); try { localStorage.removeItem(NKEY); if (window.indexedDB) indexedDB.deleteDatabase('shafq-notes'); } catch (e) {} pstate.data = null; pstate.month = ''; if (ONLINE) { SRV.idle().then(pushOff).then(function () { return SRV.signOut(); }).then(function () { db = blank(); location.hash = '#/'; checkSetup(); }); return; } localStorage.removeItem(SKEY); location.hash = '#/'; render(); },
