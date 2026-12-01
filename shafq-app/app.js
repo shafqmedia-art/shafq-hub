@@ -544,7 +544,7 @@
         (planLeft.length > 8 ? '<p class="mu">و ' + (planLeft.length - 8) + ' كمان</p>' : '') + '<a class="btn sm" href="#/client/' + h(id) + '/plan">فتح خطة المحتوى</a>';
     } else if (db.items.some(function (x) { return x.kind === 'post' && x.client_id === id; })) planHtml = '<p class="empty">كل منشورات الخطة اننشرت ✓</p>';
     else planHtml = '<p class="empty">ما في منشورات بخطة المحتوى بعد.</p>';
-    c += driveBar(cl) + '<div class="tiles">' + tile('الأدوار', 'من يعمل على العميل', rolesHtml, true) +
+    c += driveBar(cl) + '<div class="tiles">' + tile('الأدوار', 'من يعمل على العميل', rolesHtml, Object.keys(redit).some(function (k) { return k.indexOf(id + ':') === 0; }) || !!rsum['c' + id] || roles.some(function (r) { return !r.user || !r.role; })) +
       tile('المهام المفتوحة', planLeft.length ? planLeft.length + ' متبقي من الخطة' : tasks.length + ' مهام', planHtml + (tasks.length ? '<h3 class="mu" style="margin:14px 0 6px">مهام يدوية</h3>' + taskList(tasks, true) : '') + btn('+ مهمة', 'addTask', { client: id })) +
       tile('آخر الحركات', mv.length + ' حركة', rows(mv.slice(-8).reverse().map(function (m) { return [h(dateAr(m.date)) + ' · ' + h(m.cat) + (m.note ? ' · ' + h(m.note) : ''), '<span class="ltr">' + (m.dir === 'in' ? '+' : '-') + h(usd(m.usd)) + '</span>']; }))) +
 '</div>';
