@@ -537,7 +537,10 @@
       var byS = {}; planLeft.forEach(function (x) { var k = pst(x.status); byS[k] = (byS[k] || 0) + 1; });
       var byT = {}; planLeft.forEach(function (x) { var k = x.type || 'منشور'; byT[k] = (byT[k] || 0) + 1; });
       planHtml = '<p class="mu">' + Object.keys(byT).map(function (k) { return h(k) + ': ' + byT[k]; }).join(' · ') + '</p><p class="mu">' + PSTEPS.filter(function (k) { return byS[k]; }).map(function (k) { return h(k) + ': ' + byS[k]; }).join(' · ') + '</p>' +
-        rows(planLeft.slice(0, 8).map(function (x) { var ow = x.owner && byId('users', x.owner); return [h(x.name) + ' <span class="type">' + h(pst(x.status)) + '</span>', h([x.type || '', x.date ? dateAr(x.date) : 'بدون موعد', ow ? ow.name : ''].filter(Boolean).join(' · ')) + (ONLINE && isMgr() ? ' ' + btn('رفع المواد', 'clientUpload', { id: id, item: x.id }, 'sm') : '')]; })) +
+        '<div class="rows">' + planLeft.slice(0, 8).map(function (x) {
+          var up = ONLINE && isMgr() ? '<button type="button" class="btn sm" aria-label="رفع المواد" title="رفع المواد" data-act="clientUpload" data-id="' + h(id) + '" data-item="' + h(x.id) + '" style="min-width:40px;min-height:40px;padding:0;display:inline-grid;place-items:center;flex:none"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 20h16"/></svg></button>' : '';
+          return '<div style="display:flex;gap:8px;align-items:center;width:100%"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="' + h(x.name) + '">' + h(x.name) + '</b><span class="type" style="flex:none">' + h(pst(x.status)) + '</span><small class="mu" style="flex:none">' + h(x.date ? dateAr(x.date) : '') + '</small>' + up + '</div>';
+        }).join('') + '</div>' +
         (planLeft.length > 8 ? '<p class="mu">و ' + (planLeft.length - 8) + ' كمان</p>' : '') + '<a class="btn sm" href="#/client/' + h(id) + '/plan">فتح خطة المحتوى</a>';
     } else if (db.items.some(function (x) { return x.kind === 'post' && x.client_id === id; })) planHtml = '<p class="empty">كل منشورات الخطة اننشرت ✓</p>';
     else planHtml = '<p class="empty">ما في منشورات بخطة المحتوى بعد.</p>';
