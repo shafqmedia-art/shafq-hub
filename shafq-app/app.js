@@ -1,6 +1,6 @@
 /* نظام شفق — الخطوة الأولى: الدخول، لوحة اليوم، العملاء، الفريق، المهام، المالية، الملف الشخصي */
-/* APPV id51 */
-var APPV = 'id51';
+/* APPV id52 */
+var APPV = 'id52';
 function isStandalone() { return window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); }
 function isIOS() { return /iP(hone|ad|od)/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 var fpickTry = null;
@@ -2369,13 +2369,13 @@ var fpickTry = null;
             var jobs = files.map(function (f, idx) {
               return { id: 'u' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 8), project: d.id, name: uniq(), ext: (f.name.match(/\.[^.]+$/) || [''])[0], blob: f, kind: v.kind, note: v.note || null, spath: spath, root: root, status: 'pending', progress: 0, err: '' };
             });
-            var lost = 0;
-            return jobs.reduce(function (p, j) { return p.then(function () { return uqSave(j).then(function (ok) { if (!ok) lost++; }); }); }, Promise.resolve()).then(function () {
+            var lost = 0, big = 0;
+            return jobs.reduce(function (p, j) { return p.then(function () { if (j.blob && j.blob.size > 150 * 1024 * 1024) { big++; return; } return uqSave(j).then(function (ok) { if (!ok) lost++; }); }); }, Promise.resolve()).then(function () {
               upq.items = (upq.items || []).concat(jobs);
               delete crewState.files[d.id];
               uqChip(); uqPump();
               var msg = jobs.length === 1 ? 'الملف عم ينرفع بالخلفية، كمّل شغلك عادي ✓' : jobs.length + ' ملفات عم تنرفع بالخلفية، كمّل شغلك عادي ✓';
-              if (lost) msg += ' — تنبيه: مساحة الجهاز ضيقة، لا تقفل التطبيق ليخلص الرفع، والمرة الجاية دفعات أصغر.';
+              if (big || lost) msg += ' — ملفات كبيرة ما بتنحفظ احتياطياً عالجهاز: خلي التطبيق مفتوح ليخلص الرفع.';
               return msg;
             });
           });
