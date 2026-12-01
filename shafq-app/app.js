@@ -51,7 +51,7 @@
   function boot() {
     state.err = ''; state.ready = false; render();
     if (!SRV.hasSession()) return checkSetup();
-    return SRV.pull().then(function (d) { db = d; state.ready = true; render(); }, function (e) {
+    return SRV.pull().then(function (d) { db = d; state.ready = true; render(); uqLoad(); }, function (e) {
       if (e.offline) { state.err = e.message; state.ready = true; render(); return; }
       SRV.clear(); return checkSetup();
     });
@@ -1967,7 +1967,7 @@
     if (a === 'forgotOpen') { fstate = { open: true, sent: false, phone: (document.getElementById('l_phone') || {}).value || '', wa: '' }; render(); return; }
     if (a === 'forgotClose') { fstate.open = false; fstate.sent = false; render(); return; }
     if (!acts[a]) return;
-    if (!isMgr() && ['teamPlanRefresh', 'close', 'theme', 'logout', 'retry', 'delPhoto', 'chPass', 'portalRefresh', 'portalMonth', 'pushOn', 'pushLater', 'pushTest', 'moreNav', 'msgAdmin', 'review', 'reviewEdit', 'crewFileAdd', 'crewFolder', 'crewFilePlay', 'crewFileDel', 'crewNew', 'crewEdit', 'crewDel', 'crewToClient'].indexOf(a) < 0) return;
+    if (!isMgr() && ['teamPlanRefresh', 'close', 'theme', 'logout', 'retry', 'delPhoto', 'chPass', 'portalRefresh', 'portalMonth', 'pushOn', 'pushLater', 'pushTest', 'moreNav', 'msgAdmin', 'review', 'reviewEdit', 'crewFileAdd', 'crewFolder', 'crewFilePlay', 'crewFileDel', 'crewNew', 'crewEdit', 'crewDel', 'crewToClient', 'upqShow', 'upqRetry', 'upqDrop'].indexOf(a) < 0) return;
     acts[a](el.dataset);
   });
   document.addEventListener('change', function (e) {
@@ -2016,7 +2016,7 @@
         var ee = document.getElementById('aerr'); ee.textContent = 'جارٍ الدخول…';
         SRV.signIn(v.phone, v.pass).then(function () { return SRV.pull(); }).then(function (d) {
           db = d; if (!me()) { return SRV.signOut().then(function () { throw new Error('هذا الحساب غير مفعّل. راجع المدير.'); }); }
-          location.hash = '#/'; render();
+          location.hash = '#/'; render(); uqLoad();
         }).catch(function (e) { var x = document.getElementById('aerr'); if (x) x.textContent = e.message; });
         return;
       }
@@ -2135,6 +2135,89 @@
   }
   var DRIVE_SUBS = ['الخطة والمحتوى', 'المواد الخام', 'المونتاج', 'التصاميم', 'النهائي'];
   function dnorm(x) { return String(x || '').replace(/[\u064B-\u065F\u0640]/g, '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+  /* ---------- طابور الرفع بالخلفية ---------- */
+  var upq = { items: null, busy: false };
+  function uqStore(mode, fn) {
+    return new Promise(function (ok, no) {
+      var r = indexedDB.open('shafq-upq', 1);
+      r.onupgradeneeded = function () { r.result.createObjectStore('q', { keyPath: 'id' }); };
+      r.onsuccess = function () {
+        var db = r.result, t;
+        try { t = fn(db.transaction('q', mode).objectStore('q')); } catch (e) { db.close(); no(e); return; }
+        t.onsuccess = function () { ok(t.result); };
+        t.onerror = function () { no(t.error); };
+      };
+      r.onerror = function () { no(r.error); };
+    });
+  }
+  function uqSave(it) { return uqStore('readwrite', function (s) { return s.put(it); }).catch(function () {}); }
+  function uqLoad() {
+    if (upq.items || !window.indexedDB || !ONLINE) return;
+    uqStore('readonly', function (s) { return s.getAll(); }).then(function (items) {
+      upq.items = (items || []).filter(function (x) { return x && x.blob; });
+      upq.items.forEach(function (x) { if (x.status === 'uploading') { x.status = 'pending'; uqSave(x); } });
+      uqChip(); uqPump();
+    }).catch(function () { upq.items = null; });
+  }
+  function uqChip() {
+    var el = document.getElementById('uqchip'), items = upq.items || [];
+    if (!items.length) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'uqchip'; el.className = 'uqchip'; document.body.appendChild(el); }
+    var cur = items.filter(function (x) { return x.status === 'uploading'; })[0];
+    var pend = items.filter(function (x) { return x.status === 'pending'; }).length;
+    var errs = items.filter(function (x) { return x.status === 'error'; });
+    var txt = cur ? 'جارٍ الرفع: ' + h(cur.name) + ' ' + (cur.progress || 0) + '%' + (pend ? ' · باقي ' + pend : '') : errs.length ? 'وقف ' + errs.length + (errs.length === 1 ? ' ملف' : ' ملفات') + ' · اضغط للتفاصيل' : 'بالطابور: ' + pend + (pend === 1 ? ' ملف' : ' ملفات');
+    var html = '<button type="button" class="uq-sum" data-act="upqShow">' + txt + '</button>';
+    if (el.classList.contains('open')) {
+      html += '<div class="uq-list">' + items.map(function (x) {
+        var st = x.status === 'uploading' ? 'عم ينرفع… ' + (x.progress || 0) + '%' : x.status === 'pending' ? 'بالانتظار' : 'وقف: ' + h(x.err || '');
+        var ac = x.status === 'error' ? btn('إعادة', 'upqRetry', { id: x.id }, 'sm') : '';
+        ac += x.status === 'uploading' ? '' : ' ' + btn('إلغاء', 'upqDrop', { id: x.id }, 'sm danger');
+        return '<div class="sline"><span class="s-main"><b>' + h(x.name) + '</b><small>' + st + '</small></span><span class="acts">' + ac + '</span></div>';
+      }).join('') + '</div>';
+    }
+    el.innerHTML = html;
+  }
+  function uqPump() {
+    if (upq.busy || !upq.items || !ONLINE) return;
+    var nxt = upq.items.filter(function (x) { return x.status === 'pending'; })[0];
+    if (!nxt) { uqChip(); return; }
+    upq.busy = true;
+    nxt.status = 'uploading'; nxt.progress = 0; nxt.err = '';
+    uqSave(nxt); uqChip();
+    var lastP = -1;
+    driveUpload(nxt.blob, nxt.root, function (t) {
+      var m = /(\d+)%/.exec(t);
+      if (m && +m[1] !== lastP) { lastP = +m[1]; nxt.progress = lastP; uqChip(); }
+    }, nxt.spath, nxt.name + (nxt.ext || '')).then(function (url) {
+      return SRV.rpc('crew_file_add', { p_project: nxt.project, p_name: nxt.name, p_kind: nxt.kind, p_url: url, p_note: nxt.note });
+    }).then(function () {
+      upq.items.splice(upq.items.indexOf(nxt), 1);
+      return uqStore('readwrite', function (s) { return s.delete(nxt.id); }).catch(function () {});
+    }).then(function () {
+      upq.busy = false;
+      delete crewState.files[nxt.project];
+      uqChip();
+      if (!upq.items.length) {
+        toast('خلص رفع الملفات ✓');
+        if (document.getElementById('modal').hidden) { var a = document.activeElement; if (!(a && /INPUT|TEXTAREA|SELECT/.test(a.tagName))) render(); }
+      }
+      uqPump();
+    }, function (e) {
+      nxt.status = 'error'; nxt.err = (e && e.message) || 'تعذر الرفع.';
+      upq.busy = false;
+      uqSave(nxt); uqChip();
+      uqPump();
+    });
+  }
+  function uqResume() {
+    if (!upq.items || !ONLINE) return;
+    var re = upq.items.filter(function (x) { return x.status === 'error' && /انقطع الاتصال/.test(x.err || ''); });
+    re.forEach(function (x) { x.status = 'pending'; x.err = ''; uqSave(x); });
+    if (re.length) uqChip();
+    uqPump();
+  }
+
   function driveFindClient(tok, parent, name) {
     var H = { Authorization: 'Bearer ' + tok }, q = "mimeType='application/vnd.google-apps.folder' and trashed=false and '" + parent + "' in parents";
     return fetch('https://www.googleapis.com/drive/v3/files?supportsAllDrives=true&includeItemsFromAllDrives=true&pageSize=200&fields=files(id,name)&q=' + encodeURIComponent(q), { headers: H }).then(function (r) { if (!r.ok) throw new Error('تعذر قراءة مجلد العملاء (' + r.status + ').'); return r.json(); }).then(function (j) {
@@ -2264,19 +2347,21 @@
           var fi = document.getElementById('m_file'), files = fi && fi.files ? Array.prototype.slice.call(fi.files) : [], file = files[0];
           var kl = v.kind === 'final' ? 'نهائي' : v.kind === 'other' ? 'أخرى' : 'خام', base = (v.name || '').trim() || itm || (file ? file.name.replace(/\.[^.]+$/, '') : '') || ((pr.name || 'ملف') + ' - ' + kl + ' - ' + today());
           if (!file) return { err: 'اختر ملفاً من جهازك.' };
-          var er = document.getElementById('merr'), say = function (t) { if (er) er.textContent = t; };
+          if (!window.indexedDB) return { err: 'متصفحك ما بيدعم الرفع بالخلفية. حدّث المتصفح.' };
           var kn = v.kind === 'final' ? 'النهائي' : v.kind === 'other' ? 'أخرى' : 'المواد الخام';
           return SRV.rpc('crew_files_list', { p_project: d.id }).then(function (l) { return l || []; }, function () { return []; }).then(function (l) {
             var used = l.map(function (f) { return f.name; });
             function uniq() { var nm = base, n = 2; while (used.indexOf(nm) >= 0) { nm = base + ' ' + n++; } used.push(nm); return nm; }
-            var addUrl = function (nm, url) { return SRV.rpc('crew_file_add', { p_project: d.id, p_name: nm, p_kind: v.kind, p_url: url, p_note: v.note || null }); };
-            var i = 0, done = 0, spath = itm ? (itm && cdr && cdr.folder ? [String(itm).replace(/:/g, ' -'), kn] : (pr.drive_folder ? [] : ['نظام شفق']).concat(['العملاء', cn || pr.client_name || 'بدون عميل', String(itm).replace(/:/g, ' -'), kn])) : null, root = itm && cdr && cdr.folder ? cdr.folder : folderId(pr.drive_folder);
-            function next() {
-              if (i >= files.length) { delete crewState.files[d.id]; return 'انرفع ' + done + (done === 1 ? ' ملف' : ' ملفات'); }
-              var f = files[i++], nm = uniq(), ext = (f.name.match(/\.[^.]+$/) || [''])[0], tag = files.length > 1 ? 'ملف ' + i + ' من ' + files.length + ': ' : '';
-              return driveUpload(f, root, function (t) { say(tag + t); }, spath, nm + ext).then(function (url) { return addUrl(nm, url); }).then(function () { done++; return next(); });
-            }
-            return next().catch(function (e) { delete crewState.files[d.id]; return { err: (done ? 'انرفع ' + done + ' من ' + files.length + ' وبعدين وقف: ' : '') + ((e && e.message) || 'تعذر الرفع.') }; });
+            var spath = itm ? (itm && cdr && cdr.folder ? [String(itm).replace(/:/g, ' -'), kn] : (pr.drive_folder ? [] : ['نظام شفق']).concat(['العملاء', cn || pr.client_name || 'بدون عميل', String(itm).replace(/:/g, ' -'), kn])) : null, root = itm && cdr && cdr.folder ? cdr.folder : folderId(pr.drive_folder);
+            var jobs = files.map(function (f, idx) {
+              return { id: 'u' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 8), project: d.id, name: uniq(), ext: (f.name.match(/\.[^.]+$/) || [''])[0], blob: f, kind: v.kind, note: v.note || null, spath: spath, root: root, status: 'pending', progress: 0, err: '' };
+            });
+            return jobs.reduce(function (p, j) { return p.then(function () { return uqSave(j); }); }, Promise.resolve()).then(function () {
+              upq.items = (upq.items || []).concat(jobs);
+              delete crewState.files[d.id];
+              uqChip(); uqPump();
+              return jobs.length === 1 ? 'الملف عم ينرفع بالخلفية، كمّل شغلك عادي ✓' : jobs.length + ' ملفات عم تنرفع بالخلفية، كمّل شغلك عادي ✓';
+            });
           });
         }, itm ? 'الملف بينرفع لمجلد باسم «' + itm + '» بهالترتيب: نظام شفق ← العملاء ← ' + (cn || 'العميل') + ' ← اسم الريل ← المواد الخام (أو النهائي). بتحتاج تسجل دخول بحساب جوجل مرة وحدة.' : pr.drive_folder ? 'الملف بينرفع مباشرة لمجلد المشروع بدرايف. بتحتاج تسجل دخول بحساب جوجل مرة وحدة.' : 'المشروع مو مربوط بمجلد درايف، فالملف بينرفع لدرايفك أنت. اطلب من المدير يربط المجلد.');
       },
@@ -2288,6 +2373,9 @@
           return SRV.rpc('crew_project_save', { p_id: d.id, p_name: p.name, p_client: p.client_id || null, p_folder: v.f || null, p_members: (p.members || []).map(function (m) { return m.id; }) }).then(function () { crewState.projects = null; return 'انربط المجلد'; });
         }, 'اعمل مجلد بدرايفك، وشاركه مع جيميلات الفريق كمحرّر، وبعدين الصق رابطه هون.');
       },
+      upqShow: function () { var el = document.getElementById('uqchip'); if (el) { el.classList.toggle('open'); uqChip(); } },
+      upqRetry: function (d) { var x = (upq.items || []).filter(function (y) { return y.id === d.id; })[0]; if (!x) return; x.status = 'pending'; x.progress = 0; x.err = ''; uqSave(x); uqChip(); uqPump(); },
+      upqDrop: function (d) { var x = (upq.items || []).filter(function (y) { return y.id === d.id; })[0]; if (!x) return; upq.items.splice(upq.items.indexOf(x), 1); uqStore('readwrite', function (st) { return st.delete(d.id); }).catch(function () {}); uqChip(); },
       crewFilePlay: function (d) { crewState.play = crewState.play === d.id ? '' : d.id; render(); },
       crewFileDel: function (d) { if (!confirm('حذف الملف من القائمة؟ (الملف على درايف ما بينحذف)')) return; SRV.rpc('crew_file_delete', { p_id: d.id }).then(function () { delete crewState.files[d.pid]; render(); toast('انحذف الملف'); }, function (e) { toast(e.message); }); },
       crewToClient: function (d) {
@@ -2375,7 +2463,7 @@
     if (localStorage.getItem(TKEY) === 'dark') { document.body.classList.remove('t-light'); document.body.classList.add('t-dark'); } themeMeta();
     load(); if (ONLINE) boot(); else render(); setInterval(tick, 5000);
     if (ONLINE) {
-      var soft = function () { var a = document.activeElement, typing = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName); if (SRV.hasSession() && state.ready && document.getElementById('modal').hidden && !typing) SRV.idle().then(resync); };
+      var soft = function () { var a = document.activeElement, typing = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName); if (SRV.hasSession() && state.ready && document.getElementById('modal').hidden && !typing) SRV.idle().then(resync); uqResume(); };
       window.addEventListener('focus', soft); setInterval(soft, 120000);
     }
     if (window.matchMedia) { var mq = window.matchMedia('(max-width:900px)'); var onMq = function () { if (route() === '#/' && isMgr && me() && isMgr()) render(); }; if (mq.addEventListener) mq.addEventListener('change', onMq); }
