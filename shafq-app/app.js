@@ -110,7 +110,7 @@
     ['الناس', [['الفريق', '#/team'], ['فريلانس', '#/m/talent'], ['بنك المؤثرين', '#/m/influencers'], ['العملاء المحتملون', '#/m/leads'], ['صندوق الطلبات', '#/m/inbox']]],
     ['المال', [['المالية', '#/finance'], ['الأوراق', '#/m/papers'], ['التقارير', '#/reports']]]
   ];
-  var rsum = {};
+  var rsum = {}, redit = {};
   function roleAccess(role, scope) {
     var plan = scope === 'client' ? 'يشوف خطة المحتوى الخاصة بهالعميل. ' : '';
     if (/وجه|إعلامي/.test(role)) return (scope === 'client' ? plan : '') + 'ما بيشتغل بالمواد، ما بيشوف ملفات.';
@@ -510,12 +510,19 @@
     var inc = sum(mm.filter(function (m) { return m.dir === 'in'; }), function (m) { return m.usd; }), out = sum(mm.filter(function (m) { return m.dir === 'out'; }), function (m) { return m.usd; });
     var team = db.users.filter(function (u) { return u.active !== false; }), e = clientEnd(cl), tasks = db.tasks.filter(function (t) { return t.client_id === id && !t.done; });
     var roles = normRoles(cl), rl = roleList();
+    var SS = 'min-height:44px;background:var(--p2);border:1px solid var(--ln);border-radius:5px;padding:0 8px;min-width:0;flex:1 1 120px';
+    var IC = { edit: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>', wa: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.7-5.5A8.4 8.4 0 1 1 21 11.5z"/></svg>' };
     var rolesHtml = '<div class="rows">' + roles.map(function (r, i) {
-      var u = byId('users', r.user);
-      var sel = '<select aria-label="الشخص" data-chg="roleuser" data-id="' + h(id) + '" data-i="' + i + '" style="min-height:44px;background:var(--p2);border:1px solid var(--ln);border-radius:5px;padding:0 10px"><option value="">اختر الشخص</option>' + team.filter(function (x) { return x.role !== 'client'; }).map(function (x) { return '<option value="' + h(x.id) + '"' + (r.user === x.id ? ' selected' : '') + '>' + h(x.name) + '</option>'; }).join('') + '</select>';
-      var opts = TITLES.slice(); if (r.role && opts.indexOf(r.role) < 0) opts.push(r.role);
-      var nm = '<select aria-label="الدور" data-chg="rolename" data-id="' + h(id) + '" data-i="' + i + '" style="min-height:44px;width:160px;background:var(--p2);border:1px solid var(--ln);border-radius:5px;padding:0 10px"><option value="">اختر الدور</option>' + opts.map(function (x) { return '<option value="' + h(x) + '"' + (r.role === x ? ' selected' : '') + '>' + h(x) + '</option>'; }).join('') + '</select>';
-      return '<div><span class="acts">' + nm + sel + '</span><span class="acts">' + (u ? '<a class="btn sm" target="_blank" rel="noopener" href="' + h(waLink(u, cl.name)) + '">شو صار معك؟ · واتساب</a>' : '') + btn('حذف', 'delRole', { id: id, i: i }, 'sm') + '</span></div>';
+      var u = byId('users', r.user), editing = redit[id + ':' + i] || !r.user || !r.role;
+      if (editing) {
+        var opts = TITLES.slice(); if (r.role && opts.indexOf(r.role) < 0) opts.push(r.role);
+        var nm = '<select aria-label="الدور" data-chg="rolename" data-id="' + h(id) + '" data-i="' + i + '" style="' + SS + '"><option value="">اختر الدور</option>' + opts.map(function (x) { return '<option value="' + h(x) + '"' + (r.role === x ? ' selected' : '') + '>' + h(x) + '</option>'; }).join('') + '</select>';
+        var sel = '<select aria-label="الشخص" data-chg="roleuser" data-id="' + h(id) + '" data-i="' + i + '" style="' + SS + '"><option value="">اختر الشخص</option>' + team.filter(function (x) { return x.role !== 'client'; }).map(function (x) { return '<option value="' + h(x.id) + '"' + (r.user === x.id ? ' selected' : '') + '>' + h(x.name) + '</option>'; }).join('') + '</select>';
+        return '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%">' + sel + nm + '<span class="acts">' + btn('تم', 'roleEdit', { id: id, i: i, off: 1 }, 'sm') + btn('حذف', 'delRole', { id: id, i: i }, 'sm danger') + '</span></div>';
+      }
+      return '<div style="display:flex;gap:8px;align-items:center;width:100%"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + h(u ? u.name : '') + '</b><span class="type">' + h(r.role) + '</span>' +
+        (u ? '<a class="btn sm" aria-label="واتساب: شو صار معك؟" title="شو صار معك؟ · واتساب" target="_blank" rel="noopener" href="' + h(waLink(u, cl.name)) + '" style="min-width:40px;min-height:40px;padding:0;display:inline-grid;place-items:center">' + IC.wa + '</a>' : '') +
+        '<button type="button" class="btn sm" aria-label="تعديل" data-act="roleEdit" data-id="' + h(id) + '" data-i="' + i + '" style="min-width:40px;min-height:40px;padding:0;display:inline-grid;place-items:center">' + IC.edit + '</button></div>';
     }).join('') + '</div>' + btn('+ إضافة دور', 'addRole', { id: id }, 'sm') + ' ' + btn('حفظ الأدوار', 'saveRoles', { id: id }, 'pri sm') + (rsum['c' + id] ? rolesRecap(rsum['c' + id], 'client') : '');
     var c = head(cl.name, (cl.kind === 'project' ? 'مشروع' : 'إدارة صفحات') + (e ? ' · ينتهي ' + dateAr(e) : ''), '<a class="btn pri" href="#/client/' + h(id) + '/plan">خطة المحتوى</a>' + (ONLINE && isMgr() ? btn('رفع مواد', 'clientUpload', { id: id }) : '') + '<details class="menu opts"><summary><span>خيارات</span>' + CHEV + '</summary><div class="pop">' + btn('+ دفعة من العميل', 'addMove', { client: id }) + btn('تعديل بيانات العميل', 'editClient', { id: id }) + (ONLINE && clientUser(cl) ? btn('إرسال إشعار', 'sendNote', { client: id }) : '') + clientLoginBtn(cl) + (isMgr() ? btn('حذف العميل', 'delClient', { id: id }, 'danger') : '') + '</div></details>');
     var allIn = sum(mv.filter(function (m) { return m.dir === 'in'; }), function (m) { return m.usd; }), mths = num(cl.months);
@@ -856,8 +863,9 @@
     },
     voidMove: function (d) { if (!confirm('إلغاء الحركة؟ تبقى في السجل ولا تُحسب.')) return; var mv0 = byId('moves', d.id); mv0.is_void = true; db.items.forEach(function (p) { if (p.kind === 'paper' && p.move_id === mv0.id) p.status = 'ملغاة'; }); save(); render(); toast('أُلغيت الحركة'); },
     saveRoles: function (d) { var c = byId('clients', d.id); if (!confirm('موافق؟ بتنحفظ أدوار ' + c.name + ' وبتظهر للفريق.')) return; if (!ONLINE) { save(); rsum['c' + d.id] = normRoles(c); render(); toast('انحفظت الأدوار'); return; } SRV.push(db).then(function () { rsum['c' + d.id] = normRoles(c).map(function (r) { return { user: r.user, role: r.role }; }); toast('انحفظت الأدوار ✓'); render(); }, function (e) { toast('تعذر الحفظ: ' + e.message); }); },
+    roleEdit: function (d) { if (d.off) delete redit[d.id + ':' + d.i]; else redit[d.id + ':' + d.i] = 1; render(); },
     addRole: function (d) { var c = byId('clients', d.id); c.roles = normRoles(c).concat([{ role: '', user: '' }]); save(); render(); },
-    delRole: function (d) { var c = byId('clients', d.id), rs = normRoles(c).slice(); rs.splice(+d.i, 1); c.roles = rs; save(); render(); },
+    delRole: function (d) { redit = {}; var c = byId('clients', d.id), rs = normRoles(c).slice(); rs.splice(+d.i, 1); c.roles = rs; save(); render(); },
     auditShow: function () {
       SRV.auditLog().then(function (rows) {
         var T = { moves: 'المال', profiles: 'الفريق', clients: 'العملاء', settings: 'الإعدادات', items: 'الأقسام' }, O = { insert: 'إضافة', update: 'تعديل', 'delete': 'حذف' };
