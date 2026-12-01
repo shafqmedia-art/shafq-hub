@@ -106,7 +106,7 @@
 
   var NAV = [
     ['الرئيسية', [['لوحة اليوم', '#/'], ['التقويم', '#/calendar'], ['المهام', '#/tasks']]],
-    ['العمل', [['العملاء', '#/clients'], ['مشاريع الفريق', '#/crew'], ['المشاريع', '#/m/projects'], ['الدرون', '#/m/drone'], ['المعدات', '#/m/gear'], ['التسويق', ''], ['ميتا', ''], ['المراسل', '#/reporter']]],
+    ['العمل', [['العملاء', '#/clients'], ['المشاريع', '#/m/projects'], ['الدرون', '#/m/drone'], ['المعدات', '#/m/gear'], ['التسويق', ''], ['ميتا', ''], ['المراسل', '#/reporter']]],
     ['الناس', [['الفريق', '#/team'], ['فريلانس', '#/m/talent'], ['بنك المؤثرين', '#/m/influencers'], ['العملاء المحتملون', '#/m/leads'], ['صندوق الطلبات', '#/m/inbox']]],
     ['المال', [['المالية', '#/finance'], ['الأوراق', '#/m/papers'], ['التقارير', '#/reports']]]
   ];
@@ -1039,10 +1039,10 @@
   var MODS = {
     projects: { title: 'المشاريع', sub: 'معارض، مؤتمرات، وثائقيات، وأعمال صغيرة', kind: 'project', add: '+ مشروع جديد',
       statuses: ['قادم', 'تصوير', 'فرز داتا', 'مونتاج', 'تسليم', 'منتهٍ'],
-      fields: function () { return [{ k: 'name', label: 'اسم المشروع', req: true }, { k: 'type', label: 'النوع', type: 'select', options: sel(['مؤتمر', 'معرض', 'فيلم وثائقي', 'عرس أو فعالية', 'عمل صغير', 'آخر']) }, { k: 'client_id', label: 'العميل', type: 'select', options: clientOpts() }, { k: 'party', label: 'اسم الجهة (إن لم يكن عميلاً مسجلاً)' }, { k: 'date', label: 'التاريخ', type: 'date' }, { k: 'place', label: 'المكان' }, { k: 'team', label: 'الفريق المشارك' }, { k: 'price', label: 'السعر بالدولار', type: 'number' }, { k: 'notes', label: 'ملاحظات', type: 'area', wide: true }]; },
+      fields: function () { return [{ k: 'name', label: 'اسم المشروع', req: true }, { k: 'type', label: 'النوع', type: 'select', options: sel(['مؤتمر', 'معرض', 'فيلم وثائقي', 'عرس أو فعالية', 'عمل صغير', 'آخر']) }, { k: 'client_id', label: 'العميل', type: 'select', options: clientOpts() }, { k: 'party', label: 'اسم الجهة (إن لم يكن عميلاً مسجلاً)' }, { k: 'date', label: 'التاريخ', type: 'date' }, { k: 'place', label: 'المكان' }, { k: 'team', label: 'الفريق المشارك', type: 'checks', wide: true, options: crewLabels() }, { k: 'price', label: 'السعر بالدولار', type: 'number' }, { k: 'notes', label: 'ملاحظات', type: 'area', wide: true }]; },
       summary: function (it) { return h(it.status) + (it.date ? ' · ' + h(dateAr(it.date)) : ''); },
       rows: function (it) { return [['النوع', h(it.type)], ['العميل', h(it.client_id ? clientName(it.client_id) : (it.party || 'غير محدد'))], ['المكان', h(it.place || 'غير محدد')], ['الفريق', h(it.team || 'لم يُحدد')]].concat(moneyRows(it)); },
-      acts: function (it) { return btn('+ حركة مالية', 'addMove', { item: it.id, client: it.client_id || '' }, 'sm'); },
+      acts: function (it) { return (ONLINE ? '<a class="btn sm pri" href="#/crew/item:' + h(it.id) + '">المواد والفريق</a>' : '') + btn('+ حركة مالية', 'addMove', { item: it.id, client: it.client_id || '' }, 'sm'); },
       kpis: function (l) { var act = l.filter(function (x) { return x.status !== 'منتهٍ' && x.status !== 'قادم'; }), due = sum(l, function (x) { return Math.max(0, num(x.price) - itemMoney(x.id).inc); }), mon = monthOf(today()); var prof = sum(db.moves.filter(function (m) { return live(m) && m.item_id && monthOf(m.date) === mon && (byId('items', m.item_id) || {}).kind === 'project'; }), function (m) { return m.dir === 'in' ? m.usd : -m.usd; }); return kpi('جارية', String(act.length)) + kpi('قادمة', String(l.filter(function (x) { return x.status === 'قادم'; }).length)) + kpi('بانتظار الدفع', usd(due)) + kpi('ربح هذا الشهر', usd(prof), true); } },
     drone: { title: 'الدرون', sub: 'طلبات الدرون وجدول الطيران', kind: 'drone', add: '+ طلب درون',
       statuses: ['طلب جديد', 'تسعير وتأكيد', 'التصريح', 'موعد الطيران', 'تصوير', 'مونتاج', 'تسليم ودفع', 'منتهٍ'],
@@ -1142,6 +1142,7 @@
       if (!o.name) return { err: 'الاسم مطلوب.' };
       if (edit) Object.assign(it, o);
       else { o.id = uid(); o.kind = m.kind; o.status = m.statuses[0]; o.created = today(); if (m.kind === 'paper') o.no = nextNo(o.code, o.date); db.items.push(o); }
+      if (key === 'projects') crewSync(edit ? it : o);
       return 'تم الحفظ';
     });
   }
@@ -1944,6 +1945,13 @@
   function crewFiles(pid) {
     SRV.rpc('crew_files_list', { p_project: pid }).then(function (d) { crewState.files[pid] = d || []; render(); }, function (e) { toast(e.message || 'تعذر تحميل الملفات'); });
   }
+  function crewMembers() { return db.users.filter(function (u) { return u.active !== false && u.role === 'member'; }); }
+  function crewLabels() { return crewMembers().map(crewMLabel); }
+  function crewSync(it) {
+    if (!ONLINE || !isMgr() || !it || !it.id) return Promise.resolve();
+    var sl = tags(it.team), ids = crewMembers().filter(function (u) { return sl.indexOf(crewMLabel(u)) >= 0; }).map(function (u) { return u.id; });
+    return SRV.rpc('crew_project_sync', { p_item: String(it.id), p_name: it.name, p_client: it.client_id || null, p_members: ids }).then(function () { crewState.projects = null; crewState.files = {}; render(); }, function (e) { toast(e.message || 'تعذر ربط الفريق'); });
+  }
   function crewMLabel(u) { return u.name + (u.title ? ' - ' + u.title : ''); }
   function crewForm(pid) {
     if (!isMgr()) return;
@@ -1970,15 +1978,19 @@
         var mem = (p.members || []).map(function (m) { return m.name; }).join('، ');
         return '<div class="sline"><span class="s-main"><b><a href="#/crew/' + h(p.id) + '">' + h(p.name) + '</a></b><small>' + h([p.client_name || 'بدون عميل', (p.files || 0) + ' ملف', mem].filter(Boolean).join(' · ')) + '</small></span><a class="btn sm" href="#/crew/' + h(p.id) + '">فتح</a></div>';
       }).join('') + '</div>' : '<p class="empty">' + (crewState.err ? 'خطأ: ' + h(crewState.err) : (isMgr() ? 'لا مشاريع بعد. اعمل أول مشروع من الزر فوق.' : 'ما في مشاريع مسندة إلك بعد.')) + '</p>';
-      return shell(head('مشاريع الفريق', isMgr() ? 'كل المشاريع والمواد' : 'مشاريعي', isMgr() ? btn('+ مشروع جديد', 'crewNew', {}, 'pri') : '') + body);
+      return shell(head('مشاريع الفريق', isMgr() ? 'كل المشاريع والمواد' : 'مشاريعي', '') + body);
     }
-    var pid = decodeURIComponent(r.slice(7));
-    var p = crewState.projects.filter(function (x) { return x.id === pid; })[0];
+    var pid = decodeURIComponent(r.slice(7)), p;
+    if (pid.indexOf('item:') === 0) {
+      var iid = pid.slice(5); p = crewState.projects.filter(function (x) { return x.item_id === iid; })[0];
+      if (!p) { var itm = byId('items', iid); crewState.syncing = crewState.syncing || {}; if (itm && isMgr() && !crewState.syncing[iid]) { crewState.syncing[iid] = 1; crewSync(itm); return shell(head('المواد والفريق', '', '') + '<p class="empty">جارٍ التجهيز…</p>'); } location.hash = '#/crew'; return ''; }
+      pid = p.id;
+    } else p = crewState.projects.filter(function (x) { return x.id === pid; })[0];
     if (!p) { location.hash = '#/crew'; return ''; }
     if (!crewState.files[pid]) crewFiles(pid);
     var fs = crewState.files[pid] || [];
     var mem2 = (p.members || []).map(function (m) { return h(m.name) + (m.title ? ' <span class="mu">(' + h(m.title) + ')</span>' : ''); }).join('، ');
-    var c = head(p.name, p.client_name ? 'العميل: ' + p.client_name : 'بدون عميل', (isMgr() ? btn('تعديل', 'crewEdit', { id: pid }) + btn('حذف المشروع', 'crewDel', { id: pid }, 'danger') : '') + btn('+ رفع ملف', 'crewFileAdd', { id: pid }, 'pri'));
+    var c = head(p.name, p.client_name ? 'العميل: ' + p.client_name : 'بدون عميل', (isMgr() && p.item_id ? btn('تعديل المشروع', 'editItem', { mod: 'projects', id: p.item_id }) : isMgr() ? btn('تعديل', 'crewEdit', { id: pid }) + btn('حذف المشروع', 'crewDel', { id: pid }, 'danger') : '') + btn('+ رفع ملف', 'crewFileAdd', { id: pid }, 'pri'));
     c += '<div class="sbox"><h2>الفريق</h2><p>' + (mem2 || 'لا أعضاء') + '</p>' + (p.drive_folder ? '<p><a class="btn sm" target="_blank" rel="noopener" href="' + h(p.drive_folder) + '">فتح مجلد درايف</a></p>' : '') + '</div>';
     var playing = crewState.play && fs.filter(function (f) { return f.id === crewState.play; })[0];
     if (playing) c += '<div class="sbox"><h2>' + h(playing.name) + '</h2>' + playerHtml({ video: playing.url }) + '</div>';
