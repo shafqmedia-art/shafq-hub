@@ -936,15 +936,15 @@
 
   /* ---------- الأقسام العامة (مشاريع، درون، محتوى، فريلانس، مؤثرون، محتملون، طلبات، أوراق، معدات) ---------- */
   var mstate = { filter: {}, tag: {}, cal: '', stage: {}, pm: {}, teamSpec: '', pinfo: {}, pload: {}, ftype: {} };
-  var PSTEPS = ['تحضير', 'تصوير ومونتاج', 'مجدول', 'منشور'], POLD = { 'فكرة': 'تحضير', 'كتابة': 'تحضير', 'تصميم أو مونتاج': 'تصوير ومونتاج', 'موافقة العميل': 'تصوير ومونتاج' };
+  var PSTEPS = ['تحضير', 'تصوير ومونتاج', 'مراجعة المدير', 'موافقة العميل', 'مجدول', 'منشور'], POLD = { 'فكرة': 'تحضير', 'كتابة': 'تحضير', 'تصميم أو مونتاج': 'تصوير ومونتاج' };
   var PNEXT = { 'تحضير': 'جاهز للتصوير', 'تصوير ومونتاج': 'جاهز، للجدولة', 'مجدول': 'نزل' };
   var CSTEPS = ['عم نحضّر', 'جاهز', 'نزل'];
-  var PTAB = { 'تصوير ومونتاج': 'تصوير وتصميم' };
+  var PTAB = { 'تصوير ومونتاج': 'تصوير وتصميم', 'مراجعة المدير': 'مراجعتي', 'موافقة العميل': 'عند العميل' };
   function isReel(it) { return /ريل|فيديو/.test(it.type || ''); }
   function isReady(it) { return /جاهز/.test(it.type || '') || /^الريل الجاهز/.test(it.name || ''); }
-  function pLabel(it, s) { return s === 'تصوير ومونتاج' ? (isReady(it) ? 'بالمونتاج' : isReel(it) ? 'بالتصوير والمونتاج' : 'بالتصميم') : s; }
+  function pLabel(it, s) { if (s === 'مراجعة المدير') return 'بانتظار اعتمادك'; if (s === 'موافقة العميل') return 'عند العميل للموافقة'; return s === 'تصوير ومونتاج' ? (isReady(it) ? 'بالمونتاج' : isReel(it) ? 'بالتصوير والمونتاج' : 'بالتصميم') : s; }
   function pStage(it, s) { return s === 'تصوير ومونتاج' ? (isReady(it) ? 'مونتاج' : isReel(it) ? 'تصوير ومونتاج' : 'تصميم') : s; }
-  function pNext(it, s) { if (s === 'تحضير') return isReady(it) ? 'جاهز للمونتاج' : isReel(it) ? 'جاهز للتصوير' : 'تم التحضير، للتصميم'; if (s === 'تصوير ومونتاج') return 'جاهز، للجدولة'; return PNEXT[s]; }
+  function pNext(it, s) { if (s === 'مراجعة المدير') return 'اعتماد وإرسال للعميل'; if (s === 'موافقة العميل') return 'تخطّي موافقة العميل'; if (s === 'تحضير') return isReady(it) ? 'جاهز للمونتاج' : isReel(it) ? 'جاهز للتصوير' : 'تم التحضير، للتصميم'; if (s === 'تصوير ومونتاج') return isReel(it) ? 'أرسل للمراجعة' : 'جاهز، للجدولة'; return PNEXT[s]; }
   function pst(s) { return POLD[s] || (PSTEPS.indexOf(s) >= 0 ? s : 'تحضير'); }
   function cstep(s) { s = pst(s); return s === 'منشور' ? 2 : s === 'مجدول' ? 1 : 0; }
   function track(i, labels, mini) { return '<ol class="track' + (mini ? ' mini' : '') + '" aria-label="المرحلة: ' + h(labels[i]) + '">' + labels.map(function (l, j) { return '<li class="' + (j < i ? 'done' : j === i ? 'cur' : '') + '"><i></i><span>' + h(l) + '</span></li>'; }).join('') + '</ol>'; }
@@ -974,7 +974,7 @@
     return (k === tk ? 'هالأسبوع · ' : k === addDays(tk, 7) ? 'الأسبوع الجاي · ' : '') + rng;
   }
   var NEXT_SHORT = { 'مجدول': 'نزل' };
-  function nextShort(it, s) { if (s === 'تحضير') return isReady(it) ? 'للمونتاج' : isReel(it) ? 'للتصوير' : 'للتصميم'; if (s === 'تصوير ومونتاج') return 'للجدولة'; return NEXT_SHORT[s] || ''; }
+  function nextShort(it, s) { if (s === 'مراجعة المدير') return 'اعتماد وإرسال للعميل'; if (s === 'موافقة العميل') return ''; if (s === 'تحضير') return isReady(it) ? 'للمونتاج' : isReel(it) ? 'للتصوير' : 'للتصميم'; if (s === 'تصوير ومونتاج') return isReel(it) ? 'للمراجعة' : 'للجدولة'; return NEXT_SHORT[s] || ''; }
   function flowRow(it, opt) {
     var s = pst(it.status), i = PSTEPS.indexOf(s), nx = nextShort(it, s), dt = it.date ? new Date(it.date + 'T12:00:00') : null;
     var meta = [it.type, it.time, it.client_id && !(opt && opt.noClient) ? clientName(it.client_id) : '', s === 'تصوير ومونتاج' ? pLabel(it, s) : ''].filter(Boolean).join(' · ');
@@ -983,7 +983,7 @@
         '<span class="fr-date">' + (dt ? '<b>' + dt.getDate() + '</b><small>' + DAYS7[(dt.getDay() + 1) % 7].replace('ال', '') + '</small>' : '<b>—</b>') + '</span>' +
         '<span class="fr-txt"><b>' + h(it.name) + '</b><small>' + h(meta) + '</small>' + (it.review_note && s === 'تصوير ومونتاج' ? '<em>ملاحظة: ' + h(it.review_note) + '</em>' : '') + '</span>' +
       '</button>' +
-      '<span class="fr-acts">' + (i > 0 ? '<button type="button" class="fr-back" data-act="pstep" data-id="' + h(it.id) + '" data-d="-1" title="رجوع خطوة" aria-label="رجوع خطوة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-1"/></svg></button>' : '') +
+      '<span class="fr-acts">' + (safeLink(it.video) && (s === 'مراجعة المدير' || s === 'موافقة العميل') ? '<a class="fr-go" target="_blank" rel="noopener noreferrer" href="' + h(safeLink(it.video)) + '">شوف الفيديو</a>' : '') + (i > 0 ? '<button type="button" class="fr-back" data-act="pstep" data-id="' + h(it.id) + '" data-d="-1" title="رجوع خطوة" aria-label="رجوع خطوة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-1"/></svg></button>' : '') +
       (nx ? '<button type="button" class="fr-go" data-act="pstep" data-id="' + h(it.id) + '" data-d="1">' + h(nx) + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>' : '') + '</span></div>';
   }
   function flowCard(it, opt) {
@@ -993,10 +993,22 @@
       (s === 'تصوير ومونتاج' ? '<span class="fnote">' + h(pLabel(it, s)) + '</span>' : '') + (nx ? btn(nx, 'pstep', { id: it.id, d: 1 }, 'pri fgo') : '') +
       '<div class="flinks">' + (i > 0 ? btn('رجوع خطوة', 'pstep', { id: it.id, d: -1 }, 'lnk') : '') + btn('تعديل', 'editItem', { mod: 'content', id: it.id }, 'lnk') + btn('حذف', 'delItem', { id: it.id }, 'lnk') + '</div></article>';
   }
+  function driveId(u) { u = String(u || ''); var m = u.match(/drive\.google\.com\/file\/d\/([\w-]{10,})/) || u.match(/drive\.google\.com\/(?:open|uc)\?(?:[^#]*&)?id=([\w-]{10,})/); return m ? m[1] : ''; }
+  function videoSrc(u) { var id = driveId(u); return id ? 'https://drive.google.com/uc?export=download&id=' + id : ''; }
+  var VPI = { play: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg>', pause: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4.2" height="14" rx="1" fill="currentColor"/><rect x="13.8" y="5" width="4.2" height="14" rx="1" fill="currentColor"/></svg>', fs: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>' };
+  function playerHtml(p) {
+    var src = videoSrc(p.video), ext = safeLink(p.video);
+    if (!src) return ext ? '<a class="btn pri rprev" target="_blank" rel="noopener noreferrer" href="' + h(ext) + '">شوف الفيديو</a>' : '';
+    return '<div class="vp" data-state="idle"><div class="vp-stage"><video class="vp-v" playsinline webkit-playsinline preload="metadata" src="' + h(src) + '"></video>' +
+      '<button type="button" class="vp-big" data-vp="toggle" aria-label="تشغيل">' + VPI.play + '</button><div class="vp-load" aria-hidden="true"></div>' +
+      '<div class="vp-err" hidden><p>تعذّر تشغيل الفيديو هون.</p><a class="btn pri" target="_blank" rel="noopener noreferrer" href="' + h(ext) + '">افتحه من الرابط</a></div>' +
+      '<div class="vp-bar"><button type="button" class="vp-pp" data-vp="toggle" aria-label="تشغيل أو إيقاف">' + VPI.play + '</button><input type="range" class="vp-seek" min="0" max="1000" value="0" step="1" aria-label="موضع الفيديو" dir="ltr"><span class="vp-t ltr">0:00</span><button type="button" class="vp-fs" data-vp="full" aria-label="ملء الشاشة">' + VPI.fs + '</button></div></div><div class="vp-brand">شفق ميديا</div></div>';
+  }
   function reviewCard(p) {
     var link = safeLink(p.preview);
     return '<article class="rcard"><div><b>' + h(p.name || 'منشور') + '</b><span class="mu">' + h([p.type, p.date ? 'ينزل ' + dateAr(p.date) : ''].filter(Boolean).join(' · ')) + '</span></div>' +
-      (link ? '<a class="btn rprev" target="_blank" rel="noopener noreferrer" href="' + h(link) + '">شوف المعاينة</a>' : '') + (p.caption ? '<p class="rcap">' + h(p.caption) + '</p>' : '') +
+      playerHtml(p) +
+      (link && link !== safeLink(p.video) ? '<a class="btn rprev" target="_blank" rel="noopener noreferrer" href="' + h(link) + '">شوف المعاينة</a>' : '') + (p.caption ? '<p class="rcap">' + h(p.caption) + '</p>' : '') +
       '<div class="racts">' + btn('موافق', 'review', { id: p.id }, 'pri') + btn('بدي تعديل', 'reviewEdit', { id: p.id }) + '</div></article>';
   }
   function portalPost(id) { var d = ONLINE ? pstate.data : portalLocal(me().client_id); return d ? (d.posts || []).filter(function (p) { return p.id === id; })[0] : null; }
@@ -1041,7 +1053,7 @@
       kpis: function (l) { var mon = monthOf(today()), t = today(), ml = l.filter(function (x) { return monthOf(x.created || x.date || '') === mon; }); var inc = sum(db.moves.filter(function (m) { return live(m) && m.dir === 'in' && monthOf(m.date) === mon && m.item_id && (byId('items', m.item_id) || {}).kind === 'drone'; }), function (m) { return m.usd; }); return kpi('طلبات الشهر', String(ml.length), true, 'الهدف 100') + kpi('طلعات اليوم', String(l.filter(function (x) { return x.date === t && x.status !== 'منتهٍ'; }).length)) + kpi('بانتظار التصريح', String(l.filter(function (x) { return x.permit === 'بانتظار الموافقة' && x.status !== 'منتهٍ'; }).length)) + kpi('دخل الدرون', usd(inc), false, 'هذا الشهر'); } },
     content: { title: 'خط إنتاج المحتوى', sub: 'كل منشور من الفكرة إلى النشر', kind: 'post', add: '+ منشور جديد', flow: true,
       statuses: PSTEPS,
-      fields: function () { return [{ k: 'name', label: 'عنوان المنشور', req: true }, { k: 'client_id', label: 'العميل', type: 'select', options: clientOpts() }, { k: 'type', label: 'النوع', type: 'select', options: sel(['بوست', 'ريل', 'ريل جاهز', 'كاروسيل', 'ستوري', 'منشور الجمعة']) }, { k: 'owner', label: 'المسؤول', type: 'select', options: memberOpts('غير محدد') }, { k: 'date', label: 'موعد النشر', type: 'date' }, { k: 'time', label: 'ساعة النشر', type: 'time' }, { k: 'caption', label: 'الكابشن', type: 'area', wide: true }, { k: 'notes', label: 'ملاحظات داخلية (ما بيشوفها العميل)', type: 'area', wide: true }]; },
+      fields: function () { return [{ k: 'name', label: 'عنوان المنشور', req: true }, { k: 'client_id', label: 'العميل', type: 'select', options: clientOpts() }, { k: 'type', label: 'النوع', type: 'select', options: sel(['بوست', 'ريل', 'ريل جاهز', 'كاروسيل', 'ستوري', 'منشور الجمعة']) }, { k: 'owner', label: 'المسؤول', type: 'select', options: memberOpts('غير محدد') }, { k: 'date', label: 'موعد النشر', type: 'date' }, { k: 'time', label: 'ساعة النشر', type: 'time' }, { k: 'video', label: 'رابط الفيديو (Google Drive، مشاركة: أي شخص معه الرابط)', ph: 'https://drive.google.com/file/d/…', wide: true }, { k: 'caption', label: 'الكابشن', type: 'area', wide: true }, { k: 'notes', label: 'ملاحظات داخلية (ما بيشوفها العميل)', type: 'area', wide: true }]; },
       summary: function (it) { return h(it.type || '') + ' · ' + h(it.client_id ? clientName(it.client_id) : 'عام') + (it.date ? ' · ' + h(dateAr(it.date)) : ''); },
       kpis: function (l) { return kpi('قيد العمل', String(l.filter(function (x) { return x.status !== 'منشور'; }).length)) + kpi('بانتظار موافقة العميل', String(l.filter(function (x) { return x.status === 'موافقة العميل'; }).length), true) + kpi('مجدول', String(l.filter(function (x) { return x.status === 'مجدول'; }).length)) + kpi('نُشر هذا الشهر', String(l.filter(function (x) { return x.status === 'منشور' && monthOf(x.date || '') === monthOf(today()); }).length)); } },
     talent: { title: 'فريلانس', sub: 'قاعدة بيانات الفريلانسرز للمشاريع القادمة', kind: 'talent', add: '+ فريلانسر', tagField: 'skills', tagLabel: 'الاختصاص',
@@ -1144,8 +1156,13 @@
     pstep: function (d) {
       var it = byId('items', d.id); if (!it) return;
       var s = pst(it.status), fw = +d.d > 0, i = PSTEPS.indexOf(s) + (fw ? 1 : -1); if (i < 0 || i >= PSTEPS.length) return;
-      var to = PSTEPS[i]; it.status = to;
-      save(); render(); toast('صار: ' + pLabel(it, to));
+      var to = PSTEPS[i];
+      if (fw && s === 'تصوير ومونتاج' && isReel(it) && !safeLink(it.video)) { toast('ضيف رابط الفيديو أول (افتح المنشور > رابط الفيديو)'); return; }
+      if (fw && s === 'مراجعة المدير' && !isMgr()) { toast('الاعتماد للمدير فقط'); return; }
+      if (fw && to === 'موافقة العميل') { if (!it.client_id) { toast('اربط المنشور بعميل أول'); return; } it.sent_at = today(); it.review_note = ''; }
+      it.status = to;
+      save(); render(); toast(to === 'موافقة العميل' ? 'انبعت للعميل للموافقة' : 'صار: ' + pLabel(it, to));
+      if (fw && it.client_id && to === 'موافقة العميل') notify([{ to: { client: it.client_id }, title: 'محتوى بانتظار موافقتك', body: '«' + (it.name || '') + '»', tag: 'approve-' + it.id }]);
       if (fw && it.client_id && to === 'منشور') notify([{ to: { client: it.client_id }, title: 'نزل منشور جديد', body: '«' + (it.name || '') + '»' + (it.type ? ' · ' + it.type : ''), tag: 'post' }]);
     },
     planMake: function (d) { makePlan(d.id); },
@@ -1298,7 +1315,7 @@
     var c = byId('clients', cid) || {};
     return { client: { name: c.name, kind: c.kind, value: c.value, months: c.months, start_date: c.start_date },
       payments: db.moves.filter(function (m) { return live(m) && m.client_id === cid && m.dir === 'in'; }).map(function (m) { return { date: m.date, service: m.service, usd: m.usd, amount: m.amount, cur: m.cur, receipt: m.receipt }; }),
-      posts: db.items.filter(function (x) { return x.kind === 'post' && x.client_id === cid; }).map(function (x) { return { id: x.id, name: x.name, type: x.type, date: x.date, time: x.time, status: pst(x.status), preview: x.preview, caption: x.caption, note: x.review_note }; }),
+      posts: db.items.filter(function (x) { return x.kind === 'post' && x.client_id === cid; }).map(function (x) { return { id: x.id, name: x.name, type: x.type, date: x.date, time: x.time, status: pst(x.status), preview: x.preview, caption: x.caption, video: x.video, note: x.review_note }; }),
       plan_token: db.settings['plan_' + cid] && db.settings['plan_' + cid].active !== false ? 'demo' : null,
       phone: db.settings.shafq_phone || (db.users.filter(function (u) { return u.role === 'manager'; })[0] || {}).phone || '' };
   }
@@ -1969,6 +1986,29 @@
     enter();
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(function () {});
   }
+  /* مشغّل الفيديو (هوية شفق) */
+  (function () {
+    function fmt(t) { t = Math.max(0, Math.floor(t || 0)); return Math.floor(t / 60) + ':' + ('0' + (t % 60)).slice(-2); }
+    function box(el) { return el && el.closest ? el.closest('.vp') : null; }
+    function sync(vp) {
+      var v = vp.querySelector('video'), seek = vp.querySelector('.vp-seek'), t = vp.querySelector('.vp-t'), pp = vp.querySelector('.vp-pp');
+      if (v.duration && isFinite(v.duration) && !seek.dataset.drag) seek.value = String(Math.round(v.currentTime / v.duration * 1000));
+      t.textContent = fmt(v.currentTime) + ' / ' + fmt(v.duration);
+      vp.dataset.state = v.error ? 'err' : v.paused ? (v.currentTime > 0 && !v.ended ? 'paused' : 'idle') : 'playing';
+      pp.innerHTML = v.paused ? VPI.play : VPI.pause;
+    }
+    document.addEventListener('click', function (e) {
+      var b = e.target.closest && e.target.closest('[data-vp]'); if (!b) return; var vp = box(b); if (!vp) return; var v = vp.querySelector('video');
+      if (b.dataset.vp === 'toggle') { if (v.paused) { vp.classList.add('busy'); var r = v.play(); if (r && r.catch) r.catch(function () { vp.classList.remove('busy'); vp.querySelector('.vp-err').hidden = false; }); } else v.pause(); }
+      else if (b.dataset.vp === 'full') { var st = vp.querySelector('.vp-stage'), rq = st.requestFullscreen || st.webkitRequestFullscreen; if (v.webkitEnterFullscreen && !rq) v.webkitEnterFullscreen(); else if (rq) rq.call(st); else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); }
+    });
+    document.addEventListener('input', function (e) { var sk = e.target; if (!sk.classList || !sk.classList.contains('vp-seek')) return; var vp = box(sk), v = vp.querySelector('video'); sk.dataset.drag = '1'; if (v.duration) v.currentTime = v.duration * (+sk.value) / 1000; });
+    document.addEventListener('change', function (e) { var sk = e.target; if (sk.classList && sk.classList.contains('vp-seek')) delete sk.dataset.drag; });
+    ['timeupdate', 'play', 'pause', 'ended', 'loadedmetadata', 'durationchange'].forEach(function (ev) { document.addEventListener(ev, function (e) { var vp = e.target && e.target.classList && e.target.classList.contains('vp-v') ? box(e.target) : null; if (vp) { vp.classList.remove('busy'); sync(vp); } }, true); });
+    document.addEventListener('waiting', function (e) { var vp = e.target.classList && e.target.classList.contains('vp-v') ? box(e.target) : null; if (vp) vp.classList.add('busy'); }, true);
+    document.addEventListener('playing', function (e) { var vp = e.target.classList && e.target.classList.contains('vp-v') ? box(e.target) : null; if (vp) vp.classList.remove('busy'); }, true);
+    document.addEventListener('error', function (e) { var vp = e.target.classList && e.target.classList.contains('vp-v') ? box(e.target) : null; if (vp) { vp.classList.remove('busy'); vp.querySelector('.vp-err').hidden = false; sync(vp); } }, true);
+  })();
   window.SHAFQ = { privatePlanForFrame: privatePlanForFrame, render: render, db: function () { return db; }, save: function () { save(); render(); } };
   start();
 })();
