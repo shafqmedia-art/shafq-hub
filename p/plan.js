@@ -71,7 +71,7 @@ function render(d){
   h+='<header class="pbar"><div class="wrap"><a class="lg" href="/" aria-label="شفق ميديا"><img src="'+LOGO+'" alt="" width="17" height="34"></a><span class="pb-t">'+esc(d.kicker||'خطة من شفق ميديا')+'</span></div></header>';
   h+='<section class="hero"><div class="wrap">'+(c.logo?'<img class="logo" src="'+esc(c.logo)+'" alt="'+esc(c.name)+'" width="88" height="88">':'')+
     '<div class="ht"><h1>'+esc(c.name)+'</h1><p>'+esc(d.title)+(c.en?' · <span dir="ltr">'+esc(c.en)+'</span>':'')+'</p></div>'+
-    '<div class="chips"><span class="chip l">'+esc(d.date)+'</span><span class="chip">'+esc(d.city)+'</span>'+(/^https:\/\//.test(d.pdf||'')?'<a class="chip pdf" href="'+esc(d.pdf)+'" target="_blank" rel="noopener">ملف الخطة PDF</a>':'')+'</div></div></section>';
+    '<div class="chips">'+(d.date?'<span class="chip l">'+esc(d.date)+'</span>':'')+(d.city?'<span class="chip">'+esc(d.city)+'</span>':'')+(/^https:\/\//.test(d.pdf||'')?'<a class="chip pdf" href="'+esc(d.pdf)+'" target="_blank" rel="noopener">ملف الخطة PDF</a>':'')+'</div></div></section>';
   h+='<nav class="tabs" aria-label="أقسام الخطة"><div class="wrap" role="tablist">'+tabs.map(function(t,i){return '<button type="button" role="tab" id="t-'+t[0]+'" aria-controls="p-'+t[0]+'" aria-selected="false" tabindex="-1" data-tab="'+t[0]+'"><span class="tn">'+pad(i+1)+'</span>'+esc(t[1])+'</button>'}).join('')+'</div></nav>';
 
   h+='<main>';
