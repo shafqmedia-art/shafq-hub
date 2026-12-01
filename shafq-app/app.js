@@ -665,7 +665,7 @@
   function dApply(d, m, paid, at) {
     var rem = Math.max(0, m.tot - paid);
     d.party = dPack(m.name, m.cur, m.tot, paid, at || '');
-    d.usd = m.cur === 'SYP' ? (dRate() ? Math.round(rem / dRate() * 100) / 100 : 0) : rem;
+    var base = rem > 0.0001 ? rem : m.tot; d.usd = m.cur === 'SYP' ? (dRate() ? Math.round(base / dRate() * 100) / 100 : 0.01) : base;
     if (rem <= 0.0001) d.settled = true;
   }
   function vDebts() {
