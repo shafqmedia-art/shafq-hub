@@ -1989,10 +1989,18 @@
   function crewRolesBox(pid) {
     var rows = crewRoles(pid); if (!rows) return '<div class="sbox"><h2>الأدوار بالمشروع</h2><p class="empty">جارٍ التحميل…</p></div>';
     var st = 'min-height:44px;background:var(--p2);border:1px solid var(--ln);border-radius:5px;padding:0 10px';
+    var SS = 'min-height:44px;background:var(--p2);border:1px solid var(--ln);border-radius:5px;padding:0 8px;min-width:0;flex:1 1 120px';
+    var ICe = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>', ICw = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.4 7.4L3 20.5l1.7-5.5A8.4 8.4 0 1 1 21 11.5z"/></svg>';
     var h2 = rows.map(function (r, i) {
-      var opts = TITLES.slice(); if (r.role && opts.indexOf(r.role) < 0) opts.push(r.role);
-      return '<div><span class="acts"><select aria-label="الدور" data-chg="prole" data-pid="' + h(pid) + '" data-i="' + i + '" style="' + st + ';width:160px"><option value="">اختر الدور</option>' + opts.map(function (x) { return '<option value="' + h(x) + '"' + (r.role === x ? ' selected' : '') + '>' + h(x) + '</option>'; }).join('') + '</select>' +
-        '<select aria-label="الشخص" data-chg="pperson" data-pid="' + h(pid) + '" data-i="' + i + '" style="' + st + '"><option value="">اختر الشخص</option>' + crewMembers().map(function (u) { return '<option value="' + h(u.id) + '"' + (r.user === u.id ? ' selected' : '') + '>' + h(u.name) + '</option>'; }).join('') + '</select></span><span class="acts">' + btn('حذف', 'crewRoleDel', { pid: pid, i: i }, 'sm') + '</span></div>';
+      var u = byId('users', r.user), editing = redit['p' + pid + ':' + i] || !r.user || !r.role;
+      if (editing) {
+        var opts = TITLES.slice(); if (r.role && opts.indexOf(r.role) < 0) opts.push(r.role);
+        return '<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%"><select aria-label="الشخص" data-chg="pperson" data-pid="' + h(pid) + '" data-i="' + i + '" style="' + SS + '"><option value="">اختر الشخص</option>' + crewMembers().map(function (m) { return '<option value="' + h(m.id) + '"' + (r.user === m.id ? ' selected' : '') + '>' + h(m.name) + '</option>'; }).join('') + '</select>' +
+          '<select aria-label="الدور" data-chg="prole" data-pid="' + h(pid) + '" data-i="' + i + '" style="' + SS + '"><option value="">اختر الدور</option>' + opts.map(function (x) { return '<option value="' + h(x) + '"' + (r.role === x ? ' selected' : '') + '>' + h(x) + '</option>'; }).join('') + '</select><span class="acts">' + btn('تم', 'crewRoleEdit', { pid: pid, i: i, off: 1 }, 'sm') + btn('حذف', 'crewRoleDel', { pid: pid, i: i }, 'sm danger') + '</span></div>';
+      }
+      return '<div style="display:flex;gap:8px;align-items:center;width:100%"><b style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">' + h(u ? u.name : '') + '</b><span class="type">' + h(r.role) + '</span>' +
+        (u ? '<a class="btn sm" aria-label="واتساب" title="واتساب" target="_blank" rel="noopener" href="' + h(waLink(u, '')) + '" style="min-width:40px;min-height:40px;padding:0;display:inline-grid;place-items:center">' + ICw + '</a>' : '') +
+        '<button type="button" class="btn sm" aria-label="تعديل" data-act="crewRoleEdit" data-pid="' + h(pid) + '" data-i="' + i + '" style="min-width:40px;min-height:40px;padding:0;display:inline-grid;place-items:center">' + ICe + '</button></div>';
     }).join('');
     return '<div class="sbox"><h2>الأدوار بالمشروع</h2><p class="mu">الأدوار هون لهالمشروع بس.</p><div class="rows">' + h2 + '</div>' + btn('+ إضافة دور', 'crewRoleAdd', { pid: pid }, 'sm') + ' ' + btn('حفظ الأدوار', 'crewRolesSave', { pid: pid }, 'pri sm') + (rsum['p' + pid] ? rolesRecap(rsum['p' + pid], 'project') : '') + '</div>';
   }
@@ -2117,7 +2125,8 @@
         if (crewState.projects) go(); else SRV.rpc('crew_projects_list', {}).then(function (l) { crewState.projects = l || []; go(); }, function (e) { toast(e.message || 'تعذر التحميل'); });
       },
       crewRoleAdd: function (d) { (crewState.roles[d.pid] = crewState.roles[d.pid] || []).push({ user: '', role: '' }); render(); },
-      crewRoleDel: function (d) { crewState.roles[d.pid].splice(+d.i, 1); render(); },
+      crewRoleEdit: function (d) { if (d.off) delete redit['p' + d.pid + ':' + d.i]; else redit['p' + d.pid + ':' + d.i] = 1; render(); },
+      crewRoleDel: function (d) { redit = {}; crewState.roles[d.pid].splice(+d.i, 1); render(); },
       crewRolesSave: function (d) { var rows = (crewState.roles[d.pid] || []).filter(function (r) { return r.user; }); if (!confirm('موافق؟ بتنحفظ أدوار المشروع وبتظهر للفريق.')) return; SRV.rpc('crew_project_roles_save', { p_id: d.pid, p_rows: rows }).then(function () { rsum['p' + d.pid] = rows; crewState.projects = null; toast('انحفظت أدوار المشروع ✓'); render(); }, function (e) { toast('تعذر الحفظ: ' + e.message); }); },
       crewEdit: function (d) { crewForm(d.id); },
       crewDel: function (d) { if (!isMgr() || !confirm('حذف المشروع وكل ملفاته من القائمة؟ (ملفات درايف ما بتنحذف)')) return; SRV.rpc('crew_project_delete', { p_id: d.id }).then(function () { crewState.projects = null; location.hash = '#/crew'; toast('انحذف المشروع'); }, function (e) { toast(e.message); }); },
