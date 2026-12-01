@@ -108,7 +108,7 @@
     ['الرئيسية', [['لوحة اليوم', '#/'], ['التقويم', '#/calendar'], ['المهام', '#/tasks']]],
     ['العمل', [['العملاء', '#/clients'], ['المشاريع', '#/m/projects'], ['الدرون', '#/m/drone'], ['المعدات', '#/m/gear'], ['التسويق', ''], ['ميتا', ''], ['المراسل', '#/reporter']]],
     ['الناس', [['الفريق', '#/team'], ['فريلانس', '#/m/talent'], ['بنك المؤثرين', '#/m/influencers'], ['العملاء المحتملون', '#/m/leads'], ['صندوق الطلبات', '#/m/inbox']]],
-    ['المال', [['المالية', '#/finance'], ['الأوراق', '#/m/papers'], ['التقارير', '#/reports']]]
+    ['المال', [['المحاسبة', '#/acc'], ['المالية', '#/finance'], ['الأوراق', '#/m/papers'], ['التقارير', '#/reports']]]
   ];
   var rsum = {}, redit = {};
   function roleAccess(role, scope) {
@@ -915,7 +915,7 @@
         if (has && String(v.cur) !== String(db.settings.debt_pass)) return { err: 'كلمة السر الحالية غلط.' };
         if (String(v.p1).length < 4) return { err: 'كلمة السر 4 أحرف على الأقل.' };
         if (v.p1 !== v.p2) return { err: 'الكلمتان غير متطابقتين.' };
-        db.settings.debt_pass = String(v.p1); debtUnlocked = false; return 'انحفظت كلمة سر الديون';
+        db.settings.debt_pass = String(v.p1); debtUnlocked = true; return 'انحفظت كلمة سر الديون';
       }, 'كلمة السر هاي خاصة بقسم الديون بس. المبالغ بتنحجب (•••) وما بتنفتح إلا بالسر.');
     },
     moveDebt: function (d) {
@@ -1359,6 +1359,36 @@
     return shell(c);
   }
 
+
+  /* ---------- المحاسبة ---------- */
+  function vAcc() {
+    var t = today(), mon = monthOf(t), mv = db.moves.filter(live);
+    var inT = mv.filter(function (m) { return m.date === t && m.dir === 'in'; }), outT = mv.filter(function (m) { return m.date === t && m.dir === 'out'; });
+    var inM = mv.filter(function (m) { return monthOf(m.date) === mon && m.dir === 'in'; }), outM = mv.filter(function (m) { return monthOf(m.date) === mon && m.dir === 'out'; });
+    function cs(l) { var u = 0, y = 0; l.forEach(function (m) { if (m.cur === 'SYP') y += Number(m.amount) || 0; else u += Number(m.amount) || 0; }); return [u, y]; }
+    function ctTxt(p) { return usd(p[0]) + (p[1] ? ' + ' + syp(p[1]) : ''); }
+    function ctHtml(p) { var o = []; if (p[0] || !p[1]) o.push('<span class="ltr">' + h(usd(p[0])) + '</span>'); if (p[1]) o.push(h(syp(p[1]))); return o.join(' + '); }
+    function mRow(m) { var who = (m.client_id ? ' · ' + h(clientName(m.client_id)) : '') + (m.user_id ? ' · ' + h(userName(m.user_id)) : ''); return '<div><span>' + h(m.cat) + (m.service ? ' · ' + h(m.service) : '') + who + '</span><span class="acts"><b>' + (m.cur === 'SYP' ? h(syp(m.amount)) : '<span class="ltr">' + h(usd(m.amount)) + '</span>') + '</b></span></div>'; }
+    function dRow(d) { var m = dMeta(d), rem = Math.max(0, m.tot - m.paid); return '<div><span>' + h(m.name) + (d.due ? ' · ' + h(dateAr(d.due)) : '') + '</span><span class="acts"><b>' + h(dAmt(m.cur, rem)) + '</b>' + btn('دفعة', 'payDebt', { id: d.id }, 'sm') + btn('تسديد', 'settle', { id: d.id }, 'sm') + '</span></div>'; }
+    if (!debtUnlocked) {
+      var lockInner = db.settings.debt_pass ? '<p class="mu">كل أرقام المحاسبة مخفية. بتنفتح بكلمة سر الديون، وبتنقفل لحالها مع أول تحديث للصفحة.</p>' + btn('فتح بالسر', 'debtUnlock', {}, 'pri') : '<p class="mu">قسم المحاسبة بينقفل بكلمة سر خاصة فيه. حط كلمة السر أول مرة، وبعدها الأرقام ما بتنفتح إلا فيها.</p>' + btn('حط كلمة سر', 'debtPass', {}, 'pri');
+      return shell(head('المحاسبة', 'إيرادات ومصاريف وديون', '') + '<section class="sbox" style="text-align:center;padding:44px 20px"><b style="font-size:34px;letter-spacing:6px" class="ltr">•••</b><h2 style="margin:10px 0 6px">المحاسبة مقفلة</h2>' + lockInner + '</section>');
+    }
+    var bx = box(), iT = cs(inT), oT = cs(outT), iM = cs(inM), oM = cs(outM);
+    var oweL = db.debts.filter(function (d) { return !d.settled && d.dir === 'owe' && !isWork(d); }), owedL = db.debts.filter(function (d) { return !d.settled && d.dir === 'owed' && !isWork(d); }), workL = db.debts.filter(function (d) { return !d.settled && isWork(d); });
+    var c = head('المحاسبة', 'كل الأرقام بعملتها الأصلية · بلا تحويل', btn('قفل المبالغ', 'debtLock') + btn('+ دين', 'addDebt') + btn('+ حركة جديدة', 'addMove', {}, 'pri'));
+    c += '<div class="kpis">' + kpi('إيرادات اليوم', ctTxt(iT), true) + kpi('مصاريف اليوم', ctTxt(oT)) + kpi('صافي اليوم', ctTxt([iT[0] - oT[0], iT[1] - oT[1]])) + kpi('الصندوق', usd(bx.USD) + ' + ' + syp(bx.SYP)) + '</div>';
+    c += '<div class="tiles">' +
+      tile('إيرادات اليوم', inT.length + ' حركة · ' + ctHtml(iT), inT.length ? '<div class="rows">' + inT.map(mRow).join('') + '</div>' : '<p class="empty">لا إيرادات اليوم.</p>', true) +
+      tile('مصاريف اليوم', outT.length + ' حركة · ' + ctHtml(oT), outT.length ? '<div class="rows">' + outT.map(mRow).join('') + '</div>' : '<p class="empty">لا مصاريف اليوم.</p>', true) +
+      tile('الديون عليّ', oweL.length + ' دين · الباقي ' + debtTotalsHtml(oweL), oweL.length ? '<div class="rows">' + oweL.map(dRow).join('') + '</div>' : '<p class="empty">لا ديون عليك.</p>') +
+      tile('الديون إلي', owedL.length + ' دين · الباقي ' + debtTotalsHtml(owedL), owedL.length ? '<div class="rows">' + owedL.map(dRow).join('') + '</div>' : '<p class="empty">لا ديون إلك.</p>') +
+      tile('ملخص الشهر', 'الصافي ' + ctHtml([iM[0] - oM[0], iM[1] - oM[1]]), rows([['دخل الشهر', ctHtml(iM)], ['مصاريف الشهر', ctHtml(oM)], ['صافي الشهر', '<b>' + ctHtml([iM[0] - oM[0], iM[1] - oM[1]]) + '</b>'], ['مستحقات الشغل غير المسددة', debtTotalsHtml(workL)], ['الصندوق', 'دولار <span class="ltr">' + h(usd(bx.USD)) + '</span> · ليرة ' + h(syp(bx.SYP))]])) +
+      tile('آخر الحركات', mv.length + ' حركة', mv.length ? '<div class="rows">' + mv.slice().sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); }).slice(0, 12).map(function (m) { return '<div><span>' + h(dateAr(m.date)) + ' · ' + h(m.cat) + '</span><span class="acts"><b class="' + (m.dir === 'in' ? 'in' : '') + '">' + (m.dir === 'in' ? '+' : '-') + ' ' + (m.cur === 'SYP' ? h(syp(m.amount)) : '<span class="ltr">' + h(usd(m.amount)) + '</span>') + '</b></span></div>'; }).join('') + '</div>' : '<p class="empty">لا حركات بعد.</p>') +
+      '</div>';
+    c += '<div class="acts" style="margin-top:14px"><a class="btn sm" href="#/debts">صفحة الديون</a> <a class="btn sm" href="#/work">مستحقات الشغل</a> <a class="btn sm" href="#/finance">المالية</a> <a class="btn sm" href="#/reports">التقارير</a></div>';
+    return shell(c);
+  }
 
   /* ---------- بوابة العميل ---------- */
   function clientUser(cl) { return db.users.filter(function (u) { return u.role === 'client' && u.client_id === cl.id; })[0]; }
@@ -2296,6 +2326,7 @@
     else if (r === '#/team') html = vTeam();
     else if (r === '#/tasks') html = vTasks();
     else if (r === '#/finance') html = vFinance();
+    else if (r === '#/acc' && isMgr()) html = vAcc();
     else if (r === '#/debts' && isMgr()) html = vDebts('');
     else if (r === '#/work' && isMgr()) html = vDebts('work');
     else if (r === '#/profile') html = vProfile();
