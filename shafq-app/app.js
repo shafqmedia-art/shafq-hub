@@ -653,6 +653,7 @@
       var id = 'm_' + f.k, el;
       if (f.type === 'select') el = '<select id="' + id + '" name="' + f.k + '">' + f.options.map(function (o) { return '<option value="' + h(o[0]) + '"' + (String(f.value) === String(o[0]) ? ' selected' : '') + '>' + h(o[1]) + '</option>'; }).join('') + '</select>';
       else if (f.type === 'checks') { var cv = tags(f.value), opts = f.options.concat(cv.filter(function (x) { return f.options.indexOf(x) < 0; })); el = '<div class="checks" id="' + id + '" role="group">' + opts.map(function (o) { return '<label class="chk"><input type="checkbox" name="' + f.k + '" value="' + h(o) + '"' + (cv.indexOf(o) >= 0 ? ' checked' : '') + '><span>' + h(o) + '</span></label>'; }).join('') + '</div>'; }
+      else if (f.type === 'file') el = '<input id="' + id + '" name="' + f.k + '" type="file"' + (f.accept ? ' accept="' + h(f.accept) + '"' : '') + (f.multiple ? ' multiple' : '') + ' data-chg="fpick" hidden><label class="btn fpick-b" for="' + id + '">' + (f.multiple ? 'اختيار الملفات' : 'اختيار ملف') + '</label> <span class="mu fpick-n" id="' + id + '_n">ما في شي مختار</span>';
       else if (f.type === 'area') el = '<textarea id="' + id + '" name="' + f.k + '">' + h(f.value) + '</textarea>';
       else el = '<input id="' + id + '" name="' + f.k + '" type="' + (f.type || 'text') + '" value="' + h(f.value == null ? '' : f.value) + '"' + (f.req ? ' required' : '') + (f.ph ? ' placeholder="' + h(f.ph) + '"' : '') + (f.type === 'number' ? ' step="any" min="0" inputmode="decimal"' : '') + (f.accept ? ' accept="' + h(f.accept) + '"' : '') + (f.multiple ? ' multiple' : '') + (f.list ? ' list="dl_' + f.k + '" autocomplete="off"' : '') + '>' + (f.list ? '<datalist id="dl_' + f.k + '">' + f.list.map(function (o) { return '<option value="' + h(o) + '">'; }).join('') + '</datalist>' : '');
       out += '<div class="fld' + (f.wide ? ' wide' : '') + '"><label for="' + id + '">' + h(f.label) + '</label>' + el + '</div>';
@@ -1972,6 +1973,7 @@
   });
   document.addEventListener('change', function (e) {
     var el = e.target, k = el.getAttribute && el.getAttribute('data-chg'); if (!k) return;
+    if (k === 'fpick') { fpicked[el.id] = el.files && el.files.length ? Array.prototype.slice.call(el.files) : []; var nn = document.getElementById(el.id + '_n'); if (nn) nn.textContent = el.files && el.files.length ? el.files.length + ' ملف مختار' : 'ما في شي مختار'; return; }
     if (k === 'teamspec') { mstate.teamSpec = el.value; render(); return; }
     if (k === 'rate' && isMgr()) { var r = num(el.value); if (r > 0) { db.rates[today()] = r; toast('حُفظ سعر الصرف'); } else delete db.rates[today()]; save(); render(); }
     if (k === 'task') { var t = byId('tasks', el.dataset.id); if (t && (isMgr() || t.user_id === me().id)) { t.done = el.checked; t.done_at = el.checked ? today() : ''; save(); render(); if (el.checked && !isMgr()) notify([{ to: 'managers', title: (me().gender === 'f' ? 'أنجزت ' : 'أنجز ') + me().name + ' مهمة', body: t.title, tag: 'done' }]); } }
@@ -2136,6 +2138,7 @@
   var DRIVE_SUBS = ['الخطة والمحتوى', 'المواد الخام', 'المونتاج', 'التصاميم', 'النهائي'];
   function dnorm(x) { return String(x || '').replace(/[\u064B-\u065F\u0640]/g, '').replace(/\s+/g, ' ').trim().toLowerCase(); }
   /* ---------- طابور الرفع بالخلفية ---------- */
+  var fpicked = {};
   var upq = { items: null, busy: false };
   function uqStore(mode, fn) {
     return new Promise(function (ok, no) {
@@ -2341,10 +2344,11 @@
         openForm(itm ? 'رفع مواد: ' + itm : 'رفع ملف للمشروع', [
           { k: 'name', label: 'اسم الملف (اختياري)', wide: true, value: itm, ph: itm ? '' : 'بيتعبّى تلقائياً من الملف' },
           { k: 'kind', label: 'النوع', type: 'select', options: [['raw', 'خام'], ['final', 'نهائي'], ['other', 'أخرى']] },
-          { k: 'file', label: 'اختر الملفات من جهازك (تقدر تختار أكتر من ملف)', type: 'file', multiple: true, wide: true },
+          { k: 'file', label: 'اختر الملفات من جهازك (تقدر تختار أكتر من ملف)', type: 'file', accept: 'video/*,image/*', multiple: true, wide: true },
           { k: 'note', label: 'ملاحظة', type: 'area' }
         ], function (v) {
-          var fi = document.getElementById('m_file'), files = fi && fi.files ? Array.prototype.slice.call(fi.files) : [], file = files[0];
+          var fi = document.getElementById('m_file'), files = (fpicked['m_file'] && fpicked['m_file'].length) ? fpicked['m_file'] : (fi && fi.files ? Array.prototype.slice.call(fi.files) : []), file = files[0];
+          delete fpicked['m_file'];
           var kl = v.kind === 'final' ? 'نهائي' : v.kind === 'other' ? 'أخرى' : 'خام', base = (v.name || '').trim() || itm || (file ? file.name.replace(/\.[^.]+$/, '') : '') || ((pr.name || 'ملف') + ' - ' + kl + ' - ' + today());
           if (!file) return { err: 'اختر ملفاً من جهازك.' };
           if (!window.indexedDB) return { err: 'متصفحك ما بيدعم الرفع بالخلفية. حدّث المتصفح.' };
