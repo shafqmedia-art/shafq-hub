@@ -1664,7 +1664,7 @@
       if (g('due') !== '' && !due) warn.push('سطر ' + line + ': التاريخ غير مفهوم، انضاف الدين بدون استحقاق');
       var key = dir + '|' + normAr(party) + '|' + usd + '|' + due;
       if (seen[key]) { dup++; return; } seen[key] = 1;
-      var nd = { id: uid(), dir: dir, party: party, usd: usd, due: due, settled: false }; if (srate) { nd.syp = spv; nd.rate = srate; } ok.push(nd);
+      var nd = { id: uid(), dir: dir, party: party, usd: usd, due: due, settled: false }; ok.push(nd);
     });
     return { ok: ok, dup: dup, warn: warn };
   }
