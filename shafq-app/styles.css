@@ -821,3 +821,23 @@ h1,h2,h3,.head h1,.hello h1{font-weight:800}
 @media (max-width:900px){.tiles{gap:12px}}
 
 @media (max-width:900px){.ab-back{flex:none;margin-inline-end:-4px}.appbar .ab-brand{margin-inline-end:auto}}
+
+@media (max-width:900px){.rcp-img{width:100%;height:auto;border:1px solid var(--ln);border-radius:4px;background:#fff}.rcp .acts{display:flex;gap:8px}.rcp .acts .btn{flex:1}}
+
+.dl{display:flex;flex-direction:column}
+.dr{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--ln)}
+.dr:last-child{border-bottom:0}
+.dr-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.dr-t b{font-size:16px;font-weight:800}
+.dr-t small{color:var(--mu);font-size:12.5px}
+.dr-t em{font-style:normal;font-size:12px;font-weight:700;background:var(--ac);color:var(--onac);padding:1px 8px;border-radius:4px;align-self:flex-start}
+.dr-a{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:end}
+.dr-r{font-size:16px;font-weight:800}
+.dr-p{font-size:12.5px;color:var(--mu)}
+.dr-b{grid-column:1/-1;display:flex;gap:8px}
+.dr-b .btn{flex:1;justify-content:center;min-height:38px}
+.dn .dr{opacity:.7}
+.dbt h2 small{color:var(--mu);font-size:14px;font-weight:600;margin-inline-start:6px}
+.dlink{display:none;text-decoration:none;color:var(--tx);flex-direction:column;gap:2px}
+.dlink span{color:var(--mu);font-size:13px}
+@media (max-width:900px){.dlink{display:flex!important}}
