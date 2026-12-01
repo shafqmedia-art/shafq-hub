@@ -43,7 +43,7 @@
     if (!ONLINE) { localStorage.setItem(KEY, JSON.stringify(db)); return; }
     SRV.push(db).catch(function (e) { toast('تعذر الحفظ: ' + e.message); return resync(); });
   }
-  function resync() { return SRV.pull().then(function (d) { db = d; if (me() && me().role === 'member' && route().indexOf('#/team-plan/') !== 0) resetTeamPlans(); if (me() && me().role === 'client') pstate.data = null; render(); }).catch(function () { if (!SRV.hasSession()) render(); }); }
+  function resync() { return SRV.pull().then(function (d) { db = d; if (me() && me().role === 'member' && route().indexOf('#/team-plan/') !== 0) resetTeamPlans(); if (me() && me().role === 'client') { pstate.data = null; praw.data = null; } render(); }).catch(function () { if (!SRV.hasSession()) render(); }); }
   function checkSetup() {
     state.ready = false; render();
     return SRV.hasManager().then(function (b) { state.needSetup = !b; state.err = ''; }, function (e) { state.err = e.message; }).then(function () { state.ready = true; render(); });
@@ -524,7 +524,7 @@
         (u ? '<a class="btn sm" aria-label="واتساب: شو صار معك؟" title="شو صار معك؟ · واتساب" target="_blank" rel="noopener" href="' + h(waLink(u, cl.name)) + '" style="min-width:40px;min-height:40px;padding:0;display:inline-grid;place-items:center">' + IC.wa + '</a>' : '') +
         '<button type="button" class="btn sm" aria-label="تعديل" data-act="roleEdit" data-id="' + h(id) + '" data-i="' + i + '" style="min-width:40px;min-height:40px;padding:0;display:inline-grid;place-items:center">' + IC.edit + '</button></div>';
     }).join('') + '</div>' + btn('+ إضافة دور', 'addRole', { id: id }, 'sm') + ' ' + btn('حفظ الأدوار', 'saveRoles', { id: id }, 'pri sm') + (rsum['c' + id] ? rolesRecap(rsum['c' + id], 'client') : '');
-    var c = head(cl.name, (cl.kind === 'project' ? 'مشروع' : 'إدارة صفحات') + (e ? ' · ينتهي ' + dateAr(e) : ''), '<a class="btn pri" href="#/client/' + h(id) + '/plan">خطة المحتوى</a>' + (ONLINE && isMgr() ? btn('رفع مواد', 'clientUpload', { id: id }) : '') + '<details class="menu opts"><summary><span>خيارات</span>' + CHEV + '</summary><div class="pop">' + btn('+ دفعة من العميل', 'addMove', { client: id }) + btn('تعديل بيانات العميل', 'editClient', { id: id }) + (ONLINE && clientUser(cl) ? btn('إرسال إشعار', 'sendNote', { client: id }) : '') + clientLoginBtn(cl) + (isMgr() ? btn('حذف العميل', 'delClient', { id: id }, 'danger') : '') + '</div></details>');
+    var c = head(cl.name, (cl.kind === 'project' ? 'مشروع' : 'إدارة صفحات') + (e ? ' · ينتهي ' + dateAr(e) : ''), '<a class="btn pri" href="#/client/' + h(id) + '/plan">خطة المحتوى</a>' + (ONLINE && isMgr() ? btn('رفع مواد', 'clientUpload', { id: id }) : '') + '<details class="menu opts"><summary><span>خيارات</span>' + CHEV + '</summary><div class="pop">' + btn('+ دفعة من العميل', 'addMove', { client: id }) + btn('تعديل بيانات العميل', 'editClient', { id: id }) + (ONLINE && clientUser(cl) ? btn('إرسال إشعار', 'sendNote', { client: id }) : '') + (ONLINE && isMgr() ? btn(db.settings['raw_ok_' + id] ? 'إخفاء المواد الخام عن العميل ✓' : 'إظهار المواد الخام للعميل', 'rawToggle', { id: id }) : '') + clientLoginBtn(cl) + (isMgr() ? btn('حذف العميل', 'delClient', { id: id }, 'danger') : '') + '</div></details>');
     var allIn = sum(mv.filter(function (m) { return m.dir === 'in'; }), function (m) { return m.usd; }), mths = num(cl.months);
     var total = cl.kind === 'project' ? num(cl.value) : (mths ? num(cl.value) * mths : 0);
     c += '<div class="kpis">' + kpi('قيمة العقد', usd(total || num(cl.value)), false, cl.kind === 'project' ? 'للمشروع' : (mths ? usd(num(cl.value)) + ' شهرياً × ' + mths + ' أشهر' : 'شهرياً · المدة غير محددة')) +
@@ -888,6 +888,12 @@
         if (v.pass.length < 8) return { err: 'كلمة السر 8 أحرف على الأقل.' };
         return SRV.rpc('admin_set_password', { p_user: u.id, p_pass: v.pass }).then(function () { return 'تغيّرت كلمة سر العميل'; }, function (e) { return { err: /admin_set_password|function/i.test(e.message) ? 'شغّل ملف schema5.sql بـ Supabase مرة وحدة.' : e.message }; });
       }, 'رقم الدخول: ' + (u.login_phone || u.phone));
+    },
+    rawToggle: function (d) {
+      if (!isMgr()) return;
+      var k = 'raw_ok_' + d.id, on = !!db.settings[k];
+      if (on) delete db.settings[k]; else db.settings[k] = '1';
+      save(); render(); toast(on ? 'انحجبت المواد الخام عن العميل' : 'العميل صار يشوف المواد الخام');
     },
     toggleClientLogin: function (d) { var u = byId('users', d.uid); u.active = u.active === false; save(); render(); toast(u.active ? 'فُعّل دخول العميل' : 'أُوقف دخول العميل'); },
     delMove: function (d) { if (!confirm('حذف الحركة نهائياً من السجل؟ لا يمكن التراجع.')) return; db.moves = db.moves.filter(function (m) { return m.id !== d.id; }); save(); render(); toast('حُذفت الحركة'); },
@@ -1479,6 +1485,7 @@
       var waitP = allP.filter(function (p) { return pst(p.status) === 'موافقة العميل'; });
       if (waitP.length) sec += '<section class="sbox review"><h2>بانتظار موافقتك <b class="cnt">' + waitP.length + '</b></h2>' + waitP.map(reviewCard).join('') + '</section>';
       sec += '<section class="sbox"><h2>الجاي على صفحتك</h2>' + simpleList(upc.map(function (p) { var rel = p.date === t ? 'اليوم' : p.date === addDays(t, 1) ? 'بكرة' : dateAr(p.date); return '<div class="sline"><span class="s-main"><b>' + h(p.name || p.type || 'منشور') + '</b><small>' + h(rel) + (p.time ? ' · ' + h(p.time) : '') + '</small>' + track(cstep(p.status), CSTEPS) + '</span></div>'; }), 'ما في منشورات قادمة.') + '</section>';
+      sec += clientRawHtml();
       if (next) sec += '<div class="slist"><a class="sline link" href="#/account"><span class="s-main"><b>الدفعة الجاية</b><small>' + h(dateAr(next.date)) + ' · <span class="ltr">' + h(usd(next.usd)) + '</span>' + (daysTo(next.date) < 0 ? ' · <em class="late">متأخرة</em>' : '') + '</small></span>' + CHEV + '</a></div>';
     }
     var ptabs = '<nav class="ptabs" aria-label="أقسام البوابة">' + CTABS.map(function (x) { var on = (r === x[1]) || (x[1] === '#/' && r !== '#/content' && r !== '#/account' && r !== '#/plan'); return '<a href="' + x[1] + '" class="' + (on ? 'on' : '') + '">' + x[0] + '</a>'; }).join('') + '</nav>';
@@ -1486,7 +1493,7 @@
   }
   Object.assign(acts, {
     portalMonth: function (d) { pstate.month = addMonths((pstate.month || today().slice(0, 7)) + '-15', +d.d).slice(0, 7); render(); },
-    portalRefresh: function () { pstate.data = null; render(); }
+    portalRefresh: function () { pstate.data = null; praw.data = null; render(); }
   });
 
 
@@ -2302,6 +2309,23 @@
       var dl = videoSrc(f.url) || f.url;
       return '<article class="rcard"><div><b>' + h(f.name) + '</b><span class="mu">' + h([f.project || '', f.at || ''].filter(Boolean).join(' · ')) + '</span></div>' + playerHtml({ video: f.url }) + (f.note ? '<p class="rcap">' + h(f.note) + '</p>' : '') + '<div class="racts"><a class="btn" target="_blank" rel="noopener" href="' + h(dl) + '">تنزيل</a></div></article>';
     }).join('');
+  }
+
+  var praw = { data: null, loading: false };
+  function clientRawFiles() {
+    if (!ONLINE || (me() || {}).role !== 'client') return [];
+    if (!praw.data && !praw.loading) { praw.loading = true; SRV.rpc('client_raw_files').then(function (d) { praw.data = d || []; }, function () { praw.data = []; }).then(function () { praw.loading = false; render(); }); }
+    return praw.data || [];
+  }
+  function clientRawHtml() {
+    var fs = clientRawFiles();
+    if (!fs.length) return '';
+    return '<section class="sbox"><h2>المواد الخام <small>' + fs.length + '</small></h2><div class="slist">' + fs.map(function (f) {
+      var dl = videoSrc(f.url) || f.url, isDrv = !!driveId(f.url);
+      return '<div class="sline"><span class="s-main"><b>' + h(f.name) + ' <span class="type">خام</span></b><small>' + h([f.project || '', f.at || '', f.note || ''].filter(Boolean).join(' · ')) + '</small></span><span class="mu">' +
+        '<a class="btn sm" target="_blank" rel="noopener" href="' + h(f.url) + '">فتح</a>' +
+        (isDrv ? ' <a class="btn sm" target="_blank" rel="noopener" href="' + h(dl) + '">تنزيل</a>' : '') + '</span></div>';
+    }).join('') + '</div></section>';
   }
 
   function render() {
