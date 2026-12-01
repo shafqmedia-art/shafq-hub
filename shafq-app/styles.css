@@ -867,3 +867,5 @@ h1,h2,h3,.head h1,.hello h1{font-weight:800}
 .vp-err[hidden]{display:none}
 .vp-brand{text-align:center;font-size:11px;font-weight:800;letter-spacing:.04em;color:var(--mu)}
 .vp-stage:fullscreen{max-height:none;border-radius:0}
+
+.frow.hasv{flex-wrap:wrap}.frow.hasv .fr-main{flex:1 1 100%}.frow.hasv .fr-acts{margin-inline-start:auto;padding:0 4px 10px}

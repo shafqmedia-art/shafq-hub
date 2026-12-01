@@ -978,7 +978,7 @@
   function flowRow(it, opt) {
     var s = pst(it.status), i = PSTEPS.indexOf(s), nx = nextShort(it, s), dt = it.date ? new Date(it.date + 'T12:00:00') : null;
     var meta = [it.type, it.time, it.client_id && !(opt && opt.noClient) ? clientName(it.client_id) : '', s === 'تصوير ومونتاج' ? pLabel(it, s) : ''].filter(Boolean).join(' · ');
-    return '<div class="frow' + (s === 'منشور' ? ' done' : '') + '">' +
+    return '<div class="frow' + (s === 'منشور' ? ' done' : '') + (it.video && (s === 'مراجعة المدير' || s === 'موافقة العميل') ? ' hasv' : '') + '">' +
       '<button type="button" class="fr-main" data-act="editPost" data-id="' + h(it.id) + '" title="تعديل">' +
         '<span class="fr-date">' + (dt ? '<b>' + dt.getDate() + '</b><small>' + DAYS7[(dt.getDay() + 1) % 7].replace('ال', '') + '</small>' : '<b>—</b>') + '</span>' +
         '<span class="fr-txt"><b>' + h(it.name) + '</b><small>' + h(meta) + '</small>' + (it.review_note && s === 'تصوير ومونتاج' ? '<em>ملاحظة: ' + h(it.review_note) + '</em>' : '') + '</span>' +
