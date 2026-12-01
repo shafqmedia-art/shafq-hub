@@ -654,7 +654,7 @@
       if (f.type === 'select') el = '<select id="' + id + '" name="' + f.k + '">' + f.options.map(function (o) { return '<option value="' + h(o[0]) + '"' + (String(f.value) === String(o[0]) ? ' selected' : '') + '>' + h(o[1]) + '</option>'; }).join('') + '</select>';
       else if (f.type === 'checks') { var cv = tags(f.value), opts = f.options.concat(cv.filter(function (x) { return f.options.indexOf(x) < 0; })); el = '<div class="checks" id="' + id + '" role="group">' + opts.map(function (o) { return '<label class="chk"><input type="checkbox" name="' + f.k + '" value="' + h(o) + '"' + (cv.indexOf(o) >= 0 ? ' checked' : '') + '><span>' + h(o) + '</span></label>'; }).join('') + '</div>'; }
       else if (f.type === 'area') el = '<textarea id="' + id + '" name="' + f.k + '">' + h(f.value) + '</textarea>';
-      else el = '<input id="' + id + '" name="' + f.k + '" type="' + (f.type || 'text') + '" value="' + h(f.value == null ? '' : f.value) + '"' + (f.req ? ' required' : '') + (f.ph ? ' placeholder="' + h(f.ph) + '"' : '') + (f.type === 'number' ? ' step="any" min="0" inputmode="decimal"' : '') + (f.accept ? ' accept="' + h(f.accept) + '"' : '') + (f.list ? ' list="dl_' + f.k + '" autocomplete="off"' : '') + '>' + (f.list ? '<datalist id="dl_' + f.k + '">' + f.list.map(function (o) { return '<option value="' + h(o) + '">'; }).join('') + '</datalist>' : '');
+      else el = '<input id="' + id + '" name="' + f.k + '" type="' + (f.type || 'text') + '" value="' + h(f.value == null ? '' : f.value) + '"' + (f.req ? ' required' : '') + (f.ph ? ' placeholder="' + h(f.ph) + '"' : '') + (f.type === 'number' ? ' step="any" min="0" inputmode="decimal"' : '') + (f.accept ? ' accept="' + h(f.accept) + '"' : '') + (f.multiple ? ' multiple' : '') + (f.list ? ' list="dl_' + f.k + '" autocomplete="off"' : '') + '>' + (f.list ? '<datalist id="dl_' + f.k + '">' + f.list.map(function (o) { return '<option value="' + h(o) + '">'; }).join('') + '</datalist>' : '');
       out += '<div class="fld' + (f.wide ? ' wide' : '') + '"><label for="' + id + '">' + h(f.label) + '</label>' + el + '</div>';
     });
     out += '<div class="fld wide"><p class="err" id="merr"></p><div class="acts"><button class="btn pri" type="submit">' + h(okLabel || 'حفظ') + '</button>' + btn('إلغاء', 'close') + '</div></div></form></div>';
@@ -2197,24 +2197,27 @@
         openForm(itm ? 'رفع مواد: ' + itm : 'رفع ملف للمشروع', [
           { k: 'name', label: 'اسم الملف (اختياري)', wide: true, value: itm, ph: itm ? '' : 'بيتعبّى تلقائياً من الملف' },
           { k: 'kind', label: 'النوع', type: 'select', options: [['raw', 'خام'], ['final', 'نهائي'], ['other', 'أخرى']] },
-          { k: 'file', label: 'اختر الملف من جهازك', type: 'file', wide: true },
+          { k: 'file', label: 'اختر الملفات من جهازك (تقدر تختار أكتر من ملف)', type: 'file', multiple: true, wide: true },
           { k: 'url', label: 'أو الصق رابط درايف بدل الرفع', wide: true, ph: 'https://drive.google.com/file/d/...' },
           { k: 'note', label: 'ملاحظة', type: 'area' }
         ], function (v) {
-          var fi = document.getElementById('m_file'), file = fi && fi.files && fi.files[0];
+          var fi = document.getElementById('m_file'), files = fi && fi.files ? Array.prototype.slice.call(fi.files) : [], file = files[0];
           var kl = v.kind === 'final' ? 'نهائي' : v.kind === 'other' ? 'أخرى' : 'خام', base = (v.name || '').trim() || itm || (file ? file.name.replace(/\.[^.]+$/, '') : '') || ((pr.name || 'ملف') + ' - ' + kl + ' - ' + today());
           if (!file && !v.url) return { err: 'اختر ملفاً أو الصق رابط درايف.' };
           var er = document.getElementById('merr'), say = function (t) { if (er) er.textContent = t; };
           var kn = v.kind === 'final' ? 'النهائي' : v.kind === 'other' ? 'أخرى' : 'المواد الخام';
           return SRV.rpc('crew_files_list', { p_project: d.id }).then(function (l) { return l || []; }, function () { return []; }).then(function (l) {
-            var used = l.map(function (f) { return f.name; }), nm = base, n = 2;
-            while (used.indexOf(nm) >= 0) { nm = base + ' ' + n++; }
-            var add = function (url) { return SRV.rpc('crew_file_add', { p_project: d.id, p_name: nm, p_kind: v.kind, p_url: url, p_note: v.note || null }).then(function () { delete crewState.files[d.id]; return 'انضاف الملف'; }); };
-            if (!file) return add(v.url);
-            var ext = (file.name.match(/\.[^.]+$/) || [''])[0], dname = nm + ext, bad = function (e) { return { err: (e && e.message) || 'تعذر الرفع.' }; };
-            if (itm && cdr && cdr.folder) return driveUpload(file, cdr.folder, say, [String(itm).replace(/:/g, ' -'), kn], dname).then(add, bad);
-            var spath = itm ? (pr.drive_folder ? [] : ['نظام شفق']).concat(['العملاء', cn || pr.client_name || 'بدون عميل', String(itm).replace(/:/g, ' -'), kn]) : null;
-            return driveUpload(file, folderId(pr.drive_folder), say, spath, dname).then(add, bad);
+            var used = l.map(function (f) { return f.name; });
+            function uniq() { var nm = base, n = 2; while (used.indexOf(nm) >= 0) { nm = base + ' ' + n++; } used.push(nm); return nm; }
+            var addUrl = function (nm, url) { return SRV.rpc('crew_file_add', { p_project: d.id, p_name: nm, p_kind: v.kind, p_url: url, p_note: v.note || null }); };
+            if (!file) return addUrl(uniq(), v.url).then(function () { delete crewState.files[d.id]; return 'انضاف الملف'; });
+            var i = 0, done = 0, spath = itm ? (itm && cdr && cdr.folder ? [String(itm).replace(/:/g, ' -'), kn] : (pr.drive_folder ? [] : ['نظام شفق']).concat(['العملاء', cn || pr.client_name || 'بدون عميل', String(itm).replace(/:/g, ' -'), kn])) : null, root = itm && cdr && cdr.folder ? cdr.folder : folderId(pr.drive_folder);
+            function next() {
+              if (i >= files.length) { delete crewState.files[d.id]; return 'انرفع ' + done + (done === 1 ? ' ملف' : ' ملفات'); }
+              var f = files[i++], nm = uniq(), ext = (f.name.match(/\.[^.]+$/) || [''])[0], tag = files.length > 1 ? 'ملف ' + i + ' من ' + files.length + ': ' : '';
+              return driveUpload(f, root, function (t) { say(tag + t); }, spath, nm + ext).then(function (url) { return addUrl(nm, url); }).then(function () { done++; return next(); });
+            }
+            return next().catch(function (e) { delete crewState.files[d.id]; return { err: (done ? 'انرفع ' + done + ' من ' + files.length + ' وبعدين وقف: ' : '') + ((e && e.message) || 'تعذر الرفع.') }; });
           });
         }, itm ? 'الملف بينرفع لمجلد باسم «' + itm + '» بهالترتيب: نظام شفق ← العملاء ← ' + (cn || 'العميل') + ' ← اسم الريل ← المواد الخام (أو النهائي). بتحتاج تسجل دخول بحساب جوجل مرة وحدة.' : pr.drive_folder ? 'الملف بينرفع مباشرة لمجلد المشروع بدرايف. بتحتاج تسجل دخول بحساب جوجل مرة وحدة.' : 'المشروع مو مربوط بمجلد درايف، فالملف بينرفع لدرايفك أنت. اطلب من المدير يربط المجلد.');
       },
