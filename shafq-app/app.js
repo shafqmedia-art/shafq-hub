@@ -950,8 +950,15 @@
   function chipRow(label, list, cur, act, mod) { return '<div class="chips" role="group" aria-label="' + h(label) + '">' + list.map(function (x) { var on = (cur || '') === x[0]; return '<button type="button" class="btn sm' + (on ? ' pri' : '') + '" aria-pressed="' + on + '" data-act="' + act + '" data-mod="' + mod + '" data-v="' + h(x[0]) + '">' + h(x[1]) + '</button>'; }).join('') + '</div>'; }
   function statusSel(m, it) { return '<select aria-label="الحالة" data-chg="istatus" data-id="' + h(it.id) + '" style="min-height:36px;background:var(--p2);border:1px solid var(--ln);border-radius:5px;padding:0 8px;font-size:13px">' + m.statuses.map(function (s) { return '<option' + (s === it.status ? ' selected' : '') + '>' + h(s) + '</option>'; }).join('') + '</select>'; }
   function itemActs(key, m, it) { return '<div class="acts">' + (m.noEdit && it.status ? '' : statusSel(m, it)) + (m.acts ? m.acts(it) : '') + (m.noEdit ? '' : btn('تعديل', 'editItem', { mod: key, id: it.id }, 'sm')) + (m.noDelete ? '' : btn('حذف', 'delItem', { id: it.id }, 'sm')) + '</div>'; }
+  function ensureTalent() {
+    var added = false;
+    db.users.forEach(function (u) { if (u.kind === 'freelancer' && u.role !== 'client' && !(mstate.tAuto = mstate.tAuto || {})[u.id] && !db.items.some(function (x) { return x.kind === 'talent' && x.user_id === u.id; })) { mstate.tAuto[u.id] = 1; linkTalent(u); added = true; } });
+    if (added && isMgr()) save();
+  }
   function vMod(key) {
+    if (key === 'talent') ensureTalent();
     var m = MODS[key], all = items(m.kind), f = mstate.filter[key] || '', tg = mstate.tag[key] || '';
+    if (key === 'talent') all = all.slice().sort(function (a, b) { var wa = a.status === 'اشتغل معنا' ? 0 : 1, wb = b.status === 'اشتغل معنا' ? 0 : 1; return wa - wb || String(a.name).localeCompare(String(b.name), 'ar'); });
     var c = head(m.title, m.sub, (key === 'content' ? btn('تحميل قالب إكسل', 'xlTemplate') + '<label class="btn" for="xlfile">رفع ملف إكسل</label><input id="xlfile" type="file" accept=".xlsx" data-chg="xlfile" hidden>' : '') + btn(m.add, 'addItem', { mod: key }, 'pri'));
     if (ONLINE && SRV.itemsMissing && SRV.itemsMissing()) c += '<p class="warn">هذا القسم يحتاج تحديث قاعدة البيانات: شغّل ملف schema2.sql في Supabase (SQL Editor) مرة واحدة ثم أعد فتح التطبيق.</p>';
     if (m.flow) return shell(c + flowView(key, m, all));
@@ -967,7 +974,8 @@
       c += chipRow('الحالة', [['', 'الكل']].concat(m.statuses.map(function (s) { return [s, s]; })), f, 'mfilter', key);
       c += list.length ? '<div class="tiles">' + list.map(function (it) { return tile(m.title_ ? m.title_(it) : it.name, m.summary(it), rows(m.rows(it)) + (it.notes && !m.noEdit ? '<p class="mu">' + h(it.notes) + '</p>' : '') + itemActs(key, m, it)); }).join('') + '</div>' : '<p class="empty">لا شيء هنا بعد. أضف من الزر في الأعلى.</p>';
     }
-    if (key === 'talent' || key === 'influencers') c += '<p class="mu">الإضافة يدوية الآن. التعبئة التلقائية من سكرين شوت تحتاج ربط خدمة ذكاء اصطناعي، وهي خطوة قادمة.</p>';
+    if (key === 'talent') c += '<p class="mu">اللي بتشتغل معهم من الفريق (فريلانس) بينضافوا هون تلقائياً. الإضافة اليدوية لباقي الأسماء.</p>';
+    if (key === 'influencers') c += '<p class="mu">الإضافة يدوية الآن. التعبئة التلقائية من سكرين شوت تحتاج ربط خدمة ذكاء اصطناعي، وهي خطوة قادمة.</p>';
     if (key === 'papers') c += '<p class="mu">هذا سجل الأوراق وترقيمها. إخراج الورقة بتصميم شفق للطباعة خطوة قادمة.</p>';
     return shell(c);
   }
