@@ -2166,6 +2166,10 @@
     }).join('') + '</div>' : '<p class="empty">لا ملفات بعد.</p>') + '</div>';
     return shell(c);
   }
+  document.addEventListener('change', function (e) {
+    var t = e.target; if (!t || t.id !== 'm_file' || !t.files || !t.files[0]) return;
+    var n = document.getElementById('m_name'); if (n && !n.value.trim()) n.value = t.files[0].name;
+  });
   function crewActs() {
     return {
       crewNew: function () { crewForm(null); },
@@ -2195,14 +2199,15 @@
         var pr = (crewState.projects || []).filter(function (x) { return x.id === d.id; })[0] || {};
         var itm = d.item || '', cn = d.client || '', cdr = d.cid ? db.settings['drive_' + d.cid] : null;
         openForm(itm ? 'رفع مواد: ' + itm : 'رفع ملف للمشروع', [
-          { k: 'name', label: 'اسم الملف', req: true, wide: true },
+          { k: 'name', label: 'اسم الملف (اختياري)', wide: true, ph: 'بيتعبّى تلقائياً من الملف' },
           { k: 'kind', label: 'النوع', type: 'select', options: [['raw', 'خام'], ['final', 'نهائي'], ['other', 'أخرى']] },
           { k: 'file', label: 'اختر الملف من جهازك', type: 'file', wide: true },
           { k: 'url', label: 'أو الصق رابط درايف بدل الرفع', wide: true, ph: 'https://drive.google.com/file/d/...' },
           { k: 'note', label: 'ملاحظة', type: 'area' }
         ], function (v) {
           var fi = document.getElementById('m_file'), file = fi && fi.files && fi.files[0];
-          var add = function (url) { return SRV.rpc('crew_file_add', { p_project: d.id, p_name: (itm ? itm + ' · ' : '') + v.name, p_kind: v.kind, p_url: url, p_note: v.note || null }).then(function () { delete crewState.files[d.id]; return 'انضاف الملف'; }); };
+          var kl = v.kind === 'final' ? 'نهائي' : v.kind === 'other' ? 'أخرى' : 'خام', nmv = (v.name || '').trim() || (file ? file.name : '') || ((itm || pr.name || 'ملف') + ' - ' + kl + ' - ' + today());
+          var add = function (url) { return SRV.rpc('crew_file_add', { p_project: d.id, p_name: (itm ? itm + ' · ' : '') + nmv, p_kind: v.kind, p_url: url, p_note: v.note || null }).then(function () { delete crewState.files[d.id]; return 'انضاف الملف'; }); };
           if (!file) { if (!v.url) return { err: 'اختر ملفاً أو الصق رابط درايف.' }; return add(v.url); }
           var er = document.getElementById('merr'), say = function (t) { if (er) er.textContent = t; };
           var kn = v.kind === 'final' ? 'النهائي' : v.kind === 'other' ? 'أخرى' : 'المواد الخام';
