@@ -2073,31 +2073,44 @@
     });
   }
   var DRIVE_SUBS = ['الخطة والمحتوى', 'المواد الخام', 'المونتاج', 'التصاميم', 'النهائي'];
+  function dnorm(x) { return String(x || '').replace(/[\u064B-\u065F\u0640]/g, '').replace(/\s+/g, ' ').trim().toLowerCase(); }
+  function driveFindClient(tok, parent, name) {
+    var H = { Authorization: 'Bearer ' + tok }, q = "mimeType='application/vnd.google-apps.folder' and trashed=false and '" + parent + "' in parents";
+    return fetch('https://www.googleapis.com/drive/v3/files?supportsAllDrives=true&includeItemsFromAllDrives=true&pageSize=200&fields=files(id,name)&q=' + encodeURIComponent(q), { headers: H }).then(function (r) { if (!r.ok) throw new Error('تعذر قراءة مجلد العملاء (' + r.status + ').'); return r.json(); }).then(function (j) {
+      var n = dnorm(name), f = (j.files || []).filter(function (x) { return dnorm(x.name) === n; })[0];
+      return f ? f.id : '';
+    });
+  }
   function driveClientCreate(cl) {
     return gToken().then(function (tok) {
       var cur = Promise.resolve(null);
-      ['نظام شفق', 'العملاء', cl.name].forEach(function (n) { cur = cur.then(function (p) { return driveSub(tok, p, n); }); });
-      return cur.then(function (fid) {
-        var q = Promise.resolve();
-        DRIVE_SUBS.forEach(function (n) { q = q.then(function () { return driveSub(tok, fid, n); }); });
-        return q.then(function () { return fid; });
+      ['نظام شفق', 'العملاء'].forEach(function (n) { cur = cur.then(function (p) { return driveSub(tok, p, n); }); });
+      return cur.then(function (cid) {
+        return driveFindClient(tok, cid, cl.name).then(function (found) {
+          if (found) return { fid: found, existing: true };
+          return driveSub(tok, cid, cl.name).then(function (fid) {
+            var q = Promise.resolve();
+            DRIVE_SUBS.forEach(function (n) { q = q.then(function () { return driveSub(tok, fid, n); }); });
+            return q.then(function () { return { fid: fid, existing: false }; });
+          });
+        });
       });
-    }).then(function (fid) {
-      db.settings['drive_' + cl.id] = { s: 'done', folder: fid, url: 'https://drive.google.com/drive/folders/' + fid };
-      save(); render(); toast('انعمل مجلد درايف للعميل ✓');
+    }).then(function (r) {
+      db.settings['drive_' + cl.id] = { s: 'done', folder: r.fid, url: 'https://drive.google.com/drive/folders/' + r.fid };
+      save(); render(); toast(r.existing ? 'انربط مجلد العميل الموجود بدرايف ✓' : 'انعمل مجلد درايف للعميل ✓');
     });
   }
   function driveQueue(cid) {
     if (!ONLINE || !isMgr()) return;
     var cl = byId('clients', cid); if (!cl) return;
     db.settings['drive_' + cid] = { s: 'pending' };
-    setTimeout(function () { driveClientCreate(cl).catch(function () { toast('مجلد درايف للعميل ما انعمل بعد. افتح صفحة العميل واضغط «إنشاء مجلد درايف».'); render(); }); }, 400);
+    setTimeout(function () { driveClientCreate(cl).catch(function () { toast('مجلد درايف للعميل ما انعمل بعد. افتح صفحة العميل واضغط «ربط أو إنشاء مجلد درايف».'); render(); }); }, 400);
   }
   function driveBar(cl) {
     if (!ONLINE || !isMgr()) return '';
     var d = db.settings['drive_' + cl.id];
     if (d && d.s === 'done' && d.url) return '<p class="mu"><a class="btn sm" target="_blank" rel="noopener" href="' + h(d.url) + '">فتح مجلد درايف للعميل</a></p>';
-    return '<p class="mu">' + (d && d.s === 'pending' ? 'مجلد درايف للعميل بانتظار تسجيل دخول جوجل. ' : 'ما في مجلد درايف لهالعميل. ') + btn('إنشاء مجلد درايف', 'clientDrive', { id: cl.id }, 'sm') + '</p>';
+    return '<p class="mu">' + 'المجلد غير مربوط. ' + btn('ربط أو إنشاء مجلد درايف', 'clientDrive', { id: cl.id }, 'sm') + '</p>';
   }
   function crewMLabel(u) { return u.name + (u.title ? ' - ' + u.title : ''); }
   function crewForm(pid) {
