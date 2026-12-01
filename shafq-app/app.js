@@ -2073,7 +2073,7 @@
   function driveClientCreate(cl) {
     return gToken().then(function (tok) {
       var cur = Promise.resolve(null);
-      ['شفق', 'العملاء', cl.name].forEach(function (n) { cur = cur.then(function (p) { return driveSub(tok, p, n); }); });
+      ['نظام شفق', 'العملاء', cl.name].forEach(function (n) { cur = cur.then(function (p) { return driveSub(tok, p, n); }); });
       return cur.then(function (fid) {
         var q = Promise.resolve();
         DRIVE_SUBS.forEach(function (n) { q = q.then(function () { return driveSub(tok, fid, n); }); });
@@ -2191,9 +2191,9 @@
           var er = document.getElementById('merr'), say = function (t) { if (er) er.textContent = t; };
           var kn = v.kind === 'final' ? 'النهائي' : v.kind === 'other' ? 'أخرى' : 'المواد الخام';
           if (itm && cdr && cdr.folder) return driveUpload(file, cdr.folder, say, [String(itm).replace(/:/g, ' -'), kn]).then(add, function (e) { return { err: (e && e.message) || 'تعذر الرفع.' }; });
-          var spath = itm ? (pr.drive_folder ? [] : ['شفق']).concat(['العملاء', cn || pr.client_name || 'بدون عميل', String(itm).replace(/:/g, ' -'), kn]) : null;
+          var spath = itm ? (pr.drive_folder ? [] : ['نظام شفق']).concat(['العملاء', cn || pr.client_name || 'بدون عميل', String(itm).replace(/:/g, ' -'), kn]) : null;
           return driveUpload(file, folderId(pr.drive_folder), say, spath).then(add, function (e) { return { err: (e && e.message) || 'تعذر الرفع.' }; });
-        }, itm ? 'الملف بينرفع لمجلد باسم «' + itm + '» بهالترتيب: شفق ← العملاء ← ' + (cn || 'العميل') + ' ← اسم الريل ← المواد الخام (أو النهائي). بتحتاج تسجل دخول بحساب جوجل مرة وحدة.' : pr.drive_folder ? 'الملف بينرفع مباشرة لمجلد المشروع بدرايف. بتحتاج تسجل دخول بحساب جوجل مرة وحدة.' : 'المشروع مو مربوط بمجلد درايف، فالملف بينرفع لدرايفك أنت. اطلب من المدير يربط المجلد.');
+        }, itm ? 'الملف بينرفع لمجلد باسم «' + itm + '» بهالترتيب: نظام شفق ← العملاء ← ' + (cn || 'العميل') + ' ← اسم الريل ← المواد الخام (أو النهائي). بتحتاج تسجل دخول بحساب جوجل مرة وحدة.' : pr.drive_folder ? 'الملف بينرفع مباشرة لمجلد المشروع بدرايف. بتحتاج تسجل دخول بحساب جوجل مرة وحدة.' : 'المشروع مو مربوط بمجلد درايف، فالملف بينرفع لدرايفك أنت. اطلب من المدير يربط المجلد.');
       },
       crewFolder: function (d) {
         if (!isMgr()) return;
