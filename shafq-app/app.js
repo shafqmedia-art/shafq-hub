@@ -524,10 +524,20 @@
       kpi('المقبوض من العميل', usd(allIn), false, 'منه هذا الشهر ' + usd(inc)) +
       kpi('الباقي على العميل', total ? usd(Math.max(0, total - allIn)) : 'غير محدد', true, total ? 'من كامل العقد' : 'حدّد مدة العقد من زر التعديل') +
       kpi('الصافي هذا الشهر', usd(inc)) + '</div>';
+    var planLeft = db.items.filter(function (x) { return x.kind === 'post' && x.client_id === id && pst(x.status) !== 'منشور'; }).sort(function (a, b) { return (a.date || '9999') < (b.date || '9999') ? -1 : 1; });
+    var planHtml = '';
+    if (planLeft.length) {
+      var byS = {}; planLeft.forEach(function (x) { var k = pst(x.status); byS[k] = (byS[k] || 0) + 1; });
+      var byT = {}; planLeft.forEach(function (x) { var k = x.type || 'منشور'; byT[k] = (byT[k] || 0) + 1; });
+      planHtml = '<p class="mu">' + Object.keys(byT).map(function (k) { return h(k) + ': ' + byT[k]; }).join(' · ') + '</p><p class="mu">' + PSTEPS.filter(function (k) { return byS[k]; }).map(function (k) { return h(k) + ': ' + byS[k]; }).join(' · ') + '</p>' +
+        rows(planLeft.slice(0, 8).map(function (x) { var ow = x.owner && byId('users', x.owner); return [h(x.name) + ' <span class="type">' + h(pst(x.status)) + '</span>', h([x.type || '', x.date ? dateAr(x.date) : 'بدون موعد', ow ? ow.name : ''].filter(Boolean).join(' · '))]; })) +
+        (planLeft.length > 8 ? '<p class="mu">و ' + (planLeft.length - 8) + ' كمان</p>' : '') + '<a class="btn sm" href="#/client/' + h(id) + '/plan">فتح خطة المحتوى</a>';
+    } else if (db.items.some(function (x) { return x.kind === 'post' && x.client_id === id; })) planHtml = '<p class="empty">كل منشورات الخطة اننشرت ✓</p>';
+    else planHtml = '<p class="empty">ما في منشورات بخطة المحتوى بعد.</p>';
     c += '<div class="tiles">' + tile('الأدوار', 'من يعمل على العميل', rolesHtml, true) +
-      tile('المهام المفتوحة', tasks.length + ' مهام', taskList(tasks, true) + btn('+ مهمة', 'addTask', { client: id })) +
+      tile('المهام المفتوحة', planLeft.length ? planLeft.length + ' متبقي من الخطة' : tasks.length + ' مهام', planHtml + (tasks.length ? '<h3 class="mu" style="margin:14px 0 6px">مهام يدوية</h3>' + taskList(tasks, true) : '') + btn('+ مهمة', 'addTask', { client: id })) +
       tile('آخر الحركات', mv.length + ' حركة', rows(mv.slice(-8).reverse().map(function (m) { return [h(dateAr(m.date)) + ' · ' + h(m.cat) + (m.note ? ' · ' + h(m.note) : ''), '<span class="ltr">' + (m.dir === 'in' ? '+' : '-') + h(usd(m.usd)) + '</span>']; }))) +
-      tile('ملاحظات', cl.notes ? 'مكتوبة' : 'لا ملاحظات', '<p>' + (cl.notes ? h(cl.notes) : '<span class="mu">أضف ملاحظات من زر التعديل.</span>') + '</p>') + '</div>';
+'</div>';
     return shell(c);
   }
 
