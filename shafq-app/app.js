@@ -523,7 +523,7 @@
     c += '<div class="kpis">' + kpi('قيمة العقد', usd(total || num(cl.value)), false, cl.kind === 'project' ? 'للمشروع' : (mths ? usd(num(cl.value)) + ' شهرياً × ' + mths + ' أشهر' : 'شهرياً · المدة غير محددة')) +
       kpi('المقبوض من العميل', usd(allIn), false, 'منه هذا الشهر ' + usd(inc)) +
       kpi('الباقي على العميل', total ? usd(Math.max(0, total - allIn)) : 'غير محدد', true, total ? 'من كامل العقد' : 'حدّد مدة العقد من زر التعديل') +
-      kpi('كلفة هذا الشهر', usd(out), false, 'أجور وتمويل ومصاريف') + kpi('الصافي هذا الشهر', usd(inc - out)) + '</div>';
+      kpi('الصافي هذا الشهر', usd(inc)) + '</div>';
     c += '<div class="tiles">' + tile('الأدوار', 'من يعمل على العميل', rolesHtml, true) +
       tile('المهام المفتوحة', tasks.length + ' مهام', taskList(tasks, true) + btn('+ مهمة', 'addTask', { client: id })) +
       tile('آخر الحركات', mv.length + ' حركة', rows(mv.slice(-8).reverse().map(function (m) { return [h(dateAr(m.date)) + ' · ' + h(m.cat) + (m.note ? ' · ' + h(m.note) : ''), '<span class="ltr">' + (m.dir === 'in' ? '+' : '-') + h(usd(m.usd)) + '</span>']; }))) +
