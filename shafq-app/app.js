@@ -1,4 +1,8 @@
 /* نظام شفق — الخطوة الأولى: الدخول، لوحة اليوم، العملاء، الفريق، المهام، المالية، الملف الشخصي */
+/* APPV id50 */
+var APPV = 'id50';
+function isStandalone() { return window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); }
+var fpickTry = null;
 (function () {
   'use strict';
   var CFG = window.SHAFQ_CONFIG || { mode: 'local', countryCode: '963' };
@@ -627,6 +631,7 @@
     c += pushTile();
     if (isMgr() && ONLINE) c += tile('سجل النشاط', 'مين غيّر شو ومتى', '<p class="mu">كل إضافة أو تعديل أو حذف على المال والعملاء والفريق بينسجل هون، وما حدا بيقدر يمسحه من التطبيق.</p><div class="acts">' + btn('عرض آخر 60 نشاط', 'auditShow', {}, 'pri') + '</div>');
     if (isMgr()) c += tile('بوابة العملاء', 'رقم الواتساب: ' + h(db.settings.shafq_phone || me().phone || 'غير محدد'), '<p class="mu">زر «شو صار معكم؟» عند المنشور المتأخر، وزر «تواصل مع شفق» في بوابة العميل، يفتحان واتساب على هذا الرقم.</p><div class="acts"><label for="shafqph" class="mu">رقم شفق</label><input id="shafqph" type="tel" data-chg="shafqph" value="' + h(db.settings.shafq_phone || me().phone || '') + '" style="min-height:44px;padding:0 16px;background:var(--p2);border:1px solid var(--ln);border-radius:999px"></div>');
+    c += '<p class="mu" style="text-align:center;font-size:12px">نسخة التطبيق: ' + APPV + '</p>';
     if (isMgr() && !ONLINE) c += tile('النسخ الاحتياطي', 'البيانات محفوظة على هذا الجهاز', '<p class="mu">في هذه النسخة البيانات محفوظة في متصفح هذا الجهاز فقط. نزّل نسخة احتياطية بانتظام.</p><div class="acts">' + btn('تنزيل نسخة احتياطية', 'backup') + '<label class="btn" for="restore">استرجاع نسخة</label><input id="restore" type="file" accept="application/json" data-chg="restore" hidden></div>');
     return shell(c);
   }
@@ -1962,6 +1967,8 @@
   /* ---------- الأحداث ---------- */
   function formVals(f) { var v = {}; Array.prototype.forEach.call(f.elements, function (e) { if (!e.name) return; if (e.type === 'checkbox') { if (!(e.name in v)) v[e.name] = ''; if (e.checked) v[e.name] = v[e.name] ? v[e.name] + '، ' + e.value : e.value; return; } v[e.name] = e.value; }); return v; }
   document.addEventListener('click', function (e) {
+    var lb = e.target.closest && e.target.closest('label[for]');
+    if (lb) { var ti = document.getElementById(lb.getAttribute('for')); if (ti && ti.type === 'file') { e.preventDefault(); fpickTry = { id: ti.id, at: Date.now() }; ti.click(); return; } }
     var el = e.target.closest('[data-act]'); if (!el) { var mn = document.querySelector('details.menu[open]'); if (mn && !e.target.closest('details.menu')) mn.removeAttribute('open'); return; }
     var a = el.getAttribute('data-act');
     var omn = el.closest('details.menu'); if (omn) omn.removeAttribute('open');
@@ -2367,7 +2374,7 @@
               return jobs.length === 1 ? 'الملف عم ينرفع بالخلفية، كمّل شغلك عادي ✓' : jobs.length + ' ملفات عم تنرفع بالخلفية، كمّل شغلك عادي ✓';
             });
           });
-        }, itm ? 'الملف بينرفع لمجلد باسم «' + itm + '» بهالترتيب: نظام شفق ← العملاء ← ' + (cn || 'العميل') + ' ← اسم الريل ← المواد الخام (أو النهائي). بتحتاج تسجل دخول بحساب جوجل مرة وحدة.' : pr.drive_folder ? 'الملف بينرفع مباشرة لمجلد المشروع بدرايف. بتحتاج تسجل دخول بحساب جوجل مرة وحدة.' : 'المشروع مو مربوط بمجلد درايف، فالملف بينرفع لدرايفك أنت. اطلب من المدير يربط المجلد.');
+        }, itm ? 'الملف بينرفع لمجلد باسم «' + itm + '» بهالترتيب: نظام شفق ← العملاء ← ' + (cn || 'العميل') + ' ← اسم الريل ← المواد الخام (أو النهائي). بتحتاج تسجل دخول بحساب جوجل مرة وحدة.' : pr.drive_folder ? 'الملف بينرفع مباشرة لمجلد المشروع بدرايف. بتحتاج تسجل دخول بحساب جوجل مرة وحدة.' : 'المشروع مو مربوط بمجلد درايف، فالملف بينرفع لدرايفك أنت. اطلب من المدير يربط المجلد.') + (isStandalone() ? ' تلميح: إذا اخترت من «صور» وما ظهر العدد، افتح المنتقي مرة تانية واختار «استعراض».' : '');
       },
       crewFolder: function (d) {
         if (!isMgr()) return;
@@ -2467,7 +2474,9 @@
     if (localStorage.getItem(TKEY) === 'dark') { document.body.classList.remove('t-light'); document.body.classList.add('t-dark'); } themeMeta();
     load(); if (ONLINE) boot(); else render(); setInterval(tick, 5000);
     if (ONLINE) {
-      var soft = function () { var a = document.activeElement, typing = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName); if (SRV.hasSession() && state.ready && document.getElementById('modal').hidden && !typing) SRV.idle().then(resync); uqResume(); };
+      var soft = function () { var a = document.activeElement, typing = a && /INPUT|TEXTAREA|SELECT/.test(a.tagName); if (SRV.hasSession() && state.ready && document.getElementById('modal').hidden && !typing) SRV.idle().then(resync); uqResume();
+      if (fpickTry) { var fi2 = document.getElementById(fpickTry.id), got = (fpicked[fpickTry.id] && fpicked[fpickTry.id].length) || (fi2 && fi2.files && fi2.files.length); if (!got && Date.now() - fpickTry.at > 1500) { var nn2 = document.getElementById(fpickTry.id + '_n'); if (nn2) nn2.textContent = 'ما وصل الاختيار. افتح المنتقي مرة تانية واختار «استعراض» بدل «صور».'; } fpickTry = null; }
+      if ('serviceWorker' in navigator && navigator.serviceWorker.getRegistration) navigator.serviceWorker.getRegistration().then(function (rg) { if (rg) rg.update(); }); };
       window.addEventListener('focus', soft); setInterval(soft, 120000);
     }
     if (window.matchMedia) { var mq = window.matchMedia('(max-width:900px)'); var onMq = function () { if (route() === '#/' && isMgr && me() && isMgr()) render(); }; if (mq.addEventListener) mq.addEventListener('change', onMq); }
@@ -2475,6 +2484,7 @@
     if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.type === 'note') { if (route() === '#/notes') nstate.list = null; updateBadge(); if (route() === '#/notes') render(); } });
     enter();
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(function () {});
+    if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('controllerchange', function () { if (window.__swr) return; window.__swr = 1; location.reload(); });
   }
   /* مشغّل الفيديو (هوية شفق) */
   (function () {
