@@ -2017,7 +2017,7 @@
   }
 
   /* ---------- رفع مباشر لدرايف ---------- */
-  var GCLIENT = '91965803693-mm8ijj67pgs7ot712s06u24scgv1v1k8.apps.googleusercontent.com', gTok = null, gExp = 0;
+  var GCLIENT = '91965803693-mm8ijj67pgs7o17t2s06u24scgv1v1k8.apps.googleusercontent.com', gTok = null, gExp = 0;
   function folderId(u) { var m = String(u || '').match(/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([\w-]{10,})/) || String(u || '').match(/[?&]id=([\w-]{10,})/); return m ? m[1] : ''; }
   function gisLoad() {
     return new Promise(function (ok, no) {
