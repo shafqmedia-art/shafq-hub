@@ -517,7 +517,7 @@
       var nm = '<select aria-label="الدور" data-chg="rolename" data-id="' + h(id) + '" data-i="' + i + '" style="min-height:44px;width:160px;background:var(--p2);border:1px solid var(--ln);border-radius:5px;padding:0 10px"><option value="">اختر الدور</option>' + opts.map(function (x) { return '<option value="' + h(x) + '"' + (r.role === x ? ' selected' : '') + '>' + h(x) + '</option>'; }).join('') + '</select>';
       return '<div><span class="acts">' + nm + sel + '</span><span class="acts">' + (u ? '<a class="btn sm" target="_blank" rel="noopener" href="' + h(waLink(u, cl.name)) + '">شو صار معك؟ · واتساب</a>' : '') + btn('حذف', 'delRole', { id: id, i: i }, 'sm') + '</span></div>';
     }).join('') + '</div>' + btn('+ إضافة دور', 'addRole', { id: id }, 'sm') + ' ' + btn('حفظ الأدوار', 'saveRoles', { id: id }, 'pri sm') + (rsum['c' + id] ? rolesRecap(rsum['c' + id], 'client') : '');
-    var c = head(cl.name, (cl.kind === 'project' ? 'مشروع' : 'إدارة صفحات') + (e ? ' · ينتهي ' + dateAr(e) : ''), '<a class="btn pri" href="#/client/' + h(id) + '/plan">خطة المحتوى</a><details class="menu opts"><summary><span>خيارات</span>' + CHEV + '</summary><div class="pop">' + btn('+ دفعة من العميل', 'addMove', { client: id }) + btn('تعديل بيانات العميل', 'editClient', { id: id }) + (ONLINE && clientUser(cl) ? btn('إرسال إشعار', 'sendNote', { client: id }) : '') + clientLoginBtn(cl) + (isMgr() ? btn('حذف العميل', 'delClient', { id: id }, 'danger') : '') + '</div></details>');
+    var c = head(cl.name, (cl.kind === 'project' ? 'مشروع' : 'إدارة صفحات') + (e ? ' · ينتهي ' + dateAr(e) : ''), '<a class="btn pri" href="#/client/' + h(id) + '/plan">خطة المحتوى</a>' + (ONLINE && isMgr() ? btn('رفع مواد', 'clientUpload', { id: id }) : '') + '<details class="menu opts"><summary><span>خيارات</span>' + CHEV + '</summary><div class="pop">' + btn('+ دفعة من العميل', 'addMove', { client: id }) + btn('تعديل بيانات العميل', 'editClient', { id: id }) + (ONLINE && clientUser(cl) ? btn('إرسال إشعار', 'sendNote', { client: id }) : '') + clientLoginBtn(cl) + (isMgr() ? btn('حذف العميل', 'delClient', { id: id }, 'danger') : '') + '</div></details>');
     var allIn = sum(mv.filter(function (m) { return m.dir === 'in'; }), function (m) { return m.usd; }), mths = num(cl.months);
     var total = cl.kind === 'project' ? num(cl.value) : (mths ? num(cl.value) * mths : 0);
     c += '<div class="kpis">' + kpi('قيمة العقد', usd(total || num(cl.value)), false, cl.kind === 'project' ? 'للمشروع' : (mths ? usd(num(cl.value)) + ' شهرياً × ' + mths + ' أشهر' : 'شهرياً · المدة غير محددة')) +
@@ -2084,6 +2084,20 @@
   function crewActs() {
     return {
       crewNew: function () { crewForm(null); },
+      clientUpload: function (d) {
+        var cl = byId('clients', d.id); if (!cl) return;
+        function go() {
+          var ps = (crewState.projects || []).filter(function (x) { return x.client_id === cl.id || (!x.client_id && x.client_name === cl.name) || x.client_name === cl.name; });
+          if (ps.length === 1) { crewState.files = crewState.files || {}; acts.crewFileAdd({ id: ps[0].id }); return; }
+          if (!ps.length) {
+            if (!confirm('ما في مشروع لـ ' + cl.name + ' بعد. أفتح له مشروع «مواد ' + cl.name + '» وأرفع عليه؟')) return;
+            SRV.rpc('crew_project_save', { p_id: null, p_name: 'مواد ' + cl.name, p_client: cl.id, p_folder: null, p_members: [] }).then(function () { crewState.projects = null; return SRV.rpc('crew_projects_list', {}); }).then(function (l) { crewState.projects = l || []; go(); }, function (e) { toast(e.message || 'تعذر فتح المشروع'); });
+            return;
+          }
+          openForm('رفع مواد لـ ' + cl.name, [{ k: 'p', label: 'لأي مشروع؟', type: 'select', options: ps.map(function (x) { return [x.id, x.name]; }) }], function (v) { setTimeout(function () { acts.crewFileAdd({ id: v.p }); }, 50); return 'تمام'; }, null, 'التالي');
+        }
+        if (crewState.projects) go(); else SRV.rpc('crew_projects_list', {}).then(function (l) { crewState.projects = l || []; go(); }, function (e) { toast(e.message || 'تعذر التحميل'); });
+      },
       crewRoleAdd: function (d) { (crewState.roles[d.pid] = crewState.roles[d.pid] || []).push({ user: '', role: '' }); render(); },
       crewRoleDel: function (d) { crewState.roles[d.pid].splice(+d.i, 1); render(); },
       crewRolesSave: function (d) { var rows = (crewState.roles[d.pid] || []).filter(function (r) { return r.user; }); if (!confirm('موافق؟ بتنحفظ أدوار المشروع وبتظهر للفريق.')) return; SRV.rpc('crew_project_roles_save', { p_id: d.pid, p_rows: rows }).then(function () { rsum['p' + d.pid] = rows; crewState.projects = null; toast('انحفظت أدوار المشروع ✓'); render(); }, function (e) { toast('تعذر الحفظ: ' + e.message); }); },
