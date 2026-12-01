@@ -10,7 +10,7 @@
   var CATS_OUT = ['أجر فريق', 'تمويل إعلاني', 'إيجار معدات', 'مواصلات', 'مصروف آخر'];
   var ROLES = [['creator', 'كونتنت كريتر'], ['editor', 'إيديتر'], ['designer', 'مصمم'], ['face', 'الوجه الإعلامي']];
   var MEDIA_SPECS = ['مصور فوتوغرافي', 'مصور فيديو', 'فيلم ميكر', 'مونتير', 'كونتنت كريتر', 'كاتب محتوى', 'مصمم جرافيك', 'موشن جرافيك', 'درون بايلوت', 'مدير إعلانات', 'سوشال ميديا ماناجر', 'مدير حسابات', 'وجه إعلامي', 'معلّق صوتي', 'مهندس صوت', 'مخرج', 'منتج', 'مساعد تصوير', 'إضاءة', 'ريتاتش', 'مودل', 'ميك أب أرتيست', 'ستايلست', 'مصمم UI/UX', 'مطوّر مواقع'];
-  var TITLES = ['مصور', 'مصور فوتوغرافي', 'مصمم', 'مونتير', 'كونتنت كريتر', 'كاتب محتوى', 'درون بايلوت', 'مدير إعلانات', 'فيلم ميكر', 'وجه إعلامي', 'موشن جرافيك', 'معلّق صوتي', 'مدير حسابات', 'مساعد تصوير'];
+  var TITLES = ['مصور فيديو', 'مصور فوتوغرافي', 'درون بايلوت', 'مونتير', 'مصمم', 'كاتب محتوى'];
   var SERVICES = ['إدارة صفحة', 'إدارة إعلانات', 'تصوير', 'مونتاج', 'تصميم', 'وجه إعلامي', 'كتابة محتوى', 'درون', 'تغطية فعالية'];
 
   /* ---------- أدوات ---------- */
@@ -627,7 +627,7 @@
   }
   function closeForm() { var m = document.getElementById('modal'); m.hidden = true; m.innerHTML = ''; formCb = null; }
   function memberOpts(none) { return (none ? [['', none]] : []).concat(db.users.filter(function (u) { return u.active !== false && u.role !== 'client'; }).map(function (u) { return [u.id, u.name]; })); }
-  function titleList() { var o = {}; TITLES.concat(db.users.map(function (u) { return u.title; })).concat(roleList(true)).forEach(function (t) { if (t) o[t] = 1; }); return Object.keys(o); }
+  function titleList() { return TITLES.slice(); }
   function roleList(raw) { var o = {}; db.clients.forEach(function (c) { normRoles(c).forEach(function (r) { if (r.role) o[r.role] = 1; }); }); return raw ? Object.keys(o) : TITLES.concat(Object.keys(o)).filter(function (x, i, a) { return a.indexOf(x) === i; }); }
   function serviceList() { var o = {}; SERVICES.concat(db.settings.services || []).concat(db.moves.map(function (m) { return m.service; })).forEach(function (t) { if (t) o[t] = 1; }); return Object.keys(o); }
   function normRoles(c) { if (Array.isArray(c.roles)) return c.roles; var out = []; var r = c.roles || {}; ROLES.forEach(function (x) { if (r[x[0]]) out.push({ role: x[1], user: r[x[0]] }); }); return out; }
@@ -913,7 +913,7 @@
   }
   function memberForm(u) {
     var edit = !!u; u = u || {};
-    var fields = [{ k: 'name', label: 'الاسم', req: true, value: u.name }, { k: 'title', label: 'الاختصاصات', type: 'checks', options: MEDIA_SPECS, value: u.title, wide: true }, { k: 'gender', label: 'الجنس', type: 'select', options: [['m', 'ذكر'], ['f', 'أنثى']], value: u.gender || 'm' }, { k: 'phone', label: 'رقم الموبايل', type: 'tel', req: true, value: u.phone }, { k: 'kind', label: 'نوع العقد', type: 'select', options: [['freelancer', 'فريلانسر'], ['employee', 'موظف']], value: u.kind || 'freelancer' }, { k: 'contract', label: 'قيمة العقد بالدولار', type: 'number', value: u.contract }, { k: 'shamcash', label: 'حساب شام كاش', ph: 'رقم أو اسم الحساب', value: u.shamcash }, { k: 'pass', label: edit ? 'كلمة سر جديدة (اتركها فارغة للإبقاء)' : 'كلمة سر مؤقتة', type: 'password', req: !edit }];
+    var fields = [{ k: 'name', label: 'الاسم', req: true, value: u.name }, { k: 'title', label: 'الدور', type: 'checks', options: TITLES, value: u.title, wide: true }, { k: 'gender', label: 'الجنس', type: 'select', options: [['m', 'ذكر'], ['f', 'أنثى']], value: u.gender || 'm' }, { k: 'phone', label: 'رقم الموبايل', type: 'tel', req: true, value: u.phone }, { k: 'kind', label: 'نوع العقد', type: 'select', options: [['freelancer', 'فريلانسر'], ['employee', 'موظف']], value: u.kind || 'freelancer' }, { k: 'contract', label: 'قيمة العقد بالدولار', type: 'number', value: u.contract }, { k: 'shamcash', label: 'حساب شام كاش', ph: 'رقم أو اسم الحساب', value: u.shamcash }, { k: 'pass', label: edit ? 'كلمة سر جديدة (اتركها فارغة للإبقاء)' : 'كلمة سر مؤقتة', type: 'password', req: !edit }];
     openForm(edit ? 'تعديل العضو' : 'عضو جديد', fields, function (v) {
       var ph = normPhone(v.phone); if (!ph) return { err: 'أدخل رقم موبايل صحيحاً.' };
       if (db.users.some(function (x) { return x.id !== u.id && (normPhone(x.phone) === ph || (!edit && normPhone(x.login_phone) === ph)); })) return { err: 'هذا الرقم مسجل لعضو آخر.' };
