@@ -1,7 +1,8 @@
 /* نظام شفق — الخطوة الأولى: الدخول، لوحة اليوم، العملاء، الفريق، المهام، المالية، الملف الشخصي */
-/* APPV id50 */
-var APPV = 'id50';
+/* APPV id51 */
+var APPV = 'id51';
 function isStandalone() { return window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); }
+function isIOS() { return /iP(hone|ad|od)/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 var fpickTry = null;
 (function () {
   'use strict';
@@ -2160,9 +2161,10 @@ var fpickTry = null;
       r.onerror = function () { no(r.error); };
     });
   }
-  function uqSave(it) { return uqStore('readwrite', function (s) { return s.put(it); }).catch(function () {}); }
+  function uqSave(it) { return uqStore('readwrite', function (s) { return s.put(it); }).then(function () { return true; }, function () { return false; }); }
   function uqLoad() {
     if (upq.items || !window.indexedDB || !ONLINE) return;
+    if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
     uqStore('readonly', function (s) { return s.getAll(); }).then(function (items) {
       upq.items = (items || []).filter(function (x) { return x && x.blob; });
       upq.items.forEach(function (x) { if (x.status === 'uploading') { x.status = 'pending'; uqSave(x); } });
@@ -2354,10 +2356,10 @@ var fpickTry = null;
           { k: 'file', label: 'اختر الملفات من جهازك (تقدر تختار أكتر من ملف)', type: 'file', accept: 'video/*,image/*', multiple: true, wide: true },
           { k: 'note', label: 'ملاحظة', type: 'area' }
         ], function (v) {
-          var fi = document.getElementById('m_file'), files = (fpicked['m_file'] && fpicked['m_file'].length) ? fpicked['m_file'] : (fi && fi.files ? Array.prototype.slice.call(fi.files) : []), file = files[0];
-          delete fpicked['m_file'];
+          var fi = document.getElementById('m_file'), tried = 'm_file' in fpicked, files = (fpicked['m_file'] && fpicked['m_file'].length) ? fpicked['m_file'] : (fi && fi.files ? Array.prototype.slice.call(fi.files) : []), file = files[0];
           var kl = v.kind === 'final' ? 'نهائي' : v.kind === 'other' ? 'أخرى' : 'خام', base = (v.name || '').trim() || itm || (file ? file.name.replace(/\.[^.]+$/, '') : '') || ((pr.name || 'ملف') + ' - ' + kl + ' - ' + today());
-          if (!file) return { err: 'اختر ملفاً من جهازك.' };
+          if (!file) return { err: tried ? 'المنتقي ما سلّم ولا ملف — الآيفون بيعلّق بالدفعات الكبيرة. قسّم الاختيار: 4-5 ملفات كل مرة، أو جرّب «استعراض».' : 'اختر ملفاً من جهازك.' };
+          delete fpicked['m_file'];
           if (!window.indexedDB) return { err: 'متصفحك ما بيدعم الرفع بالخلفية. حدّث المتصفح.' };
           var kn = v.kind === 'final' ? 'النهائي' : v.kind === 'other' ? 'أخرى' : 'المواد الخام';
           return SRV.rpc('crew_files_list', { p_project: d.id }).then(function (l) { return l || []; }, function () { return []; }).then(function (l) {
@@ -2367,14 +2369,17 @@ var fpickTry = null;
             var jobs = files.map(function (f, idx) {
               return { id: 'u' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 8), project: d.id, name: uniq(), ext: (f.name.match(/\.[^.]+$/) || [''])[0], blob: f, kind: v.kind, note: v.note || null, spath: spath, root: root, status: 'pending', progress: 0, err: '' };
             });
-            return jobs.reduce(function (p, j) { return p.then(function () { return uqSave(j); }); }, Promise.resolve()).then(function () {
+            var lost = 0;
+            return jobs.reduce(function (p, j) { return p.then(function () { return uqSave(j).then(function (ok) { if (!ok) lost++; }); }); }, Promise.resolve()).then(function () {
               upq.items = (upq.items || []).concat(jobs);
               delete crewState.files[d.id];
               uqChip(); uqPump();
-              return jobs.length === 1 ? 'الملف عم ينرفع بالخلفية، كمّل شغلك عادي ✓' : jobs.length + ' ملفات عم تنرفع بالخلفية، كمّل شغلك عادي ✓';
+              var msg = jobs.length === 1 ? 'الملف عم ينرفع بالخلفية، كمّل شغلك عادي ✓' : jobs.length + ' ملفات عم تنرفع بالخلفية، كمّل شغلك عادي ✓';
+              if (lost) msg += ' — تنبيه: مساحة الجهاز ضيقة، لا تقفل التطبيق ليخلص الرفع، والمرة الجاية دفعات أصغر.';
+              return msg;
             });
           });
-        }, itm ? 'الملف بينرفع لمجلد باسم «' + itm + '» بهالترتيب: نظام شفق ← العملاء ← ' + (cn || 'العميل') + ' ← اسم الريل ← المواد الخام (أو النهائي). بتحتاج تسجل دخول بحساب جوجل مرة وحدة.' : pr.drive_folder ? 'الملف بينرفع مباشرة لمجلد المشروع بدرايف. بتحتاج تسجل دخول بحساب جوجل مرة وحدة.' : 'المشروع مو مربوط بمجلد درايف، فالملف بينرفع لدرايفك أنت. اطلب من المدير يربط المجلد.') + (isStandalone() ? ' تلميح: إذا اخترت من «صور» وما ظهر العدد، افتح المنتقي مرة تانية واختار «استعراض».' : '');
+        }, itm ? 'الملف بينرفع لمجلد باسم «' + itm + '» بهالترتيب: نظام شفق ← العملاء ← ' + (cn || 'العميل') + ' ← اسم الريل ← المواد الخام (أو النهائي). بتحتاج تسجل دخول بحساب جوجل مرة وحدة.' : pr.drive_folder ? 'الملف بينرفع مباشرة لمجلد المشروع بدرايف. بتحتاج تسجل دخول بحساب جوجل مرة وحدة.' : 'المشروع مو مربوط بمجلد درايف، فالملف بينرفع لدرايفك أنت. اطلب من المدير يربط المجلد.') + (isIOS() ? ' ملاحظة: الآيفون بيعلّق بالدفعات الكبيرة — اختار 4-5 ملفات كل مرة، وإذا ما ظهر العدد جرّب «استعراض» بدل «صور».' : '');
       },
       crewFolder: function (d) {
         if (!isMgr()) return;
