@@ -540,7 +540,7 @@
     var t = today(), all = db.tasks.slice().sort(function (a, b) { return a.due < b.due ? -1 : 1; }), open = all.filter(function (x) { return !x.done; });
     var late = open.filter(function (x) { return x.due < t; }), td = open.filter(function (x) { return x.due === t; }), nx = open.filter(function (x) { return x.due > t; }), dn = all.filter(function (x) { return x.done; });
     var c = head('المهام', open.length + ' مهمة مفتوحة · ' + late.length + ' متأخرة', btn('+ مهمة جديدة', 'addTask', {}, 'pri'));
-    c += '<div class="kpis">' + kpi('مفتوحة', String(open.length)) + kpi('اليوم', String(td.length), true) + kpi('متأخرة', String(late.length)) + kpi('منجزة', String(dn.length)) + '</div>';
+    c += '<div class="kpis k4">' + kpi('مفتوحة', String(open.length)) + kpi('اليوم', String(td.length), true) + kpi('متأخرة', String(late.length)) + kpi('منجزة', String(dn.length)) + '</div>';
     c += tile('متأخرة', late.length + ' مهام', taskList(late, true), late.length > 0) + tile('اليوم', td.length + ' مهام', taskList(td, true), true) + tile('قادمة', nx.length + ' مهام', taskList(nx, true)) + tile('منجزة', dn.length + ' مهام', taskList(dn.slice(-15).reverse(), true));
     return shell(c);
   }
@@ -553,10 +553,17 @@
     else if (!db.rates[t]) c += '<p class="warn">سعر الصرف لم يُدخل اليوم.' + (lr ? ' الحركات بالليرة ستُحسب على آخر سعر: ' + h(lr.rate) + ' (' + h(dateAr(lr.date)) + ').' : ' أدخله من الأعلى قبل تسجيل أي حركة بالليرة.') + '</p>';
     c += '<div class="kpis">' + kpi('دخل الشهر', usd(inc), true) + kpi('مصاريف الشهر', usd(out)) + kpi('الصافي', usd(inc - out)) + kpi('الصندوق', usd(bx.total), false, 'دولار وليرة') + '</div>';
     var list = db.moves.slice().sort(function (a, b) { return a.date < b.date ? 1 : (a.date > b.date ? -1 : 0); }).slice(0, 60);
-    var tb = list.length ? '<div class="tbl"><table><thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>بالدولار</th><th></th></tr></thead><tbody>' + list.map(function (m) {
+    var tbd = list.length ? '<div class="tbl"><table><thead><tr><th>التاريخ</th><th>البيان</th><th>المبلغ</th><th>بالدولار</th><th></th></tr></thead><tbody>' + list.map(function (m) {
       var who = (m.client_id ? ' · ' + h(clientName(m.client_id)) : '') + (m.user_id ? ' · ' + h(userName(m.user_id)) : '');
       return '<tr class="' + (m.is_void ? 'done' : '') + '"><td>' + h(dateAr(m.date)) + '</td><td>' + h(m.cat) + (m.service ? ' · ' + h(m.service) : '') + (m.receipt ? ' · ' + h(m.receipt) : '') + (m.note ? ' · ' + h(m.note) : '') + who + (m.is_void ? ' · ملغاة' : '') + '</td><td>' + (m.cur === 'USD' ? '<span class="ltr">' + h(usd(m.amount)) + '</span>' : h(syp(m.amount)) + ' <span class="mu">@' + h(m.rate) + '</span>') + '</td><td><b class="ltr">' + (m.dir === 'in' ? '+' : '-') + h(usd(m.usd)) + '</b></td><td>' + (m.is_void ? btn('حذف نهائي', 'delMove', { id: m.id }, 'sm') : btn('إلغاء', 'voidMove', { id: m.id }, 'sm')) + '</td></tr>';
     }).join('') + '</tbody></table></div>' : '<p class="empty">لا حركات بعد.</p>';
+    var tbm = list.length ? '<div class="mvlist">' + list.map(function (m) {
+      var who = (m.client_id ? ' · ' + h(clientName(m.client_id)) : '') + (m.user_id ? ' · ' + h(userName(m.user_id)) : '');
+      var orig = m.cur === 'USD' ? '' : '<small>' + h(syp(m.amount)) + ' @' + h(m.rate) + '</small>';
+      return '<div class="mv' + (m.is_void ? ' done' : '') + '"><div class="mv-t"><b>' + h(m.cat) + (m.service ? ' · ' + h(m.service) : '') + '</b><small>' + h(dateAr(m.date)) + (m.receipt ? ' · ' + h(m.receipt) : '') + (m.note ? ' · ' + h(m.note) : '') + who + (m.is_void ? ' · ملغاة' : '') + '</small></div>' +
+        '<div class="mv-a"><b class="ltr ' + (m.dir === 'in' ? 'in' : 'out') + '">' + (m.dir === 'in' ? '+' : '-') + h(usd(m.usd)) + '</b>' + orig + (m.is_void ? btn('حذف نهائي', 'delMove', { id: m.id }, 'sm') : btn('إلغاء', 'voidMove', { id: m.id }, 'sm')) + '</div></div>';
+    }).join('') + '</div>' : '<p class="empty">لا حركات بعد.</p>';
+    var tb = '<div class="mvd">' + tbd + '</div><div class="mvm">' + tbm + '</div>';
     c += tile('الحركات', db.moves.length + ' حركة', tb, true);
     function debts(dir) { var l = db.debts.filter(function (d) { return d.dir === dir && !d.settled; }); return [l, l.length ? '<div class="rows">' + l.map(function (d) { return '<div><span>' + h(d.party) + (d.due ? ' · ' + h(dateAr(d.due)) : '') + '</span><span class="acts"><b class="ltr">' + h(usd(d.usd)) + '</b>' + btn('تسديد', 'settle', { id: d.id }, 'sm') + '</span></div>'; }).join('') + '</div>' : '<p class="empty">لا ديون.</p>']; }
     var a = debts('owe'), b = debts('owed');
@@ -631,10 +638,11 @@
         return rcv ? 'سُجّلت الدفعة · وصل ' + rcv : v.user_id && v.dir === 'out' ? 'سُجّلت · تم القبض لـ ' + userName(v.user_id) : 'سُجّلت الحركة';
   }
   var acts = {
+    planCopy: function (d) { var u = d.u || ''; function ok() { toast('اننسخ الرابط'); } if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, function () { window.prompt('انسخ الرابط', u); }); else { var t = document.createElement('textarea'); t.value = u; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); ok(); } catch (e) { window.prompt('انسخ الرابط', u); } t.remove(); } },
     teamPlanRefresh: function () { resetTeamPlans(); render(); },
     close: closeForm,
     openReceipt: function (d) { var it = byId('items', d.id); if (!it || !it.receipt || !isMgr()) return; var w = window.open('', '_blank'); SRV.receiptUrl(it.receipt).then(function (u) { if (w) w.location = u; else location.href = u; }, function () { if (w) w.close(); toast('تعذر فتح الوصل'); }); },
-    theme: function () { var go = function () { var l = document.body.classList.toggle('t-light'); document.body.classList.toggle('t-dark', !l); localStorage.setItem(TKEY, l ? 'light' : 'dark'); themeMeta(); render(); }; if (document.startViewTransition && !(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches)) document.startViewTransition(go); else go(); },
+    theme: function () { var go = function () { var l = document.body.classList.toggle('t-light'); document.body.classList.toggle('t-dark', !l); localStorage.setItem(TKEY, l ? 'light' : 'dark'); themeMeta(); render(); }; if (window.matchMedia && matchMedia('(max-width:900px)').matches && !matchMedia('(prefers-reduced-motion:reduce)').matches) { var ov = document.createElement('div'); ov.className = 'theme-veil'; ov.style.background = getComputedStyle(document.body).backgroundColor; document.body.appendChild(ov); void ov.offsetWidth; go(); requestAnimationFrame(function () { requestAnimationFrame(function () { ov.style.opacity = '0'; }); }); setTimeout(function () { ov.remove(); }, 900); return; } if (document.startViewTransition && !(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches)) document.startViewTransition(go); else go(); },
     moreNav: function () { document.body.classList.toggle('navopen'); },
     msgAdmin: function (d) { if (isMgr()) return; msgAdminForm(d.kind); },
     logout: function () { resetTeamPlans(); try { localStorage.removeItem(NKEY); if (window.indexedDB) indexedDB.deleteDatabase('shafq-notes'); } catch (e) {} pstate.data = null; pstate.month = ''; if (ONLINE) { SRV.idle().then(pushOff).then(function () { return SRV.signOut(); }).then(function () { db = blank(); location.hash = '#/'; checkSetup(); }); return; } localStorage.removeItem(SKEY); location.hash = '#/'; render(); },
@@ -1031,13 +1039,14 @@
     var c = head(title, 'المهام، المشاريع، الطلعات، النشر، الدفعات، ونهايات العقود', btn('الشهر السابق', 'calPrev') + btn('الشهر التالي', 'calNext') + btn('+ موعد جديد', 'addEvent', {}, 'pri'));
     var g = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'].map(function (d) { return '<div class="calh">' + d + '</div>'; }).join('');
     for (var i = 0; i < lead; i++) g += '<div aria-hidden="true"></div>';
-    var monthList = [];
+    var monthList = [], ag = '', WD = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
     for (var d = 1; d <= days; d++) {
       var ds = ym + '-' + pad(d), l = e[ds] || [];
       l.forEach(function (x) { monthList.push([h(x), h(dateAr(ds))]); });
-      g += '<div class="cald' + (ds === t ? ' now' : '') + '"><b>' + d + '</b>' + l.slice(0, 3).map(function (x) { return '<span>' + h(x) + '</span>'; }).join('') + (l.length > 3 ? '<span class="mu">+' + (l.length - 3) + '</span>' : '') + '</div>';
+      g += '<div class="cald' + (ds === t ? ' now' : '') + '"><b>' + d + '</b>' + l.slice(0, 3).map(function (x) { return '<span>' + h(x) + '</span>'; }).join('') + (l.length > 3 ? '<span class="mu">+' + (l.length - 3) + '</span>' : '') + (l.length ? '<i class="cd-dots" aria-hidden="true">' + l.slice(0, 3).map(function () { return '<u></u>'; }).join('') + '</i>' : '') + '</div>';
+      if (l.length) ag += '<div class="cag' + (ds === t ? ' now' : '') + '"><div class="cag-h"><b>' + d + '</b><span>' + WD[(lead + d - 1) % 7] + (ds === t ? ' · اليوم' : '') + '</span></div><div class="cag-l">' + l.map(function (x) { return '<div>' + h(x) + '</div>'; }).join('') + '</div></div>';
     }
-    c += '<div class="tbl"><div class="cal">' + g + '</div></div>' + tile('كل مواعيد الشهر', monthList.length + ' موعد', rows(monthList), monthList.length > 0 && monthList.length <= 12);
+    c += '<div class="tbl calwrap"><div class="cal">' + g + '</div></div><section class="cagenda"><h2>مواعيد الشهر <small>' + monthList.length + '</small></h2>' + (ag || '<p class="empty">ما في مواعيد بهالشهر.</p>') + '</section><div class="caltile">' + tile('كل مواعيد الشهر', monthList.length + ' موعد', rows(monthList), monthList.length > 0 && monthList.length <= 12) + '</div>';
     return shell(c);
   }
 
@@ -1476,16 +1485,22 @@
     mstate.pload[id] = 1;
     SRV.rpc('plan_info', { p_client: id }).then(function (r) { mstate.pinfo[id] = r || null; }, function (e) { mstate.pinfo[id] = { err: /plan_info|function/i.test(e.message || '') ? 'شغّل ملف 11-plan-pages.sql على Supabase أول.' : e.message }; }).then(function () { mstate.pload[id] = 0; render(); });
   }
+  function planUrl(id) { return location.origin + location.pathname + '#/preview-plan/' + encodeURIComponent(id); }
   function planBox(cl) {
     var id = cl.id; loadPlanInfo(id);
     var pi = mstate.pinfo[id], tpl = '<a class="btn" href="plan-template.xlsx" download="قالب-خطة-شفق.xlsx">تحميل قالب الخطة</a>';
-    var c = '<section class="planbox pb2"><div class="pb-h"><div><h2>صفحة الخطة للعميل</h2>';
-    if (pi === undefined) return c + '<p class="mu">جارٍ التحقق…</p></div></div></section>';
-    if (pi && pi.err) return c + '<p class="warn">' + h(pi.err) + '</p></div></div></section>';
-    if (!pi) return c + '<p class="mu">عبّي قالب الخطة، وارفعه مع ملف الـ PDF، والخطة بتظهر للعميل والفريق المعيّن بعد تسجيل الدخول.</p></div></div><div class="pb-grid">' + btn('إنشاء صفحة الخطة', 'planMake', { id: id }, 'pri') + tpl + '</div></section>';
-    var upd = pi.updated_at ? ' · آخر تحديث ' + h(dateAr(String(pi.updated_at).slice(0, 10))) : '';
-    return '<section class="planbox pb2"><div class="pb-h"><span class="pb-dot ' + (pi.active ? 'on' : 'off') + '" aria-hidden="true"></span><div><h2>صفحة الخطة للعميل</h2><p class="mu">' + (pi.active ? 'متاحة للمصرّح لهم' : 'موقوفة') + upd + (pi.pdf ? ' · فيها PDF' : '') + '</p></div></div>' +
+    var c = '<section class="planbox"><div class="pb-h"><h2>صفحة الخطة للعميل</h2>';
+    if (pi === undefined) return c + '<p class="mu">جارٍ التحقق…</p></div></section>';
+    if (pi && pi.err) return c + '<p class="warn">' + h(pi.err) + '</p></div></section>';
+    if (!pi) return c + '<p class="mu">عبّي قالب الخطة، وارفعه مع ملف الـ PDF، والخطة بتظهر للعميل والفريق المعيّن بعد تسجيل الدخول.</p></div><div class="acts">' + btn('إنشاء صفحة الخطة', 'planMake', { id: id }, 'pri') + tpl + '</div></section>';
+    var st = (pi.active ? 'الخطة متاحة للمصرّح لهم' : 'الخطة موقوفة') + (pi.updated_at ? ' · آخر تحديث ' + h(dateAr(String(pi.updated_at).slice(0, 10))) : '') + (pi.pdf ? ' · فيها ملف PDF' : '');
+    var link = '<div class="pb-link"><span class="ltr">' + h(planUrl(id).replace(/^https?:\/\//, '')) + '</span>' + btn('نسخ الرابط', 'planCopy', { u: planUrl(id) }, 'sm') + '<a class="btn sm" target="_blank" rel="noopener" href="' + h(planUrl(id)) + '">فتح</a></div><p class="mu pb-note">الرابط بيفتح بعد تسجيل الدخول. الخطة خاصة وما حدا بيشوفها بدون حساب.</p>';
+    var desk = c + '<p class="mu">' + st + '</p></div>' + link +
+      '<div class="acts"><a class="btn" href="#/preview-plan/' + encodeURIComponent(id) + '">معاينة الخطة</a></div>' +
+      '<div class="acts">' + btn('تحديث الخطة', 'planMake', { id: id }, 'pri') + btn(pi.active ? 'إيقاف الخطة' : 'تفعيل الخطة', 'planToggle', { id: id }) + tpl + '</div></section>';
+    var mob = '<section class="planbox pb2"><div class="pb-h"><span class="pb-dot ' + (pi.active ? 'on' : 'off') + '" aria-hidden="true"></span><div><h2>صفحة الخطة للعميل</h2><p class="mu">' + st + '</p></div></div>' + link +
       '<div class="pb-grid">' + btn('تحديث الخطة', 'planMake', { id: id }, 'pri') + '<a class="btn" href="#/preview-plan/' + encodeURIComponent(id) + '">معاينة الخطة</a>' + btn(pi.active ? 'إيقاف الخطة' : 'تفعيل الخطة', 'planToggle', { id: id }) + tpl + '</div></section>';
+    return '<div class="pbd">' + desk + '</div><div class="pbm">' + mob + '</div>';
   }
   function makePlan(id) {
     var cl = byId('clients', id), pi = mstate.pinfo[id] || {};
