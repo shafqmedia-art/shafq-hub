@@ -208,6 +208,16 @@ if(Q.get('embed'))document.documentElement.classList.add('embed');
 /* Plans are private: no public token, no anon key. Data arrives only from the signed-in app (same origin parent). */
 if(window.__PLAN__){render(window.__PLAN__);return}
 if(Q.get('demo')){try{var dd=JSON.parse(localStorage.getItem('shafq.demo.plan')||'null');if(dd){render(dd);return}}catch(e){}}
+var PK=Q.get('k');
+if(PK&&/^[a-f0-9]{64}$/.test(PK)){
+  state('','',true);
+  fetch('https://ypsarmfjbkxgoepmibia.supabase.co/rest/v1/rpc/public_plan',{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json','apikey':'sb_publishable_nH-QKU_Mwjkd1xvMQTOldg_irMRYWZY'},body:JSON.stringify({p_token:PK}),cache:'no-store',referrerPolicy:'no-referrer'})
+  .then(function(r){if(!r.ok)throw new Error('x');return r.json()}).then(function(d){
+    if(d&&d.client)render(d);
+    else state('الرابط غير متاح','هذا الرابط غير صحيح أو انوقف. اطلب رابط جديد من شفق ميديا.');
+  }).catch(function(){state('ما قدرنا نفتح الخطة','تأكد من الإنترنت وجرّب مرة ثانية.')});
+  return;
+}
 var pk=Q.get('private');
 if(pk){
   var fn=null;
