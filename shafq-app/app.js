@@ -1479,13 +1479,13 @@
   function planBox(cl) {
     var id = cl.id; loadPlanInfo(id);
     var pi = mstate.pinfo[id], tpl = '<a class="btn" href="plan-template.xlsx" download="قالب-خطة-شفق.xlsx">تحميل قالب الخطة</a>';
-    var c = '<section class="planbox"><div class="pb-h"><h2>صفحة الخطة للعميل</h2>';
-    if (pi === undefined) return c + '<p class="mu">جارٍ التحقق…</p></div></section>';
-    if (pi && pi.err) return c + '<p class="warn">' + h(pi.err) + '</p></div></section>';
-    if (!pi) return c + '<p class="mu">عبّي قالب الخطة، وارفعه مع ملف الـ PDF، والخطة بتظهر للعميل والفريق المعيّن بعد تسجيل الدخول.</p></div><div class="acts">' + btn('إنشاء صفحة الخطة', 'planMake', { id: id }, 'pri') + tpl + '</div></section>';
-    return c + '<p class="mu">' + (pi.active ? 'الخطة متاحة للمصرّح لهم' : 'الخطة موقوفة') + (pi.updated_at ? ' · آخر تحديث ' + h(dateAr(String(pi.updated_at).slice(0, 10))) : '') + (pi.pdf ? ' · فيها ملف PDF' : '') + '</p></div>' +
-      '<div class="acts"><a class="btn" href="#/preview-plan/' + encodeURIComponent(id) + '">معاينة الخطة</a></div>' +
-      '<div class="acts">' + btn('تحديث الخطة', 'planMake', { id: id }, 'pri') + btn(pi.active ? 'إيقاف الخطة' : 'تفعيل الخطة', 'planToggle', { id: id }) + tpl + '</div></section>';
+    var c = '<section class="planbox pb2"><div class="pb-h"><div><h2>صفحة الخطة للعميل</h2>';
+    if (pi === undefined) return c + '<p class="mu">جارٍ التحقق…</p></div></div></section>';
+    if (pi && pi.err) return c + '<p class="warn">' + h(pi.err) + '</p></div></div></section>';
+    if (!pi) return c + '<p class="mu">عبّي قالب الخطة، وارفعه مع ملف الـ PDF، والخطة بتظهر للعميل والفريق المعيّن بعد تسجيل الدخول.</p></div></div><div class="pb-grid">' + btn('إنشاء صفحة الخطة', 'planMake', { id: id }, 'pri') + tpl + '</div></section>';
+    var upd = pi.updated_at ? ' · آخر تحديث ' + h(dateAr(String(pi.updated_at).slice(0, 10))) : '';
+    return '<section class="planbox pb2"><div class="pb-h"><span class="pb-dot ' + (pi.active ? 'on' : 'off') + '" aria-hidden="true"></span><div><h2>صفحة الخطة للعميل</h2><p class="mu">' + (pi.active ? 'متاحة للمصرّح لهم' : 'موقوفة') + upd + (pi.pdf ? ' · فيها PDF' : '') + '</p></div></div>' +
+      '<div class="pb-grid">' + btn('تحديث الخطة', 'planMake', { id: id }, 'pri') + '<a class="btn" href="#/preview-plan/' + encodeURIComponent(id) + '">معاينة الخطة</a>' + btn(pi.active ? 'إيقاف الخطة' : 'تفعيل الخطة', 'planToggle', { id: id }) + tpl + '</div></section>';
   }
   function makePlan(id) {
     var cl = byId('clients', id), pi = mstate.pinfo[id] || {};
