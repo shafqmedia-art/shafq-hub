@@ -64,7 +64,10 @@ function render(d){
   document.title=(c.name||'خطة')+' · شفق ميديا';
   var byN={};(d.reels||[]).forEach(function(r){byN[r.n]=r});
   var groups=d.reel_groups||[['',(d.reels||[]).map(function(r){return r.n})]];
-  var tabs=[['goals','الأهداف'],['reels','الريلز'],['posts','المنشورات'],['publish','النشر والتصوير']];
+  var hasPosts=(P.items||[]).length>0||(C.items||[]).length>0;
+  var tabs=[['goals','الأهداف'],['reels','الريلز']];
+  if(hasPosts)tabs.push(['posts','المنشورات']);
+  tabs.push(['publish','النشر والتصوير']);
   if(d.calendar)tabs.push(['calendar','التقويم']);
 
   // top bar + compact hero + main tabs
@@ -93,7 +96,7 @@ function render(d){
   }));
 
   // 03 posts
-  h+=panel('posts','المنشورات والكاروسيلات',P.items.length+' منشورات ثابتة و'+C.items.length+' كاروسيلات',[
+  if(hasPosts)h+=panel('posts','المنشورات والكاروسيلات',P.items.length+' منشورات ثابتة و'+C.items.length+' كاروسيلات',[
     ['المنشورات','<p class="sub">'+esc(P.note||'')+'</p><div class="grid g4">'+P.items.map(function(p,i){return card(i+1,p[0],p[1],'post')}).join('')+'</div>',P.items.length],
     ['الكاروسيلات','<p class="sub">'+esc(C.note||'')+'</p><div class="grid g4">'+C.items.map(function(x,i){return '<div class="cd car"><span class="no">'+pad(i+1)+'</span><h3>'+esc(x.title)+(x.sub?'<span class="sub2">'+esc(x.sub)+'</span>':'')+'</h3><ol>'+x.slides.map(function(s){return '<li>'+esc(s)+'</li>'}).join('')+'</ol></div>'}).join('')+'</div>',C.items.length]
   ]);
