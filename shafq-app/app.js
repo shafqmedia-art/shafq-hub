@@ -537,7 +537,7 @@
       var byS = {}; planLeft.forEach(function (x) { var k = pst(x.status); byS[k] = (byS[k] || 0) + 1; });
       var byT = {}; planLeft.forEach(function (x) { var k = x.type || 'منشور'; byT[k] = (byT[k] || 0) + 1; });
       planHtml = '<p class="mu">' + Object.keys(byT).map(function (k) { return h(k) + ': ' + byT[k]; }).join(' · ') + '</p><p class="mu">' + PSTEPS.filter(function (k) { return byS[k]; }).map(function (k) { return h(k) + ': ' + byS[k]; }).join(' · ') + '</p>' +
-        rows(planLeft.slice(0, 8).map(function (x) { var ow = x.owner && byId('users', x.owner); return [h(x.name) + ' <span class="type">' + h(pst(x.status)) + '</span>', h([x.type || '', x.date ? dateAr(x.date) : 'بدون موعد', ow ? ow.name : ''].filter(Boolean).join(' · '))]; })) +
+        rows(planLeft.slice(0, 8).map(function (x) { var ow = x.owner && byId('users', x.owner); return [h(x.name) + ' <span class="type">' + h(pst(x.status)) + '</span>', h([x.type || '', x.date ? dateAr(x.date) : 'بدون موعد', ow ? ow.name : ''].filter(Boolean).join(' · ')) + (ONLINE && isMgr() ? ' ' + btn('رفع المواد', 'clientUpload', { id: id, item: x.id }, 'sm') : '')]; })) +
         (planLeft.length > 8 ? '<p class="mu">و ' + (planLeft.length - 8) + ' كمان</p>' : '') + '<a class="btn sm" href="#/client/' + h(id) + '/plan">فتح خطة المحتوى</a>';
     } else if (db.items.some(function (x) { return x.kind === 'post' && x.client_id === id; })) planHtml = '<p class="empty">كل منشورات الخطة اننشرت ✓</p>';
     else planHtml = '<p class="empty">ما في منشورات بخطة المحتوى بعد.</p>';
@@ -2031,9 +2031,21 @@
       });
     });
   }
-  function driveUpload(file, folder, say) {
+  function driveSub(tok, parent, name) {
+    var nm = String(name).replace(/[\\\/]/g, '-').trim().slice(0, 120), q = "mimeType='application/vnd.google-apps.folder' and trashed=false and name='" + nm.replace(/\\/g, '\\\\').replace(/'/g, "\\'") + "'" + (parent ? " and '" + parent + "' in parents" : " and 'root' in parents");
+    var H = { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' };
+    return fetch('https://www.googleapis.com/drive/v3/files?supportsAllDrives=true&includeItemsFromAllDrives=true&fields=files(id)&q=' + encodeURIComponent(q), { headers: H }).then(function (r) { if (!r.ok) throw new Error('تعذر قراءة مجلد المشروع بدرايف (' + r.status + ').'); return r.json(); }).then(function (j) {
+      if (j.files && j.files[0]) return j.files[0].id;
+      var body = { name: nm, mimeType: 'application/vnd.google-apps.folder' }; if (parent) body.parents = [parent];
+      return fetch('https://www.googleapis.com/drive/v3/files?supportsAllDrives=true&fields=id', { method: 'POST', headers: H, body: JSON.stringify(body) }).then(function (r) { if (!r.ok) throw new Error('تعذر إنشاء مجلد «' + nm + '» (' + r.status + ').'); return r.json(); }).then(function (f) { return f.id; });
+    });
+  }
+  function driveUpload(file, folder, say, sub) {
     return gToken().then(function (tok) {
       say('جارٍ بدء الرفع…');
+      return sub ? driveSub(tok, folder, sub) : folder;
+    }).then(function (folder2) {
+      var tok = gTok; folder = folder2;
       var meta = { name: file.name }; if (folder) meta.parents = [folder];
       return fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true&fields=id', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': file.type || 'application/octet-stream', 'X-Upload-Content-Length': String(file.size) }, body: JSON.stringify(meta) }).then(function (r) {
         if (!r.ok) throw new Error(r.status === 404 ? 'ما لقيت المجلد أو ما إلك صلاحية عليه.' : r.status === 403 ? 'ما إلك صلاحية تضيف للمجلد. اطلب من المدير يشاركه معك كمحرّر.' : 'تعذر بدء الرفع (' + r.status + ').');
@@ -2115,13 +2127,14 @@
         var cl = byId('clients', d.id); if (!cl) return;
         function go() {
           var ps = (crewState.projects || []).filter(function (x) { return x.client_id === cl.id || (!x.client_id && x.client_name === cl.name) || x.client_name === cl.name; });
-          if (ps.length === 1) { crewState.files = crewState.files || {}; acts.crewFileAdd({ id: ps[0].id }); return; }
+          var itn = d.item ? (byId('items', d.item) || {}).name : '';
+          if (ps.length === 1) { crewState.files = crewState.files || {}; acts.crewFileAdd({ id: ps[0].id, item: itn }); return; }
           if (!ps.length) {
             if (!confirm('ما في مشروع لـ ' + cl.name + ' بعد. أفتح له مشروع «مواد ' + cl.name + '» وأرفع عليه؟')) return;
             SRV.rpc('crew_project_save', { p_id: null, p_name: 'مواد ' + cl.name, p_client: cl.id, p_folder: null, p_members: [] }).then(function () { crewState.projects = null; return SRV.rpc('crew_projects_list', {}); }).then(function (l) { crewState.projects = l || []; go(); }, function (e) { toast(e.message || 'تعذر فتح المشروع'); });
             return;
           }
-          openForm('رفع مواد لـ ' + cl.name, [{ k: 'p', label: 'لأي مشروع؟', type: 'select', options: ps.map(function (x) { return [x.id, x.name]; }) }], function (v) { setTimeout(function () { acts.crewFileAdd({ id: v.p }); }, 50); return 'تمام'; }, null, 'التالي');
+          openForm('رفع مواد لـ ' + cl.name, [{ k: 'p', label: 'لأي مشروع؟', type: 'select', options: ps.map(function (x) { return [x.id, x.name]; }) }], function (v) { setTimeout(function () { acts.crewFileAdd({ id: v.p, item: itn }); }, 50); return 'تمام'; }, null, 'التالي');
         }
         if (crewState.projects) go(); else SRV.rpc('crew_projects_list', {}).then(function (l) { crewState.projects = l || []; go(); }, function (e) { toast(e.message || 'تعذر التحميل'); });
       },
@@ -2133,7 +2146,8 @@
       crewDel: function (d) { if (!isMgr() || !confirm('حذف المشروع وكل ملفاته من القائمة؟ (ملفات درايف ما بتنحذف)')) return; SRV.rpc('crew_project_delete', { p_id: d.id }).then(function () { crewState.projects = null; location.hash = '#/crew'; toast('انحذف المشروع'); }, function (e) { toast(e.message); }); },
       crewFileAdd: function (d) {
         var pr = (crewState.projects || []).filter(function (x) { return x.id === d.id; })[0] || {};
-        openForm('رفع ملف للمشروع', [
+        var itm = d.item || '';
+        openForm(itm ? 'رفع مواد: ' + itm : 'رفع ملف للمشروع', [
           { k: 'name', label: 'اسم الملف', req: true, wide: true },
           { k: 'kind', label: 'النوع', type: 'select', options: [['raw', 'خام'], ['final', 'نهائي'], ['other', 'أخرى']] },
           { k: 'file', label: 'اختر الملف من جهازك', type: 'file', wide: true },
@@ -2141,11 +2155,11 @@
           { k: 'note', label: 'ملاحظة', type: 'area' }
         ], function (v) {
           var fi = document.getElementById('m_file'), file = fi && fi.files && fi.files[0];
-          var add = function (url) { return SRV.rpc('crew_file_add', { p_project: d.id, p_name: v.name, p_kind: v.kind, p_url: url, p_note: v.note || null }).then(function () { delete crewState.files[d.id]; return 'انضاف الملف'; }); };
+          var add = function (url) { return SRV.rpc('crew_file_add', { p_project: d.id, p_name: (itm ? itm + ' · ' : '') + v.name, p_kind: v.kind, p_url: url, p_note: v.note || null }).then(function () { delete crewState.files[d.id]; return 'انضاف الملف'; }); };
           if (!file) { if (!v.url) return { err: 'اختر ملفاً أو الصق رابط درايف.' }; return add(v.url); }
           var er = document.getElementById('merr'), say = function (t) { if (er) er.textContent = t; };
-          return driveUpload(file, folderId(pr.drive_folder), say).then(add, function (e) { return { err: (e && e.message) || 'تعذر الرفع.' }; });
-        }, pr.drive_folder ? 'الملف بينرفع مباشرة لمجلد المشروع بدرايف. بتحتاج تسجل دخول بحساب جوجل مرة وحدة.' : 'المشروع مو مربوط بمجلد درايف، فالملف بينرفع لدرايفك أنت. اطلب من المدير يربط المجلد.');
+          return driveUpload(file, folderId(pr.drive_folder), say, itm).then(add, function (e) { return { err: (e && e.message) || 'تعذر الرفع.' }; });
+        }, itm ? 'الملف بينرفع لمجلد باسم «' + itm + '» داخل مجلد المشروع بدرايف، منفصل عن مواد باقي العناصر. بتحتاج تسجل دخول بحساب جوجل مرة وحدة.' : pr.drive_folder ? 'الملف بينرفع مباشرة لمجلد المشروع بدرايف. بتحتاج تسجل دخول بحساب جوجل مرة وحدة.' : 'المشروع مو مربوط بمجلد درايف، فالملف بينرفع لدرايفك أنت. اطلب من المدير يربط المجلد.');
       },
       crewFolder: function (d) {
         if (!isMgr()) return;
