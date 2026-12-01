@@ -106,11 +106,11 @@
 
   var NAV = [
     ['الرئيسية', [['لوحة اليوم', '#/'], ['التقويم', '#/calendar'], ['المهام', '#/tasks']]],
-    ['العمل', [['العملاء', '#/clients'], ['المشاريع', '#/m/projects'], ['الدرون', '#/m/drone'], ['المعدات', '#/m/gear'], ['التسويق', ''], ['ميتا', ''], ['المراسل', '#/reporter']]],
+    ['العمل', [['العملاء', '#/clients'], ['مشاريع الفريق', '#/crew'], ['المشاريع', '#/m/projects'], ['الدرون', '#/m/drone'], ['المعدات', '#/m/gear'], ['التسويق', ''], ['ميتا', ''], ['المراسل', '#/reporter']]],
     ['الناس', [['الفريق', '#/team'], ['فريلانس', '#/m/talent'], ['بنك المؤثرين', '#/m/influencers'], ['العملاء المحتملون', '#/m/leads'], ['صندوق الطلبات', '#/m/inbox']]],
     ['المال', [['المالية', '#/finance'], ['الأوراق', '#/m/papers'], ['التقارير', '#/reports']]]
   ];
-  var MNAV = [['اليوم', '#/'], ['مهامي', '#/tasks'], ['العملاء', '#/clients'], ['مالي', '#/money'], ['ملفي', '#/profile']];
+  var MNAV = [['اليوم', '#/'], ['مهامي', '#/tasks'], ['العملاء', '#/clients'], ['مالي', '#/money'], ['المشاريع', '#/crew'], ['ملفي', '#/profile']];
   var TI = {"bell": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z\"/><path d=\"M10 20.5a2 2 0 0 0 4 0\"/></svg>", "cal": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16M9 3v4M15 3v4\"/></svg>", "send": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20.5 3.5 3.5 10.6l6.8 2.6 2.6 6.8z\"/><path d=\"m10.3 13.2 4.4-4.4\"/></svg>", "sun": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4\"/></svg>", "moon": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z\"/></svg>", "home": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z\"/></svg>", "tasks": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"m8 12 3 3 5-6\"/></svg>", "users": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"9\" r=\"3.2\"/><path d=\"M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6\"/><path d=\"M15.5 6.2a3 3 0 0 1 0 5.6M17.5 14.6c1.6.6 2.7 2 3 4.4\"/></svg>", "money": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"6\" width=\"18\" height=\"12\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2.6\"/><path d=\"M6.5 9.5v5M17.5 9.5v5\"/></svg>", "more": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 7h16M4 12h16M4 17h16\"/></svg>", "user": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8.5\" r=\"3.6\"/><path d=\"M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6\"/></svg>", "x": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6 6 18\"/></svg>"};
   var TABS = [['اليوم', '#/', 'home'], ['المهام', '#/tasks', 'tasks'], ['العملاء', '#/clients', 'users'], ['المالية', '#/finance', 'money']];
   var CTABS = [['الرئيسية', '#/', 'home'], ['المحتوى', '#/content', 'cal'], ['الخطة', '#/plan', 'tasks'], ['حسابي', '#/account', 'money']];
@@ -140,7 +140,7 @@
   function isPhone() { return window.matchMedia && window.matchMedia('(max-width:900px)').matches; }
   function route() { return location.hash || '#/'; }
   function navHtml() {
-    var r = route(), base = r.indexOf('#/client/') === 0 ? '#/clients' : r, out = '';
+    var r = route(), base = r.indexOf('#/client/') === 0 ? '#/clients' : r.indexOf('#/crew/') === 0 ? '#/crew' : r, out = '';
     out += '<a class="brand" href="/" title="ارجع لموقع شفق ميديا"><img class="lg-w" src="' + LOGO_W + '" alt="شعار شفق"><img class="lg-b" src="' + LOGO_B + '" alt="شعار شفق"><div><b>شفق ميديا</b><span>' + (isMgr() ? 'نظام إدارة الأعمال' : 'واجهة الفريق') + '</span></div></a>';
     if (!isMgr()) { return out + MNAV.map(function (i) { return '<a href="' + i[1] + '" class="' + (base === i[1] ? 'on' : '') + '">' + i[0] + '</a>'; }).join('') + timeBox(); }
     var cur = secOf(r);
@@ -759,7 +759,7 @@
       });
     }).catch(function () { toast('تعذر تجهيز السند'); });
   }
-  var acts = {
+  var acts = Object.assign(crewActs(), {
     planCopy: function (d) { var u = d.u || ''; function ok() { toast('اننسخ الرابط'); } if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(u).then(ok, function () { window.prompt('انسخ الرابط', u); }); else { var t = document.createElement('textarea'); t.value = u; document.body.appendChild(t); t.select(); try { document.execCommand('copy'); ok(); } catch (e) { window.prompt('انسخ الرابط', u); } t.remove(); } },
     teamPlanRefresh: function () { resetTeamPlans(); render(); },
     close: closeForm,
@@ -896,7 +896,7 @@
       });
     },
     backup: function () { var a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([JSON.stringify(db)], { type: 'application/json' })); a.download = 'shafq-backup-' + today() + '.json'; a.click(); }
-  };
+  });
   function clientForm(c) {
     c = c || {};
     openForm(c.id ? 'تعديل العميل' : 'عميل جديد', [{ k: 'name', label: 'اسم العميل', req: true, value: c.name }, { k: 'kind', label: 'النوع', type: 'select', options: [['page', 'إدارة صفحات (عقد مستمر)'], ['project', 'مشروع']], value: c.kind || 'page' }, { k: 'value', label: 'قيمة العقد بالدولار', type: 'number', value: c.value }, { k: 'months', label: 'المدة بالأشهر', type: 'number', value: c.months }, { k: 'start_date', label: 'تاريخ البدء', type: 'date', value: c.start_date || today() }, { k: 'notes', label: 'ملاحظات', type: 'area', wide: true, value: c.notes }], function (v) {
@@ -1366,6 +1366,7 @@
     var tr = pays.map(function (p) { return '<tr><td>' + h(dateAr(p.date)) + '</td><td>' + (p.service ? '<span class="type">' + h(p.service) + '</span>' : '<span class="mu">—</span>') + '</td><td>' + (p.cur === 'SYP' ? h(syp(num(p.amount))) + ' <span class="mu">(<span class="ltr">' + h(usd(num(p.usd))) + '</span>)</span>' : '<span class="ltr">' + h(usd(num(p.usd))) + '</span>') + '</td><td><span class="ltr">' + h(p.receipt || '—') + '</span></td><td><b class="paid">مدفوعة</b></td></tr>'; }).join('') +
       sch.map(function (s0) { return '<tr><td>' + h(dateAr(s0.date)) + '</td><td><span class="mu">—</span></td><td><span class="ltr">' + h(usd(s0.usd)) + '</span></td><td><span class="mu">—</span></td><td><b class="due">' + (daysTo(s0.date) < 0 ? 'متأخرة' : 'مستحقة') + '</b></td></tr>'; }).join('');
     c += tile('الدفعات', pays.length + ' مدفوعة · ' + sch.length + ' مستحقة', tr ? '<div class="tbl"><table><thead><tr><th>التاريخ</th><th>عن شو</th><th>المبلغ</th><th>رقم الوصل</th><th>الحالة</th></tr></thead><tbody>' + tr + '</tbody></table></div>' : '<p class="empty">لا دفعات بعد.</p>', true);
+    c += crewOutputsHtml();
     c += '<div class="foot">' + (phone ? '<a class="btn pri" target="_blank" rel="noopener" href="' + h(waTo(phone, 'السلام عليكم، معكم ' + (cl.name || '') + '.')) + '">تواصل مع شفق · واتساب</a>' : '') + '<span class="mu">شفق ميديا</span></div>';
     var helloHtml = c.slice(top.length, cPlan), planHtml = c.slice(cPlan, cAcc), accHtml = c.slice(cAcc), r = route(), sec;
     if (r === '#/content') sec = planHtml;
@@ -1866,7 +1867,7 @@
     if (a === 'forgotOpen') { fstate = { open: true, sent: false, phone: (document.getElementById('l_phone') || {}).value || '', wa: '' }; render(); return; }
     if (a === 'forgotClose') { fstate.open = false; fstate.sent = false; render(); return; }
     if (!acts[a]) return;
-    if (!isMgr() && ['teamPlanRefresh', 'close', 'theme', 'logout', 'retry', 'delPhoto', 'chPass', 'portalRefresh', 'portalMonth', 'pushOn', 'pushLater', 'pushTest', 'moreNav', 'msgAdmin', 'review', 'reviewEdit'].indexOf(a) < 0) return;
+    if (!isMgr() && ['teamPlanRefresh', 'close', 'theme', 'logout', 'retry', 'delPhoto', 'chPass', 'portalRefresh', 'portalMonth', 'pushOn', 'pushLater', 'pushTest', 'moreNav', 'msgAdmin', 'review', 'reviewEdit', 'crewFileAdd', 'crewFilePlay', 'crewFileDel', 'crewNew', 'crewEdit', 'crewDel', 'crewToClient'].indexOf(a) < 0) return;
     acts[a](el.dataset);
   });
   document.addEventListener('change', function (e) {
@@ -1932,6 +1933,104 @@
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !document.getElementById('modal').hidden) closeForm(); });
 
   /* ---------- التشغيل ---------- */
+
+  /* ---------- مشاريع الفريق (مواد التصوير على درايف) ---------- */
+  var crewState = { projects: null, files: {}, err: '', play: '' };
+  function crewLoad() {
+    if (!ONLINE) { crewState.projects = []; return; }
+    crewState.projects = null;
+    SRV.rpc('crew_projects_list', {}).then(function (d) { crewState.projects = d || []; crewState.err = ''; }, function (e) { crewState.err = e.message || 'خطأ'; crewState.projects = []; }).then(render);
+  }
+  function crewFiles(pid) {
+    SRV.rpc('crew_files_list', { p_project: pid }).then(function (d) { crewState.files[pid] = d || []; render(); }, function (e) { toast(e.message || 'تعذر تحميل الملفات'); });
+  }
+  function crewMLabel(u) { return u.name + (u.title ? ' - ' + u.title : ''); }
+  function crewForm(pid) {
+    if (!isMgr()) return;
+    var p = pid ? (crewState.projects || []).filter(function (x) { return x.id === pid; })[0] : null;
+    var users = db.users.filter(function (u) { return u.active !== false && u.role === 'member'; });
+    var cur = p ? (p.members || []).map(function (m) { return m.name + (m.title ? ' - ' + m.title : ''); }) : [];
+    openForm(p ? 'تعديل المشروع' : 'مشروع جديد', [
+      { k: 'name', label: 'اسم المشروع', req: true, wide: true, value: p ? p.name : '' },
+      { k: 'client_id', label: 'العميل', type: 'select', options: clientOpts(), value: p ? (p.client_id || '') : '' },
+      { k: 'drive_folder', label: 'رابط مجلد درايف', wide: true, value: p ? (p.drive_folder || '') : '' },
+      { k: 'members', label: 'أعضاء الفريق', type: 'checks', options: users.map(crewMLabel), value: cur.join('،') }
+    ], function (v) {
+      var seln = tags(v.members);
+      var ids = users.filter(function (u) { return seln.indexOf(crewMLabel(u)) >= 0; }).map(function (u) { return u.id; });
+      return SRV.rpc('crew_project_save', { p_id: pid || null, p_name: v.name, p_client: v.client_id || null, p_folder: v.drive_folder || null, p_members: ids }).then(function () { crewState.projects = null; return 'حُفظ المشروع'; });
+    }, 'المواد بتنزل على مجلد المشروع بدرايف، والتطبيق بس بينظّمها وبيتحكم بمين يشوف شو.');
+  }
+  function vCrew(r) {
+    if (!ONLINE) return shell(head('مشاريع الفريق', 'يحتاج اتصال بالإنترنت', '') + '<p class="empty">هذا القسم يشتغل فقط مع الاتصال.</p>');
+    if (crewState.projects === null) { crewLoad(); return shell(head('مشاريع الفريق', '', '') + '<p class="empty">جارٍ التحميل…</p>'); }
+    if (r === '#/crew') {
+      var list = crewState.projects;
+      var body = list.length ? '<div class="slist">' + list.map(function (p) {
+        var mem = (p.members || []).map(function (m) { return m.name; }).join('، ');
+        return '<div class="sline"><span class="s-main"><b><a href="#/crew/' + h(p.id) + '">' + h(p.name) + '</a></b><small>' + h([p.client_name || 'بدون عميل', (p.files || 0) + ' ملف', mem].filter(Boolean).join(' · ')) + '</small></span><a class="btn sm" href="#/crew/' + h(p.id) + '">فتح</a></div>';
+      }).join('') + '</div>' : '<p class="empty">' + (crewState.err ? 'خطأ: ' + h(crewState.err) : (isMgr() ? 'لا مشاريع بعد. اعمل أول مشروع من الزر فوق.' : 'ما في مشاريع مسندة إلك بعد.')) + '</p>';
+      return shell(head('مشاريع الفريق', isMgr() ? 'كل المشاريع والمواد' : 'مشاريعي', isMgr() ? btn('+ مشروع جديد', 'crewNew', {}, 'pri') : '') + body);
+    }
+    var pid = decodeURIComponent(r.slice(7));
+    var p = crewState.projects.filter(function (x) { return x.id === pid; })[0];
+    if (!p) { location.hash = '#/crew'; return ''; }
+    if (!crewState.files[pid]) crewFiles(pid);
+    var fs = crewState.files[pid] || [];
+    var mem2 = (p.members || []).map(function (m) { return h(m.name) + (m.title ? ' <span class="mu">(' + h(m.title) + ')</span>' : ''); }).join('، ');
+    var c = head(p.name, p.client_name ? 'العميل: ' + p.client_name : 'بدون عميل', (isMgr() ? btn('تعديل', 'crewEdit', { id: pid }) + btn('حذف المشروع', 'crewDel', { id: pid }, 'danger') : '') + btn('+ رفع ملف', 'crewFileAdd', { id: pid }, 'pri'));
+    c += '<div class="sbox"><h2>الفريق</h2><p>' + (mem2 || 'لا أعضاء') + '</p>' + (p.drive_folder ? '<p><a class="btn sm" target="_blank" rel="noopener" href="' + h(p.drive_folder) + '">فتح مجلد درايف</a></p>' : '') + '</div>';
+    var playing = crewState.play && fs.filter(function (f) { return f.id === crewState.play; })[0];
+    if (playing) c += '<div class="sbox"><h2>' + h(playing.name) + '</h2>' + playerHtml({ video: playing.url }) + '</div>';
+    c += '<div class="sbox"><h2>الملفات <span class="mu">' + fs.length + '</span></h2>' + (fs.length ? '<div class="slist">' + fs.map(function (f) {
+      var kind = f.kind === 'final' ? 'نهائي' : f.kind === 'raw' ? 'خام' : 'أخرى';
+      var dl = videoSrc(f.url) || f.url;
+      return '<div class="sline"><span class="s-main"><b>' + h(f.name) + ' <span class="type">' + kind + '</span></b><small>' + h([f.by || '', f.at || '', f.note || ''].filter(Boolean).join(' · ')) + '</small></span><span class="mu">' +
+        (driveId(f.url) ? btn(crewState.play === f.id ? 'إغلاق' : 'تشغيل', 'crewFilePlay', { id: f.id, pid: pid }, 'sm') : '') +
+        '<a class="btn sm" target="_blank" rel="noopener" href="' + h(dl) + '">تنزيل</a>' +
+        (isMgr() && f.kind === 'final' ? ' ' + btn('إرسال للعميل', 'crewToClient', { id: f.id }, 'sm pri') : '') +
+        ((isMgr() || f.mine) ? ' ' + btn('حذف', 'crewFileDel', { id: f.id, pid: pid }, 'sm') : '') + '</span></div>';
+    }).join('') + '</div>' : '<p class="empty">لا ملفات بعد.</p>') + '</div>';
+    return shell(c);
+  }
+  function crewActs() {
+    return {
+      crewNew: function () { crewForm(null); },
+      crewEdit: function (d) { crewForm(d.id); },
+      crewDel: function (d) { if (!isMgr() || !confirm('حذف المشروع وكل ملفاته من القائمة؟ (ملفات درايف ما بتنحذف)')) return; SRV.rpc('crew_project_delete', { p_id: d.id }).then(function () { crewState.projects = null; location.hash = '#/crew'; toast('انحذف المشروع'); }, function (e) { toast(e.message); }); },
+      crewFileAdd: function (d) {
+        openForm('رفع ملف للمشروع', [
+          { k: 'name', label: 'اسم الملف', req: true, wide: true },
+          { k: 'kind', label: 'النوع', type: 'select', options: [['raw', 'خام'], ['final', 'نهائي'], ['other', 'أخرى']] },
+          { k: 'url', label: 'رابط الملف (Google Drive)', req: true, wide: true, ph: 'https://drive.google.com/file/d/...' },
+          { k: 'note', label: 'ملاحظة', type: 'area' }
+        ], function (v) {
+          return SRV.rpc('crew_file_add', { p_project: d.id, p_name: v.name, p_kind: v.kind, p_url: v.url, p_note: v.note || null }).then(function () { delete crewState.files[d.id]; return 'انضاف الملف'; });
+        }, 'ارفع الملف على مجلد المشروع بدرايف وخلي المشاركة «أي شخص معه الرابط»، بعدين الصق الرابط هون.');
+      },
+      crewFilePlay: function (d) { crewState.play = crewState.play === d.id ? '' : d.id; render(); },
+      crewFileDel: function (d) { if (!confirm('حذف الملف من القائمة؟ (الملف على درايف ما بينحذف)')) return; SRV.rpc('crew_file_delete', { p_id: d.id }).then(function () { delete crewState.files[d.pid]; render(); toast('انحذف الملف'); }, function (e) { toast(e.message); }); },
+      crewToClient: function (d) {
+        if (!isMgr() || !confirm('إرسال هذا النهائي للعميل ليوافق عليه؟')) return;
+        SRV.rpc('crew_file_to_client', { p_file: d.id }).then(function () { toast('انبعت للعميل، بيظهر عنده بصفحة الموافقات'); }, function (e) { toast(e.message); });
+      }
+    };
+  }
+  var pcrew = { data: null, loading: false };
+  function crewOutputs() {
+    if (!ONLINE || (me() || {}).role !== 'client') return [];
+    if (!pcrew.data && !pcrew.loading) { pcrew.loading = true; SRV.rpc('crew_client_outputs').then(function (d) { pcrew.data = d || []; }, function () { pcrew.data = []; }).then(function () { pcrew.loading = false; render(); }); }
+    return pcrew.data || [];
+  }
+  function crewOutputsHtml() {
+    var outs = crewOutputs();
+    if (!outs.length) return '';
+    return '<div class="head"><div><h1 style="font-size:26px">تسليمات المشاريع</h1><p>الشغل النهائي الجاهز من مشاريعك</p></div></div>' + outs.map(function (f) {
+      var dl = videoSrc(f.url) || f.url;
+      return '<article class="rcard"><div><b>' + h(f.name) + '</b><span class="mu">' + h([f.project || '', f.at || ''].filter(Boolean).join(' · ')) + '</span></div>' + playerHtml({ video: f.url }) + (f.note ? '<p class="rcap">' + h(f.note) + '</p>' : '') + '<div class="racts"><a class="btn" target="_blank" rel="noopener" href="' + h(dl) + '">تنزيل</a></div></article>';
+    }).join('');
+  }
+
   function render() {
     var app = document.getElementById('app'), r = route(), html;
     if (ONLINE && !state.ready) html = vLoading();
@@ -1942,11 +2041,12 @@
     else if (!ONLINE && !me()) html = vLogin();
     else if (r === '#/notes') html = vNotes();
     else if (me().role === 'client') html = vPortal();
-    else if (!isMgr()) { if (r === '#/team-plans') html = vTeamPlans(); else if (/^#\/team-plan\/[a-z0-9-]+$/i.test(r)) html = vTeamPlan(r.slice(12)); else if (r === '#/profile') html = vProfile(); else if (r === '#/tasks') html = vMemberTasks(); else if (r === '#/clients') html = vMemberClients(); else if (r === '#/money') html = vMemberMoney(); else if (r.indexOf('#/mc/') === 0) html = vMemberClient(decodeURIComponent(r.slice(5))); else if (r === '#/' || r === '') html = vMemberHome(); else { location.hash = '#/'; return; } }
+    else if (!isMgr()) { if (r === '#/team-plans') html = vTeamPlans(); else if (/^#\/team-plan\/[a-z0-9-]+$/i.test(r)) html = vTeamPlan(r.slice(12)); else if (r === '#/profile') html = vProfile(); else if (r === '#/tasks') html = vMemberTasks(); else if (r === '#/clients') html = vMemberClients(); else if (r === '#/money') html = vMemberMoney(); else if (r.indexOf('#/crew') === 0) html = vCrew(r); else if (r.indexOf('#/mc/') === 0) html = vMemberClient(decodeURIComponent(r.slice(5))); else if (r === '#/' || r === '') html = vMemberHome(); else { location.hash = '#/'; return; } }
     else if (/^#\/preview-plan\/[a-z0-9-]+$/i.test(r)) {
       var planId = r.slice(15);
       html = shell(head('معاينة الخطة', '', '<a class="btn" href="#/client/' + encodeURIComponent(planId) + '/plan">رجوع</a>') + privatePlanFrame(planId));
     }
+    else if (r.indexOf('#/crew') === 0) html = vCrew(r);
     else if (r === '#/clients') html = vClients();
     else if (/^#\/client\/[^/]+\/plan$/.test(r)) html = vClientPlan(r.slice(9, -5));
     else if (r.indexOf('#/client/') === 0) html = vClient(r.slice(9));
