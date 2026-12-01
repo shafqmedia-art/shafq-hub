@@ -819,3 +819,5 @@ h1,h2,h3,.head h1,.hello h1{font-weight:800}
 }
 @media (max-width:900px){.stabs a[href="#/m/influencers"]{display:none}}
 @media (max-width:900px){.tiles{gap:12px}}
+
+@media (max-width:900px){.ab-back{flex:none;margin-inline-end:-4px}.appbar .ab-brand{margin-inline-end:auto}}

@@ -136,7 +136,7 @@
     body += '<details class="mg"><summary><span>حسابي</span><small>1</small>' + CHEV + '</summary><div class="mg-l"><a href="#/profile" class="' + (r === '#/profile' ? 'on' : '') + '">ملفي</a></div></details>';
     return '<div class="more" role="dialog" aria-label="كل الأقسام"><div class="more-h"><h2>كل الأقسام</h2><button type="button" class="nav-x" data-act="moreNav" aria-label="إغلاق">' + TI.x + '</button></div><div class="more-g mg-wrap">' + body + '</div></div>';
   }
-  function appbar() { return '<header class="appbar"><a class="ab-brand" href="#/" aria-label="الرئيسية"><img class="lg-w" src="' + LOGO_W + '" alt=""><img class="lg-b" src="' + LOGO_B + '" alt=""><b>شفق</b></a><span class="ab-acts">' + (isMgr() || me().role === 'client' ? '' : '<button type="button" class="ab-ic" data-act="msgAdmin" aria-label="راسل الإدارة">' + TI.send + '</button>') + bellBtn('ab-ic') + '<button type="button" class="ab-ic" data-act="theme" aria-label="تبديل الثيم">' + (document.body.classList.contains('t-light') ? TI.moon : TI.sun) + '</button><a class="ab-who" href="' + (me().role === 'client' ? '#/account' : '#/profile') + '" aria-label="حسابي">' + avatar(me()) + '</a></span></header>'; }
+  function appbar() { var rt = route(); return '<header class="appbar">' + (rt === '#/' || rt === '#' || rt === '' ? '' : '<button type="button" class="ab-ic ab-back" data-act="goBack" aria-label="رجوع"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>') + '<a class="ab-brand" href="#/" aria-label="الرئيسية"><img class="lg-w" src="' + LOGO_W + '" alt=""><img class="lg-b" src="' + LOGO_B + '" alt=""><b>شفق</b></a><span class="ab-acts">' + (isMgr() || me().role === 'client' ? '' : '<button type="button" class="ab-ic" data-act="msgAdmin" aria-label="راسل الإدارة">' + TI.send + '</button>') + bellBtn('ab-ic') + '<button type="button" class="ab-ic" data-act="theme" aria-label="تبديل الثيم">' + (document.body.classList.contains('t-light') ? TI.moon : TI.sun) + '</button><a class="ab-who" href="' + (me().role === 'client' ? '#/account' : '#/profile') + '" aria-label="حسابي">' + avatar(me()) + '</a></span></header>'; }
   function isPhone() { return window.matchMedia && window.matchMedia('(max-width:900px)').matches; }
   function route() { return location.hash || '#/'; }
   function navHtml() {
@@ -578,7 +578,7 @@
     var a = debts('owe'), b = debts('owed');
     c += '<div class="tiles">' + tile('ديون عليّ', '<span class="ltr">' + h(usd(sum(a[0], function (d) { return d.usd; }))) + '</span>', a[1]) + tile('ديون لي', '<span class="ltr">' + h(usd(sum(b[0], function (d) { return d.usd; }))) + '</span>', b[1]) +
       tile('الصندوق', 'دولار وليرة', rows([['رصيد الدولار', '<span class="ltr">' + h(usd(bx.USD)) + '</span>'], ['رصيد الليرة', h(syp(bx.SYP))], ['آخر سعر صرف', lr ? h(lr.rate) + ' · ' + h(dateAr(lr.date)) : 'لم يُدخل']])) + '</div>';
-    c += '<section class="sbox mo dimp"><h2>استيراد ديون من إكسل</h2><p class="mu">حمّل القالب، عبّي الديون (النوع، الطرف، المبلغ، الاستحقاق)، وارفعه مرة وحدة.</p><div class="dimp-a"><a class="btn" href="debts-template.xlsx" download="قالب-ديون-شفق.xlsx">تحميل القالب</a><label class="btn pri" for="dfile">رفع ملف الديون</label><input id="dfile" type="file" accept=".xlsx" data-chg="dfile" hidden></div></section>';
+    c += '<section class="sbox mo dimp"><h2>استيراد ديون من إكسل</h2><p class="mu">حمّل القالب، عبّي الديون (النوع، الطرف، المبلغ بالدولار أو بالليرة، الاستحقاق)، وارفعه مرة وحدة.</p><div class="dimp-a"><a class="btn" href="debts-template.xlsx" download="قالب-ديون-شفق.xlsx">تحميل القالب</a><label class="btn pri" for="dfile">رفع ملف الديون</label><input id="dfile" type="file" accept=".xlsx" data-chg="dfile" hidden></div></section>';
     return shell(c);
   }
 
@@ -662,7 +662,7 @@
         return;
       }
       if (document.startViewTransition && !(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches)) document.startViewTransition(go); else go();
-    },    moreNav: function () { document.body.classList.toggle('navopen'); },
+    },    goBack: function () { if (history.length > 1 && document.referrer !== undefined && window.__navd) history.back(); else location.hash = '#/'; }, moreNav: function () { document.body.classList.toggle('navopen'); },
     msgAdmin: function (d) { if (isMgr()) return; msgAdminForm(d.kind); },
     logout: function () { resetTeamPlans(); try { localStorage.removeItem(NKEY); if (window.indexedDB) indexedDB.deleteDatabase('shafq-notes'); } catch (e) {} pstate.data = null; pstate.month = ''; if (ONLINE) { SRV.idle().then(pushOff).then(function () { return SRV.signOut(); }).then(function () { db = blank(); location.hash = '#/'; checkSetup(); }); return; } localStorage.removeItem(SKEY); location.hash = '#/'; render(); },
     retry: function () { boot(); },
@@ -1641,20 +1641,22 @@
     return { ok: ok, dup: dup, warn: warn };
   }
   function debtsFromRows(rows) {
-    var hi = -1, map = {}, H = { dir: 'النوع', party: 'الطرف', usd: 'المبلغ بالدولار', due: 'تاريخ الاستحقاق' };
+    var hi = -1, map = {}, H = { dir: 'النوع', party: 'الطرف', usd: 'المبلغ بالدولار', syp: 'المبلغ بالليرة السورية', due: 'تاريخ الاستحقاق' };
     for (var i = 0; i < Math.min(rows.length, 10) && hi < 0; i++) { if ((rows[i] || []).some(function (x) { return normAr(x) === normAr(H.party); })) hi = i; }
     if (hi < 0) throw new Error('ما لقيت عمود «الطرف». استعمل قالب الديون.');
     (rows[hi] || []).forEach(function (x, i) { Object.keys(H).forEach(function (k) { if (normAr(x) === normAr(H[k])) map[k] = i; }); });
-    if (map.usd == null || map.dir == null) throw new Error('ناقص عمود «النوع» أو «المبلغ بالدولار». استعمل قالب الديون.');
+    if ((map.usd == null && map.syp == null) || map.dir == null) throw new Error('ناقص عمود «النوع» أو «المبلغ بالدولار». استعمل قالب الديون.');
     if (rows.length > 600) throw new Error('الملف فيه أكتر من 600 سطر. قسّمه.');
     var ok = [], dup = 0, warn = [], seen = {};
     db.debts.forEach(function (d) { if (!d.settled) seen[d.dir + '|' + normAr(d.party) + '|' + d.usd + '|' + (d.due || '')] = 1; });
     rows.slice(hi + 1).forEach(function (r, n) {
       r = r || []; var line = hi + n + 2, g = function (k) { var v = map[k] == null ? '' : r[map[k]]; return v == null ? '' : v; };
-      var party = String(g('party')).trim(), raw = String(g('usd')).trim();
-      if (!party && !raw) return;
+      var party = String(g('party')).trim(), raw = String(g('usd')).trim(), rawS = String(g('syp')).trim();
+      if (!party && !raw && !rawS) return;
       var t = normAr(g('dir')).replace(/^دين\s+/, ''), dir = t === 'علي' || t === 'owe' ? 'owe' : t === 'لي' || t === 'owed' ? 'owed' : '';
       var usd = typeof g('usd') === 'number' ? g('usd') : num(arDigits(raw).replace(/[$\s]/g, ''));
+      var spv = typeof g('syp') === 'number' ? g('syp') : num(arDigits(rawS).replace(/[,٬\s]|ل\.?س/g, '')), srate = 0;
+      if (!(usd > 0) && spv > 0) { var rr = db.rates[today()] || (rateSug() || {}).rate || (lastRate() || {}).rate; if (rr > 0) { srate = Number(rr); usd = Math.round(spv / srate * 100) / 100; } else { warn.push('سطر ' + line + ': المبلغ بالليرة يحتاج سعر صرف. أدخل سعر اليوم من المالية'); return; } }
       if (!party) { warn.push('سطر ' + line + ': الطرف فاضي'); return; }
       if (!dir) { warn.push('سطر ' + line + ': النوع لازم «عليّ» أو «لي»'); return; }
       if (!(usd > 0)) { warn.push('سطر ' + line + ': المبلغ لازم يكون أكبر من صفر'); return; }
@@ -1662,7 +1664,7 @@
       if (g('due') !== '' && !due) warn.push('سطر ' + line + ': التاريخ غير مفهوم، انضاف الدين بدون استحقاق');
       var key = dir + '|' + normAr(party) + '|' + usd + '|' + due;
       if (seen[key]) { dup++; return; } seen[key] = 1;
-      ok.push({ id: uid(), dir: dir, party: party, usd: usd, due: due, settled: false });
+      var nd = { id: uid(), dir: dir, party: party, usd: usd, due: due, settled: false }; if (srate) { nd.syp = spv; nd.rate = srate; } ok.push(nd);
     });
     return { ok: ok, dup: dup, warn: warn };
   }
@@ -1817,7 +1819,7 @@
       window.addEventListener('focus', soft); setInterval(soft, 120000);
     }
     if (window.matchMedia) { var mq = window.matchMedia('(max-width:900px)'); var onMq = function () { if (route() === '#/' && isMgr && me() && isMgr()) render(); }; if (mq.addEventListener) mq.addEventListener('change', onMq); }
-    window.addEventListener('hashchange', function () { document.body.classList.remove('navopen'); if (route() === '#/notes') nstate.list = null; if (route().indexOf('#/team-plan/') === 0) resetTeamPlans(); enter(); render(); window.scrollTo(0, 0); });
+    window.addEventListener('hashchange', function () { window.__navd = 1; document.body.classList.remove('navopen'); if (route() === '#/notes') nstate.list = null; if (route().indexOf('#/team-plan/') === 0) resetTeamPlans(); enter(); render(); window.scrollTo(0, 0); });
     if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.type === 'note') { if (route() === '#/notes') nstate.list = null; updateBadge(); if (route() === '#/notes') render(); } });
     enter();
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(function () {});
