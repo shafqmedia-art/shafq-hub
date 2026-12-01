@@ -1868,7 +1868,7 @@
     if (a === 'forgotOpen') { fstate = { open: true, sent: false, phone: (document.getElementById('l_phone') || {}).value || '', wa: '' }; render(); return; }
     if (a === 'forgotClose') { fstate.open = false; fstate.sent = false; render(); return; }
     if (!acts[a]) return;
-    if (!isMgr() && ['teamPlanRefresh', 'close', 'theme', 'logout', 'retry', 'delPhoto', 'chPass', 'portalRefresh', 'portalMonth', 'pushOn', 'pushLater', 'pushTest', 'moreNav', 'msgAdmin', 'review', 'reviewEdit', 'crewFileAdd', 'crewFilePlay', 'crewFileDel', 'crewNew', 'crewEdit', 'crewDel', 'crewToClient'].indexOf(a) < 0) return;
+    if (!isMgr() && ['teamPlanRefresh', 'close', 'theme', 'logout', 'retry', 'delPhoto', 'chPass', 'portalRefresh', 'portalMonth', 'pushOn', 'pushLater', 'pushTest', 'moreNav', 'msgAdmin', 'review', 'reviewEdit', 'crewFileAdd', 'crewFolder', 'crewFilePlay', 'crewFileDel', 'crewNew', 'crewEdit', 'crewDel', 'crewToClient'].indexOf(a) < 0) return;
     acts[a](el.dataset);
   });
   document.addEventListener('change', function (e) {
@@ -1952,6 +1952,48 @@
     var sl = tags(it.team), ids = crewMembers().filter(function (u) { return sl.indexOf(crewMLabel(u)) >= 0; }).map(function (u) { return u.id; });
     return SRV.rpc('crew_project_sync', { p_item: String(it.id), p_name: it.name, p_client: it.client_id || null, p_members: ids }).then(function () { crewState.projects = null; crewState.files = {}; render(); }, function (e) { toast(e.message || 'تعذر ربط الفريق'); });
   }
+
+  /* ---------- رفع مباشر لدرايف ---------- */
+  var GCLIENT = '91965803693-mm8ijj67pgs7ot712s06u24scgv1v1k8.apps.googleusercontent.com', gTok = null, gExp = 0;
+  function folderId(u) { var m = String(u || '').match(/drive\.google\.com\/drive\/(?:u\/\d+\/)?folders\/([\w-]{10,})/) || String(u || '').match(/[?&]id=([\w-]{10,})/); return m ? m[1] : ''; }
+  function gisLoad() {
+    return new Promise(function (ok, no) {
+      if (window.google && google.accounts && google.accounts.oauth2) return ok();
+      var s = document.createElement('script'); s.src = 'https://accounts.google.com/gsi/client'; s.async = true; s.onload = function () { ok(); }; s.onerror = function () { no(new Error('تعذر تحميل تسجيل دخول جوجل. تأكد من الإنترنت.')); }; document.head.appendChild(s);
+    });
+  }
+  function gToken() {
+    if (gTok && Date.now() < gExp) return Promise.resolve(gTok);
+    return gisLoad().then(function () {
+      return new Promise(function (ok, no) {
+        var tc = google.accounts.oauth2.initTokenClient({ client_id: GCLIENT, scope: 'https://www.googleapis.com/auth/drive', callback: function (r) { if (r && r.access_token) { gTok = r.access_token; gExp = Date.now() + (Number(r.expires_in || 3000) - 120) * 1000; ok(gTok); } else no(new Error(r && r.error === 'access_denied' ? 'جوجل رفض الدخول. لازم المدير يضيف جيميلك كمستخدم تجريبي.' : 'ما تم تسجيل الدخول بجوجل.')); }, error_callback: function () { no(new Error('انلغى تسجيل الدخول بجوجل.')); } });
+        tc.requestAccessToken({ prompt: gTok ? '' : 'select_account' });
+      });
+    });
+  }
+  function driveUpload(file, folder, say) {
+    return gToken().then(function (tok) {
+      say('جارٍ بدء الرفع…');
+      var meta = { name: file.name }; if (folder) meta.parents = [folder];
+      return fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true&fields=id', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': file.type || 'application/octet-stream', 'X-Upload-Content-Length': String(file.size) }, body: JSON.stringify(meta) }).then(function (r) {
+        if (!r.ok) throw new Error(r.status === 404 ? 'ما لقيت المجلد أو ما إلك صلاحية عليه.' : r.status === 403 ? 'ما إلك صلاحية تضيف للمجلد. اطلب من المدير يشاركه معك كمحرّر.' : 'تعذر بدء الرفع (' + r.status + ').');
+        var loc = r.headers.get('Location'); if (!loc) throw new Error('تعذر بدء الرفع.');
+        return new Promise(function (ok, no) {
+          var x = new XMLHttpRequest(); x.open('PUT', loc);
+          x.upload.onprogress = function (e) { if (e.lengthComputable) say('جارٍ الرفع… ' + Math.round(e.loaded / e.total * 100) + '%'); };
+          x.onload = function () { if (x.status >= 200 && x.status < 300) { try { ok(JSON.parse(x.responseText).id); } catch (e) { no(new Error('رد غير متوقع من درايف.')); } } else no(new Error('فشل الرفع (' + x.status + ').')); };
+          x.onerror = function () { no(new Error('انقطع الاتصال أثناء الرفع.')); };
+          x.send(file);
+        });
+      }).then(function (id) {
+        say('جارٍ تجهيز الرابط…');
+        return fetch('https://www.googleapis.com/drive/v3/files/' + id + '/permissions?supportsAllDrives=true', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json' }, body: JSON.stringify({ role: 'reader', type: 'anyone' }) }).then(function (r) {
+          if (!r.ok) throw new Error('انرفع الملف بس تعذر تفعيل الرابط. افتح الملف بدرايف وخلي المشاركة «أي شخص معه الرابط» والصق رابطه.');
+          return 'https://drive.google.com/file/d/' + id + '/view';
+        });
+      });
+    });
+  }
   function crewMLabel(u) { return u.name + (u.title ? ' - ' + u.title : ''); }
   function crewForm(pid) {
     if (!isMgr()) return;
@@ -1990,7 +2032,7 @@
     if (!crewState.files[pid]) crewFiles(pid);
     var fs = crewState.files[pid] || [];
     var mem2 = (p.members || []).map(function (m) { return h(m.name) + (m.title ? ' <span class="mu">(' + h(m.title) + ')</span>' : ''); }).join('، ');
-    var c = head(p.name, p.client_name ? 'العميل: ' + p.client_name : 'بدون عميل', (isMgr() && p.item_id ? btn('تعديل المشروع', 'editItem', { mod: 'projects', id: p.item_id }) : isMgr() ? btn('تعديل', 'crewEdit', { id: pid }) + btn('حذف المشروع', 'crewDel', { id: pid }, 'danger') : '') + btn('+ رفع ملف', 'crewFileAdd', { id: pid }, 'pri'));
+    var c = head(p.name, p.client_name ? 'العميل: ' + p.client_name : 'بدون عميل', (isMgr() ? btn(p.drive_folder ? 'تغيير مجلد درايف' : 'ربط مجلد درايف', 'crewFolder', { id: pid }) : '') + (isMgr() && p.item_id ? btn('تعديل المشروع', 'editItem', { mod: 'projects', id: p.item_id }) : isMgr() ? btn('تعديل', 'crewEdit', { id: pid }) + btn('حذف المشروع', 'crewDel', { id: pid }, 'danger') : '') + btn('+ رفع ملف', 'crewFileAdd', { id: pid }, 'pri'));
     c += '<div class="sbox"><h2>الفريق</h2><p>' + (mem2 || 'لا أعضاء') + '</p>' + (p.drive_folder ? '<p><a class="btn sm" target="_blank" rel="noopener" href="' + h(p.drive_folder) + '">فتح مجلد درايف</a></p>' : '') + '</div>';
     var playing = crewState.play && fs.filter(function (f) { return f.id === crewState.play; })[0];
     if (playing) c += '<div class="sbox"><h2>' + h(playing.name) + '</h2>' + playerHtml({ video: playing.url }) + '</div>';
@@ -2011,14 +2053,28 @@
       crewEdit: function (d) { crewForm(d.id); },
       crewDel: function (d) { if (!isMgr() || !confirm('حذف المشروع وكل ملفاته من القائمة؟ (ملفات درايف ما بتنحذف)')) return; SRV.rpc('crew_project_delete', { p_id: d.id }).then(function () { crewState.projects = null; location.hash = '#/crew'; toast('انحذف المشروع'); }, function (e) { toast(e.message); }); },
       crewFileAdd: function (d) {
+        var pr = (crewState.projects || []).filter(function (x) { return x.id === d.id; })[0] || {};
         openForm('رفع ملف للمشروع', [
           { k: 'name', label: 'اسم الملف', req: true, wide: true },
           { k: 'kind', label: 'النوع', type: 'select', options: [['raw', 'خام'], ['final', 'نهائي'], ['other', 'أخرى']] },
-          { k: 'url', label: 'رابط الملف (Google Drive)', req: true, wide: true, ph: 'https://drive.google.com/file/d/...' },
+          { k: 'file', label: 'اختر الملف من جهازك', type: 'file', wide: true },
+          { k: 'url', label: 'أو الصق رابط درايف بدل الرفع', wide: true, ph: 'https://drive.google.com/file/d/...' },
           { k: 'note', label: 'ملاحظة', type: 'area' }
         ], function (v) {
-          return SRV.rpc('crew_file_add', { p_project: d.id, p_name: v.name, p_kind: v.kind, p_url: v.url, p_note: v.note || null }).then(function () { delete crewState.files[d.id]; return 'انضاف الملف'; });
-        }, 'ارفع الملف على مجلد المشروع بدرايف وخلي المشاركة «أي شخص معه الرابط»، بعدين الصق الرابط هون.');
+          var fi = document.getElementById('m_file'), file = fi && fi.files && fi.files[0];
+          var add = function (url) { return SRV.rpc('crew_file_add', { p_project: d.id, p_name: v.name, p_kind: v.kind, p_url: url, p_note: v.note || null }).then(function () { delete crewState.files[d.id]; return 'انضاف الملف'; }); };
+          if (!file) { if (!v.url) return { err: 'اختر ملفاً أو الصق رابط درايف.' }; return add(v.url); }
+          var er = document.getElementById('merr'), say = function (t) { if (er) er.textContent = t; };
+          return driveUpload(file, folderId(pr.drive_folder), say).then(add, function (e) { return { err: (e && e.message) || 'تعذر الرفع.' }; });
+        }, pr.drive_folder ? 'الملف بينرفع مباشرة لمجلد المشروع بدرايف. بتحتاج تسجل دخول بحساب جوجل مرة وحدة.' : 'المشروع مو مربوط بمجلد درايف، فالملف بينرفع لدرايفك أنت. اطلب من المدير يربط المجلد.');
+      },
+      crewFolder: function (d) {
+        if (!isMgr()) return;
+        var p = (crewState.projects || []).filter(function (x) { return x.id === d.id; })[0]; if (!p) return;
+        openForm('مجلد درايف للمشروع', [{ k: 'f', label: 'رابط المجلد', wide: true, value: p.drive_folder || '', ph: 'https://drive.google.com/drive/folders/...' }], function (v) {
+          if (v.f && !folderId(v.f)) return { err: 'الرابط لازم يكون رابط مجلد درايف.' };
+          return SRV.rpc('crew_project_save', { p_id: d.id, p_name: p.name, p_client: p.client_id || null, p_folder: v.f || null, p_members: (p.members || []).map(function (m) { return m.id; }) }).then(function () { crewState.projects = null; return 'انربط المجلد'; });
+        }, 'اعمل مجلد بدرايفك، وشاركه مع جيميلات الفريق كمحرّر، وبعدين الصق رابطه هون.');
       },
       crewFilePlay: function (d) { crewState.play = crewState.play === d.id ? '' : d.id; render(); },
       crewFileDel: function (d) { if (!confirm('حذف الملف من القائمة؟ (الملف على درايف ما بينحذف)')) return; SRV.rpc('crew_file_delete', { p_id: d.id }).then(function () { delete crewState.files[d.pid]; render(); toast('انحذف الملف'); }, function (e) { toast(e.message); }); },
