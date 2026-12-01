@@ -570,7 +570,7 @@
       var who = (m.client_id ? ' · ' + h(clientName(m.client_id)) : '') + (m.user_id ? ' · ' + h(userName(m.user_id)) : '');
       var orig = m.cur === 'USD' ? '' : '<small>' + h(syp(m.amount)) + ' @' + h(m.rate) + '</small>';
       return '<div class="mv' + (m.is_void ? ' done' : '') + '"><div class="mv-t"><b>' + h(m.cat) + (m.service ? ' · ' + h(m.service) : '') + '</b><small>' + h(dateAr(m.date)) + (m.receipt ? ' · ' + h(m.receipt) : '') + (m.note ? ' · ' + h(m.note) : '') + who + (m.is_void ? ' · ملغاة' : '') + '</small></div>' +
-        '<div class="mv-a"><b class="ltr ' + (m.dir === 'in' ? 'in' : 'out') + '">' + (m.dir === 'in' ? '+' : '-') + h(usd(m.usd)) + '</b>' + orig + (m.is_void ? btn('حذف نهائي', 'delMove', { id: m.id }, 'sm') : btn('سند', 'rcpMove', { id: m.id }, 'sm') + btn('إلغاء', 'voidMove', { id: m.id }, 'sm')) + '</div></div>';
+        '<div class="mv-a"><b class="ltr ' + (m.dir === 'in' ? 'in' : 'out') + '">' + (m.dir === 'in' ? '+' : '-') + h(usd(m.usd)) + '</b>' + orig + (m.is_void ? btn('حذف نهائي', 'delMove', { id: m.id }, 'sm') : btn('سند', 'rcpMove', { id: m.id }, 'sm') + btn('الطرف', 'editPayee', { id: m.id }, 'sm') + btn('إلغاء', 'voidMove', { id: m.id }, 'sm')) + '</div></div>';
     }).join('') + '</div>' : '<p class="empty">لا حركات بعد.</p>';
     var tb = '<div class="mvd">' + tbd + '</div><div class="mvm">' + tbm + '</div>';
     c += tile('الحركات', db.moves.length + ' حركة', tb, true);
@@ -688,48 +688,50 @@
     return shell(c);
   }
   function rcpOf(m) {
-    var party = m.client_id ? clientName(m.client_id) : m.user_id ? userName(m.user_id) : '';
-    return { kind: m.dir === 'in' ? 'in' : 'out', no: m.receipt || ('SND-' + String(m.date).replace(/-/g, '') + '-' + String(m.id).slice(-4).toUpperCase()), date: m.date, party: party, desc: [m.cat, m.service].filter(Boolean).join(' · '), amount: m.amount, cur: m.cur, rate: m.rate, usd: m.usd };
+    var asPay = m.dir !== 'in' && m.user_id, party = asPay ? userName(m.user_id) : m.client_id ? clientName(m.client_id) : m.user_id ? userName(m.user_id) : '';
+    return { kind: m.dir === 'in' ? 'in' : 'out', no: m.receipt || ('SND-' + String(m.date).replace(/-/g, '') + '-' + String(m.id).slice(-4).toUpperCase()), date: m.date, party: party, desc: [m.cat, m.service, asPay && m.client_id ? clientName(m.client_id) : ''].filter(Boolean).join(' · '), amount: m.amount, cur: m.cur, rate: m.rate, usd: m.usd };
   }
   function rcpOfDebt(d, amt, cur) {
     var m = dMeta(d), c = cur || m.cur, am = amt || m.tot;
     return { kind: d.dir === 'owe' ? 'debtout' : 'debtin', no: 'SND-' + today().replace(/-/g, '') + '-' + String(d.id).slice(-4).toUpperCase(), date: today(), party: m.name, desc: d.dir === 'owe' ? 'تسديد دين' : 'استلام دين', amount: am, cur: c, rate: dRate() || 1, usd: c === 'SYP' ? (dRate() ? am / dRate() : 0) : am };
   }
   function rcpDraw(r) {
+    var v = 'B';
     var W = 1240, H = 1748, c = document.createElement('canvas'); c.width = W; c.height = H; var x = c.getContext('2d');
     var KIND = { 'in': ['سند قبض', 'استلمنا من'], out: ['سند صرف', 'دفعنا إلى'], debtout: ['سند تسديد دين', 'دُفع إلى'], debtin: ['سند استلام دين', 'استلمنا من'] }[r.kind];
     var fonts = Promise.all([document.fonts.load('900 40px Cairo'), document.fonts.load('700 40px Cairo'), document.fonts.load('400 40px Cairo')]);
     var logo = new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = 'icons/logo-white.png'; });
-    return Promise.all([fonts, logo]).then(function (res) {
-      var lg = res[1], R = W - 90, L = 90;
-      function T(s, px, y, w, col, al, dir) { x.font = (w || 400) + ' ' + px + 'px Cairo, sans-serif'; x.fillStyle = col; x.direction = dir || 'rtl'; x.textAlign = al || 'right'; x.textBaseline = 'alphabetic'; x.fillText(s, al === 'center' ? W / 2 : al === 'left' ? L : R, y); }
-      x.fillStyle = '#fff'; x.fillRect(0, 0, W, H);
-      x.fillStyle = '#141414'; x.fillRect(0, 0, W, 260);
-      x.fillStyle = '#C3FA4F'; x.fillRect(0, 260, W, 14);
-      var tx = R;
-      if (lg) { var lh = 110, lw = lg.width / lg.height * lh; x.drawImage(lg, R - lw, 75, lw, lh); tx = R - lw - 28; }
-      x.font = '900 64px Cairo, sans-serif'; x.fillStyle = '#fff'; x.direction = 'rtl'; x.textAlign = 'right'; x.fillText('شفق ميديا', tx, 150);
-      x.font = '400 30px Cairo, sans-serif'; x.fillStyle = '#C3FA4F'; x.fillText('سند رسمي', tx, 196);
-      T(KIND[0], 84, 410, 900, '#141414');
-      x.fillStyle = '#C3FA4F'; x.fillRect(R - 120, 432, 120, 10);
-      var meta = [['رقم السند', r.no, 1], ['التاريخ', r.date, 1]];
-      var y = 520;
-      function row(label, val, ltr) { T(label, 30, y, 400, '#6B6B64'); T(val, 44, y + 62, 700, '#141414', 'right', ltr ? 'ltr' : 'rtl'); y += 118; x.fillStyle = '#E4E2D8'; x.fillRect(L, y - 38, W - 2 * L, 2); }
-      row('رقم السند', r.no, true); row('التاريخ', r.date, true);
-      if (r.party) row(KIND[1], r.party);
-      if (r.desc) row('البيان', r.desc);
-      y += 20;
-      x.fillStyle = '#C3FA4F'; var bx = L, bw = W - 2 * L, bh = r.cur === 'USD' ? 190 : 250, rr = 14;
-      x.beginPath(); x.moveTo(bx + rr, y); x.arcTo(bx + bw, y, bx + bw, y + bh, rr); x.arcTo(bx + bw, y + bh, bx, y + bh, rr); x.arcTo(bx, y + bh, bx, y, rr); x.arcTo(bx, y, bx + bw, y, rr); x.closePath(); x.fill();
-      T('المبلغ', 30, y + 56, 700, '#141414', 'right');
-      T(r.cur === 'USD' ? usd(r.amount) : syp(r.amount), 96, y + 160, 900, '#141414', 'center', r.cur === 'USD' ? 'ltr' : 'rtl');
-      if (r.cur !== 'USD') T('المعادل ' + usd(r.usd) + ' · سعر الصرف ' + Number(r.rate).toLocaleString('en-US'), 30, y + 220, 400, '#141414', 'center', 'rtl');
-      var sy = 1500;
-      x.fillStyle = '#141414'; x.fillRect(L, sy, 420, 3);
-      T('عبد الرحمن', 54, sy - 22, 900, '#141414', 'left');
-      T('التوقيع', 28, sy + 46, 400, '#6B6B64', 'left');
-      T('صادر عن شفق ميديا', 28, sy + 46, 400, '#6B6B64', 'right');
-      x.fillStyle = '#141414'; x.fillRect(0, H - 40, W, 40); x.fillStyle = '#C3FA4F'; x.fillRect(0, H - 40, 220, 40);
+    var logoB = new Promise(function (ok) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = function () { ok(null); }; i.src = 'icons/logo-black.png'; });
+    return Promise.all([fonts, logo, logoB]).then(function (res) {
+      var lw = res[1], lb = res[2], LIME = '#C3FA4F', INK = '#121211', CREAM = '#F4F2EA';
+      function T(s, px, X, Y, w, col, al, dir) { x.font = (w || 400) + ' ' + px + 'px Cairo, sans-serif'; x.fillStyle = col; x.direction = dir || 'rtl'; x.textAlign = al || 'right'; x.textBaseline = 'alphabetic'; x.fillText(s, X, Y); }
+      function RR(X, Y, w, h, rad, fill, stroke, lw2) { x.beginPath(); x.moveTo(X + rad, Y); x.arcTo(X + w, Y, X + w, Y + h, rad); x.arcTo(X + w, Y + h, X, Y + h, rad); x.arcTo(X, Y + h, X, Y, rad); x.arcTo(X, Y, X + w, Y, rad); x.closePath(); if (fill) { x.fillStyle = fill; x.fill(); } if (stroke) { x.strokeStyle = stroke; x.lineWidth = lw2 || 2; x.stroke(); } }
+      function seal(cx, cy, rad, col, bg) {
+        x.save(); x.translate(cx, cy); x.rotate(-0.2); x.strokeStyle = col; x.lineWidth = 5; x.beginPath(); x.arc(0, 0, rad, 0, 7); x.stroke(); x.lineWidth = 2; x.beginPath(); x.arc(0, 0, rad - 14, 0, 7); x.stroke();
+        for (var i = 0; i < 48; i++) { var a = i / 48 * 6.2832; x.beginPath(); x.arc(Math.cos(a) * (rad - 28), Math.sin(a) * (rad - 28), 2.6, 0, 7); x.fillStyle = col; x.fill(); }
+        x.textAlign = 'center'; T('شفق', 50, 0, -16, 900, col, 'center'); T('ميديا', 32, 0, 24, 700, col, 'center'); T('سند رسمي', 20, 0, 62, 400, col, 'center'); x.restore();
+      }
+      var money = r.cur === 'USD' ? usd(r.amount) : syp(r.amount), sub = r.cur !== 'USD' ? 'المعادل \u2066' + usd(r.usd) + '\u2069 · سعر الصرف \u2066' + Number(r.rate).toLocaleString('en-US') + '\u2069' : '';
+      var rows = [['رقم السند', r.no, 1], ['التاريخ', r.date, 1]]; if (r.party) rows.push([KIND[1], r.party]); if (r.desc) rows.push(['البيان', r.desc]);
+      if (v === 'B') {
+        x.fillStyle = '#F8F6EF'; x.fillRect(0, 0, W, H);
+        x.strokeStyle = INK; x.lineWidth = 3; x.strokeRect(36, 36, W - 72, H - 72); x.strokeStyle = 'rgba(18,18,17,.28)'; x.lineWidth = 1.5; x.strokeRect(52, 52, W - 104, H - 104);
+        x.fillStyle = INK; x.fillRect(36, 36, W - 72, 290); x.fillStyle = LIME; x.fillRect(36, 326, W - 72, 10);
+        var R = W - 100, tx = R;
+        if (lw) { var lh = 120, lww = lw.width / lw.height * lh; x.drawImage(lw, R - lww, 86, lww, lh); tx = R - lww - 32; }
+        T('شفق ميديا', 70, tx, 200, 900, '#fff', 'right');
+        T('رقم السند', 24, 100, 126, 400, '#A3A39C', 'left'); T(r.no, 38, 100, 176, 700, LIME, 'left', 'ltr');
+        T('التاريخ', 24, 100, 232, 400, '#A3A39C', 'left'); T(r.date, 32, 100, 276, 700, '#fff', 'left', 'ltr');
+        T(KIND[0], 92, R, 500, 900, INK, 'right'); x.fillStyle = LIME; x.fillRect(R - 150, 530, 150, 12);
+        var y = 640;
+        rows.slice(2).forEach(function (rw) { T(rw[0], 28, R, y, 400, '#6B6B64'); T(rw[1], 50, R, y + 66, 700, INK); y += 104; x.fillStyle = 'rgba(18,18,17,.16)'; x.fillRect(100, y - 18, W - 200, 2); y += 34; });
+        y += 10; var bh = sub ? 290 : 230; RR(100, y, W - 200, bh, 18, INK);
+        x.fillStyle = LIME; x.fillRect(W - 100 - 10, y + 26, 10, bh - 52);
+        T('المبلغ', 28, W - 140, y + 62, 700, '#A3A39C', 'right'); T(money, 112, W / 2 - 10, y + 176, 900, LIME, 'center', r.cur === 'USD' ? 'ltr' : 'rtl'); if (sub) T(sub, 30, W / 2 - 10, y + 238, 400, CREAM, 'center');
+        seal(250, H - 330, 120, INK); x.globalAlpha = 1;
+        var sy = H - 270; x.fillStyle = INK; x.fillRect(W - 100 - 440, sy, 440, 3); T('عبد الرحمن فتال يبرودي', 42, W - 100 - 220, sy - 24, 900, INK, 'center'); T('التوقيع', 26, W - 100 - 220, sy + 50, 400, '#6B6B64', 'center');
+        x.fillStyle = LIME; x.fillRect(36, H - 36 - 22, W - 72, 22); T('صادر عن شفق ميديا', 24, W / 2, H - 100, 400, '#6B6B64', 'center');
+      }
       return c;
     });
   }
@@ -874,6 +876,13 @@
         if (isMob()) setTimeout(function () { showReceipt(rcpOfDebt(dd, a, m.cur)); }, 80);
         return dd.settled ? 'سُدد الدين كامل' : 'سُجلت الدفعة · الباقي ' + dAmt(m.cur, Math.max(0, m.tot - m.paid - a));
       }, 'الباقي: ' + dAmt(m.cur, rem));
+    },
+    editPayee: function (d) {
+      var m = byId('moves', d.id); if (!m) return;
+      openForm('تغيير الطرف', [{ k: 'user_id', label: 'عضو الفريق', type: 'select', options: memberOpts('لا أحد'), value: m.user_id || '' }, { k: 'client_id', label: 'العميل (مرجع)', type: 'select', options: clientOpts(), value: m.client_id || '' }], function (v) {
+        if (m.dir === 'in' && v.user_id) return { err: 'الدفع لعضو الفريق نوعه دفع (مصروف).' };
+        m.user_id = v.user_id || ''; m.client_id = v.client_id || ''; return 'تغيّر الطرف';
+      }, 'السند بيعرض عضو الفريق كمستلم، والعميل بيظهر ببند البيان كمرجع.');
     },
     rcpMove: function (d) { var m = byId('moves', d.id); if (m) showReceipt(rcpOf(m)); },
     rcpSave: function () { if (!rcpCur) return; var f = new File([rcpCur.blob], rcpCur.name, { type: 'application/pdf' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function () {}); return; } var u = URL.createObjectURL(rcpCur.blob), a = document.createElement('a'); a.href = u; a.download = rcpCur.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); },
