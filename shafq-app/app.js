@@ -541,7 +541,7 @@
         (planLeft.length > 8 ? '<p class="mu">و ' + (planLeft.length - 8) + ' كمان</p>' : '') + '<a class="btn sm" href="#/client/' + h(id) + '/plan">فتح خطة المحتوى</a>';
     } else if (db.items.some(function (x) { return x.kind === 'post' && x.client_id === id; })) planHtml = '<p class="empty">كل منشورات الخطة اننشرت ✓</p>';
     else planHtml = '<p class="empty">ما في منشورات بخطة المحتوى بعد.</p>';
-    c += '<div class="tiles">' + tile('الأدوار', 'من يعمل على العميل', rolesHtml, true) +
+    c += driveBar(cl) + '<div class="tiles">' + tile('الأدوار', 'من يعمل على العميل', rolesHtml, true) +
       tile('المهام المفتوحة', planLeft.length ? planLeft.length + ' متبقي من الخطة' : tasks.length + ' مهام', planHtml + (tasks.length ? '<h3 class="mu" style="margin:14px 0 6px">مهام يدوية</h3>' + taskList(tasks, true) : '') + btn('+ مهمة', 'addTask', { client: id })) +
       tile('آخر الحركات', mv.length + ' حركة', rows(mv.slice(-8).reverse().map(function (m) { return [h(dateAr(m.date)) + ' · ' + h(m.cat) + (m.note ? ' · ' + h(m.note) : ''), '<span class="ltr">' + (m.dir === 'in' ? '+' : '-') + h(usd(m.usd)) + '</span>']; }))) +
 '</div>';
@@ -936,7 +936,7 @@
     c = c || {};
     openForm(c.id ? 'تعديل العميل' : 'عميل جديد', [{ k: 'name', label: 'اسم العميل', req: true, value: c.name }, { k: 'kind', label: 'النوع', type: 'select', options: [['page', 'إدارة صفحات (عقد مستمر)'], ['project', 'مشروع']], value: c.kind || 'page' }, { k: 'value', label: 'قيمة العقد بالدولار', type: 'number', value: c.value }, { k: 'months', label: 'المدة بالأشهر', type: 'number', value: c.months }, { k: 'start_date', label: 'تاريخ البدء', type: 'date', value: c.start_date || today() }, { k: 'notes', label: 'ملاحظات', type: 'area', wide: true, value: c.notes }], function (v) {
       var o = { name: v.name.trim(), kind: v.kind, value: num(v.value), months: num(v.months), start_date: v.start_date, notes: v.notes.trim() };
-      if (c.id) { Object.assign(c, o); db.tasks.forEach(function (t) { if (t.client_id === c.id) t.client_name = o.name; }); } else { o.id = uid(); o.roles = [{ role: '', user: '' }]; db.clients.push(o); }
+      if (c.id) { Object.assign(c, o); db.tasks.forEach(function (t) { if (t.client_id === c.id) t.client_name = o.name; }); } else { o.id = uid(); o.roles = [{ role: '', user: '' }]; db.clients.push(o); driveQueue(o.id); }
       return 'حُفظ العميل';
     });
   }
@@ -1228,12 +1228,12 @@
       if (!confirm((cash ? 'تحويل «' : 'تأكيد دفع وتحويل «') + it.name + '» إلى عميل؟\n' + (cash ? 'الدفع كاش، فما رح تنسجّل دفعة. سجّلها من المالية لما تستلم المبلغ.' : 'رح تنسجّل دفعة بقيمة ' + usd(num(it.amount)) + ' بالمالية.'))) return;
       var months = { 'شهري': 1, '3 أشهر': 3, '6 أشهر': 6, 'سنوي': 12 }[it.term] || 1;
       var cid = uid();
-      db.clients.push({ id: cid, name: it.name, kind: 'page', value: Math.round(num(it.amount) / months), months: months, start_date: today(), notes: 'اشتراك من الموقع · ' + (it.sub_no || '') + ' · باقة ' + (it.plan || '') + ' (' + (it.term || '') + ')' + (it.contact ? ' · المسؤول: ' + it.contact : '') + (it.phone ? ' · ' + it.phone : ''), roles: [{ role: '', user: '' }] });
+      db.clients.push({ id: cid, name: it.name, kind: 'page', value: Math.round(num(it.amount) / months), months: months, start_date: today(), notes: 'اشتراك من الموقع · ' + (it.sub_no || '') + ' · باقة ' + (it.plan || '') + ' (' + (it.term || '') + ')' + (it.contact ? ' · المسؤول: ' + it.contact : '') + (it.phone ? ' · ' + it.phone : ''), roles: [{ role: '', user: '' }] }); driveQueue(cid);
       if (!cash) db.moves.push({ id: uid(), date: it.pay_date || today(), dir: 'in', cat: 'دفعة عميل', amount: num(it.amount), cur: 'USD', rate: 1, usd: num(it.amount), note: 'اشتراك من الموقع ' + (it.sub_no || '') + ' · ' + (it.method || ''), service: 'اشتراك باقة ' + (it.plan || '') + ' (' + (it.term || '') + ')', receipt: it.sub_no || '', client_id: cid, user_id: '', item_id: '', created_by: me().id, is_void: false });
       it.status = 'حُجز'; it.client_done = cid; it.paid = cash ? 'كاش · لم يُدفع بعد' : 'تم التأكيد';
       save(); render(); toast(cash ? 'صار عميلاً' : 'تم تأكيد الدفع وصار عميلاً');
     },
-    lead2client: function (d) { var l = byId('items', d.id); if (!confirm('تحويل «' + l.name + '» إلى عميل؟')) return; db.clients.push({ id: uid(), name: l.name, kind: 'page', value: num(l.value), months: 0, start_date: today(), notes: l.notes || '', roles: [{ role: '', user: '' }] }); l.status = 'صار عميلاً'; save(); render(); toast('صار عميلاً'); },
+    lead2client: function (d) { var l = byId('items', d.id); if (!confirm('تحويل «' + l.name + '» إلى عميل؟')) return; db.clients.push({ id: uid(), name: l.name, kind: 'page', value: num(l.value), months: 0, start_date: today(), notes: l.notes || '', roles: [{ role: '', user: '' }] }); driveQueue(db.clients[db.clients.length - 1].id); l.status = 'صار عميلاً'; save(); render(); toast('صار عميلاً'); },
     planShare: function (d) {
       if (d.a === 'rotate' && !confirm('تجديد الرابط بيلغي الرابط القديم. متأكد؟')) return;
       if (d.a === 'off' && !confirm('إيقاف الرابط العام؟ الرابط الحالي ما رح يفتح.')) return;
@@ -2069,6 +2069,33 @@
       });
     });
   }
+  var DRIVE_SUBS = ['الخطة والمحتوى', 'المواد الخام', 'المونتاج', 'التصاميم', 'النهائي'];
+  function driveClientCreate(cl) {
+    return gToken().then(function (tok) {
+      var cur = Promise.resolve(null);
+      ['شفق', 'العملاء', cl.name].forEach(function (n) { cur = cur.then(function (p) { return driveSub(tok, p, n); }); });
+      return cur.then(function (fid) {
+        var q = Promise.resolve();
+        DRIVE_SUBS.forEach(function (n) { q = q.then(function () { return driveSub(tok, fid, n); }); });
+        return q.then(function () { return fid; });
+      });
+    }).then(function (fid) {
+      db.settings['drive_' + cl.id] = { s: 'done', folder: fid, url: 'https://drive.google.com/drive/folders/' + fid };
+      save(); render(); toast('انعمل مجلد درايف للعميل ✓');
+    });
+  }
+  function driveQueue(cid) {
+    if (!ONLINE || !isMgr()) return;
+    var cl = byId('clients', cid); if (!cl) return;
+    db.settings['drive_' + cid] = { s: 'pending' };
+    setTimeout(function () { driveClientCreate(cl).catch(function () { toast('مجلد درايف للعميل ما انعمل بعد. افتح صفحة العميل واضغط «إنشاء مجلد درايف».'); render(); }); }, 400);
+  }
+  function driveBar(cl) {
+    if (!ONLINE || !isMgr()) return '';
+    var d = db.settings['drive_' + cl.id];
+    if (d && d.s === 'done' && d.url) return '<p class="mu"><a class="btn sm" target="_blank" rel="noopener" href="' + h(d.url) + '">فتح مجلد درايف للعميل</a></p>';
+    return '<p class="mu">' + (d && d.s === 'pending' ? 'مجلد درايف للعميل بانتظار تسجيل دخول جوجل. ' : 'ما في مجلد درايف لهالعميل. ') + btn('إنشاء مجلد درايف', 'clientDrive', { id: cl.id }, 'sm') + '</p>';
+  }
   function crewMLabel(u) { return u.name + (u.title ? ' - ' + u.title : ''); }
   function crewForm(pid) {
     if (!isMgr()) return;
@@ -2126,18 +2153,19 @@
   function crewActs() {
     return {
       crewNew: function () { crewForm(null); },
+      clientDrive: function (d) { var cl = byId('clients', d.id); if (!cl) return; driveClientCreate(cl).catch(function (e) { toast((e && e.message) || 'تعذر إنشاء المجلد'); }); },
       clientUpload: function (d) {
         var cl = byId('clients', d.id); if (!cl) return;
         function go() {
           var ps = (crewState.projects || []).filter(function (x) { return x.client_id === cl.id || (!x.client_id && x.client_name === cl.name) || x.client_name === cl.name; });
           var itn = d.item ? (byId('items', d.item) || {}).name : '';
-          if (ps.length === 1) { crewState.files = crewState.files || {}; acts.crewFileAdd({ id: ps[0].id, item: itn, client: cl.name }); return; }
+          if (ps.length === 1) { crewState.files = crewState.files || {}; acts.crewFileAdd({ id: ps[0].id, item: itn, client: cl.name, cid: cl.id }); return; }
           if (!ps.length) {
             if (!confirm('ما في مشروع لـ ' + cl.name + ' بعد. أفتح له مشروع «مواد ' + cl.name + '» وأرفع عليه؟')) return;
             SRV.rpc('crew_project_save', { p_id: null, p_name: 'مواد ' + cl.name, p_client: cl.id, p_folder: null, p_members: [] }).then(function () { crewState.projects = null; return SRV.rpc('crew_projects_list', {}); }).then(function (l) { crewState.projects = l || []; go(); }, function (e) { toast(e.message || 'تعذر فتح المشروع'); });
             return;
           }
-          openForm('رفع مواد لـ ' + cl.name, [{ k: 'p', label: 'لأي مشروع؟', type: 'select', options: ps.map(function (x) { return [x.id, x.name]; }) }], function (v) { setTimeout(function () { acts.crewFileAdd({ id: v.p, item: itn, client: cl.name }); }, 50); return 'تمام'; }, null, 'التالي');
+          openForm('رفع مواد لـ ' + cl.name, [{ k: 'p', label: 'لأي مشروع؟', type: 'select', options: ps.map(function (x) { return [x.id, x.name]; }) }], function (v) { setTimeout(function () { acts.crewFileAdd({ id: v.p, item: itn, client: cl.name, cid: cl.id }); }, 50); return 'تمام'; }, null, 'التالي');
         }
         if (crewState.projects) go(); else SRV.rpc('crew_projects_list', {}).then(function (l) { crewState.projects = l || []; go(); }, function (e) { toast(e.message || 'تعذر التحميل'); });
       },
@@ -2149,7 +2177,7 @@
       crewDel: function (d) { if (!isMgr() || !confirm('حذف المشروع وكل ملفاته من القائمة؟ (ملفات درايف ما بتنحذف)')) return; SRV.rpc('crew_project_delete', { p_id: d.id }).then(function () { crewState.projects = null; location.hash = '#/crew'; toast('انحذف المشروع'); }, function (e) { toast(e.message); }); },
       crewFileAdd: function (d) {
         var pr = (crewState.projects || []).filter(function (x) { return x.id === d.id; })[0] || {};
-        var itm = d.item || '', cn = d.client || '';
+        var itm = d.item || '', cn = d.client || '', cdr = d.cid ? db.settings['drive_' + d.cid] : null;
         openForm(itm ? 'رفع مواد: ' + itm : 'رفع ملف للمشروع', [
           { k: 'name', label: 'اسم الملف', req: true, wide: true },
           { k: 'kind', label: 'النوع', type: 'select', options: [['raw', 'خام'], ['final', 'نهائي'], ['other', 'أخرى']] },
@@ -2162,6 +2190,7 @@
           if (!file) { if (!v.url) return { err: 'اختر ملفاً أو الصق رابط درايف.' }; return add(v.url); }
           var er = document.getElementById('merr'), say = function (t) { if (er) er.textContent = t; };
           var kn = v.kind === 'final' ? 'النهائي' : v.kind === 'other' ? 'أخرى' : 'المواد الخام';
+          if (itm && cdr && cdr.folder) return driveUpload(file, cdr.folder, say, [String(itm).replace(/:/g, ' -'), kn]).then(add, function (e) { return { err: (e && e.message) || 'تعذر الرفع.' }; });
           var spath = itm ? (pr.drive_folder ? [] : ['شفق']).concat(['العملاء', cn || pr.client_name || 'بدون عميل', String(itm).replace(/:/g, ' -'), kn]) : null;
           return driveUpload(file, folderId(pr.drive_folder), say, spath).then(add, function (e) { return { err: (e && e.message) || 'تعذر الرفع.' }; });
         }, itm ? 'الملف بينرفع لمجلد باسم «' + itm + '» بهالترتيب: شفق ← العملاء ← ' + (cn || 'العميل') + ' ← اسم الريل ← المواد الخام (أو النهائي). بتحتاج تسجل دخول بحساب جوجل مرة وحدة.' : pr.drive_folder ? 'الملف بينرفع مباشرة لمجلد المشروع بدرايف. بتحتاج تسجل دخول بحساب جوجل مرة وحدة.' : 'المشروع مو مربوط بمجلد درايف، فالملف بينرفع لدرايفك أنت. اطلب من المدير يربط المجلد.');
