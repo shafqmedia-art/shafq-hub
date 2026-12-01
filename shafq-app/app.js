@@ -685,18 +685,6 @@
     }).join('') + '</div>' : '<p class="empty">لا ديون مسددة بعد.</p>') + '</section>';
     return shell(c);
   }
-  window.shafqSeedDebts = function (list) {
-    if (!isMgr() || !Array.isArray(list)) return 'no';
-    var have = {}; db.debts.forEach(function (d) { have[normAr(dName(d))] = 1; }); var n = 0;
-    list.forEach(function (x) {
-      if (!x || !x.name || have[normAr(x.name)]) return; have[normAr(x.name)] = 1;
-      var d = { id: uid(), dir: 'owe', party: '', usd: 0, due: '', settled: false };
-      dApply(d, { name: x.name, cur: x.cur === 'SYP' ? 'SYP' : 'USD', tot: Number(x.tot) }, Number(x.paid) || 0, x.at || '');
-      if (x.done) { d.settled = true; }
-      db.debts.push(d); n++;
-    });
-    save(); render(); return 'added ' + n;
-  };
   function rcpOf(m) {
     var party = m.client_id ? clientName(m.client_id) : m.user_id ? userName(m.user_id) : '';
     return { kind: m.dir === 'in' ? 'in' : 'out', no: m.receipt || ('SND-' + String(m.date).replace(/-/g, '') + '-' + String(m.id).slice(-4).toUpperCase()), date: m.date, party: party, desc: [m.cat, m.service].filter(Boolean).join(' · '), amount: m.amount, cur: m.cur, rate: m.rate, usd: m.usd };
