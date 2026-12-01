@@ -2043,7 +2043,7 @@
       return fetch('https://www.googleapis.com/drive/v3/files?supportsAllDrives=true&fields=id', { method: 'POST', headers: H, body: JSON.stringify(body) }).then(function (r) { if (!r.ok) throw new Error('تعذر إنشاء مجلد «' + nm + '» (' + r.status + ').'); return r.json(); }).then(function (f) { return f.id; });
     });
   }
-  function driveUpload(file, folder, say, sub) {
+  function driveUpload(file, folder, say, sub, dname) {
     return gToken().then(function (tok) {
       say('جارٍ بدء الرفع…');
       if (!sub) return folder;
@@ -2052,7 +2052,7 @@
       return cur;
     }).then(function (folder2) {
       var tok = gTok; folder = folder2;
-      var meta = { name: file.name }; if (folder) meta.parents = [folder];
+      var meta = { name: dname || file.name }; if (folder) meta.parents = [folder];
       return fetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=resumable&supportsAllDrives=true&fields=id', { method: 'POST', headers: { Authorization: 'Bearer ' + tok, 'Content-Type': 'application/json; charset=UTF-8', 'X-Upload-Content-Type': file.type || 'application/octet-stream', 'X-Upload-Content-Length': String(file.size) }, body: JSON.stringify(meta) }).then(function (r) {
         if (!r.ok) throw new Error(r.status === 404 ? 'ما لقيت المجلد أو ما إلك صلاحية عليه.' : r.status === 403 ? 'ما إلك صلاحية تضيف للمجلد. اطلب من المدير يشاركه معك كمحرّر.' : 'تعذر بدء الرفع (' + r.status + ').');
         var loc = r.headers.get('Location'); if (!loc) throw new Error('تعذر بدء الرفع.');
@@ -2166,10 +2166,6 @@
     }).join('') + '</div>' : '<p class="empty">لا ملفات بعد.</p>') + '</div>';
     return shell(c);
   }
-  document.addEventListener('change', function (e) {
-    var t = e.target; if (!t || t.id !== 'm_file' || !t.files || !t.files[0]) return;
-    var n = document.getElementById('m_name'); if (n && !n.value.trim()) n.value = t.files[0].name;
-  });
   function crewActs() {
     return {
       crewNew: function () { crewForm(null); },
@@ -2199,21 +2195,27 @@
         var pr = (crewState.projects || []).filter(function (x) { return x.id === d.id; })[0] || {};
         var itm = d.item || '', cn = d.client || '', cdr = d.cid ? db.settings['drive_' + d.cid] : null;
         openForm(itm ? 'رفع مواد: ' + itm : 'رفع ملف للمشروع', [
-          { k: 'name', label: 'اسم الملف (اختياري)', wide: true, ph: 'بيتعبّى تلقائياً من الملف' },
+          { k: 'name', label: 'اسم الملف (اختياري)', wide: true, value: itm, ph: itm ? '' : 'بيتعبّى تلقائياً من الملف' },
           { k: 'kind', label: 'النوع', type: 'select', options: [['raw', 'خام'], ['final', 'نهائي'], ['other', 'أخرى']] },
           { k: 'file', label: 'اختر الملف من جهازك', type: 'file', wide: true },
           { k: 'url', label: 'أو الصق رابط درايف بدل الرفع', wide: true, ph: 'https://drive.google.com/file/d/...' },
           { k: 'note', label: 'ملاحظة', type: 'area' }
         ], function (v) {
           var fi = document.getElementById('m_file'), file = fi && fi.files && fi.files[0];
-          var kl = v.kind === 'final' ? 'نهائي' : v.kind === 'other' ? 'أخرى' : 'خام', nmv = (v.name || '').trim() || (file ? file.name : '') || ((itm || pr.name || 'ملف') + ' - ' + kl + ' - ' + today());
-          var add = function (url) { return SRV.rpc('crew_file_add', { p_project: d.id, p_name: (itm ? itm + ' · ' : '') + nmv, p_kind: v.kind, p_url: url, p_note: v.note || null }).then(function () { delete crewState.files[d.id]; return 'انضاف الملف'; }); };
-          if (!file) { if (!v.url) return { err: 'اختر ملفاً أو الصق رابط درايف.' }; return add(v.url); }
+          var kl = v.kind === 'final' ? 'نهائي' : v.kind === 'other' ? 'أخرى' : 'خام', base = (v.name || '').trim() || itm || (file ? file.name.replace(/\.[^.]+$/, '') : '') || ((pr.name || 'ملف') + ' - ' + kl + ' - ' + today());
+          if (!file && !v.url) return { err: 'اختر ملفاً أو الصق رابط درايف.' };
           var er = document.getElementById('merr'), say = function (t) { if (er) er.textContent = t; };
           var kn = v.kind === 'final' ? 'النهائي' : v.kind === 'other' ? 'أخرى' : 'المواد الخام';
-          if (itm && cdr && cdr.folder) return driveUpload(file, cdr.folder, say, [String(itm).replace(/:/g, ' -'), kn]).then(add, function (e) { return { err: (e && e.message) || 'تعذر الرفع.' }; });
-          var spath = itm ? (pr.drive_folder ? [] : ['نظام شفق']).concat(['العملاء', cn || pr.client_name || 'بدون عميل', String(itm).replace(/:/g, ' -'), kn]) : null;
-          return driveUpload(file, folderId(pr.drive_folder), say, spath).then(add, function (e) { return { err: (e && e.message) || 'تعذر الرفع.' }; });
+          return SRV.rpc('crew_files_list', { p_project: d.id }).then(function (l) { return l || []; }, function () { return []; }).then(function (l) {
+            var used = l.map(function (f) { return f.name; }), nm = base, n = 2;
+            while (used.indexOf(nm) >= 0) { nm = base + ' ' + n++; }
+            var add = function (url) { return SRV.rpc('crew_file_add', { p_project: d.id, p_name: nm, p_kind: v.kind, p_url: url, p_note: v.note || null }).then(function () { delete crewState.files[d.id]; return 'انضاف الملف'; }); };
+            if (!file) return add(v.url);
+            var ext = (file.name.match(/\.[^.]+$/) || [''])[0], dname = nm + ext, bad = function (e) { return { err: (e && e.message) || 'تعذر الرفع.' }; };
+            if (itm && cdr && cdr.folder) return driveUpload(file, cdr.folder, say, [String(itm).replace(/:/g, ' -'), kn], dname).then(add, bad);
+            var spath = itm ? (pr.drive_folder ? [] : ['نظام شفق']).concat(['العملاء', cn || pr.client_name || 'بدون عميل', String(itm).replace(/:/g, ' -'), kn]) : null;
+            return driveUpload(file, folderId(pr.drive_folder), say, spath, dname).then(add, bad);
+          });
         }, itm ? 'الملف بينرفع لمجلد باسم «' + itm + '» بهالترتيب: نظام شفق ← العملاء ← ' + (cn || 'العميل') + ' ← اسم الريل ← المواد الخام (أو النهائي). بتحتاج تسجل دخول بحساب جوجل مرة وحدة.' : pr.drive_folder ? 'الملف بينرفع مباشرة لمجلد المشروع بدرايف. بتحتاج تسجل دخول بحساب جوجل مرة وحدة.' : 'المشروع مو مربوط بمجلد درايف، فالملف بينرفع لدرايفك أنت. اطلب من المدير يربط المجلد.');
       },
       crewFolder: function (d) {
