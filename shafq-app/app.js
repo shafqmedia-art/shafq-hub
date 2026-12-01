@@ -1625,7 +1625,7 @@
     var d = {
       v: 1, client: { name: cl.name, en: I('الاسم بالإنجليزي') },
       title: I('العنوان') || 'الخطة التسويقية والمحتوى الشهري', kicker: I('عنوان صغير') || 'خطة الشهر الجديد من شفق ميديا',
-      date: I('التاريخ') || dateAr(today()), city: I('المدينة') || 'دمشق', intro: I('المقدمة'),
+      date: I('التاريخ'), city: I('المدينة'), intro: I('المقدمة'),
       goals: { items: goals.map(function (g) { return [g['العنوان'], g['الوصف']]; }), result: I('النتيجة') },
       audience: sheet('الجمهور', ['الفئة']).map(function (a) { return a['الفئة']; }),
       numbers: sheet('الأرقام', ['الرقم', 'الاسم', 'التفصيل']).map(function (x) { return [num(x['الرقم']), x['الاسم'], x['التفصيل']]; }),
