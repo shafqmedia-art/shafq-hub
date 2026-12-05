@@ -819,7 +819,7 @@ h1,h2,h3,.head h1,.hello h1{font-weight:800}
 
 @media (max-width:900px){.ab-back{flex:none;margin-inline-end:-4px}.appbar .ab-brand{margin-inline-end:auto}}
 
-@media (max-width:900px){.rcp-img{width:100%;height:auto;border:1px solid var(--ln);border-radius:4px;background:#fff}.rcp .acts{display:flex;gap:8px}.rcp .acts .btn{flex:1}}
+@media (max-width:900px){.rcp-img{width:100%;height:auto;border:1px solid var(--ln);border-radius:4px;background:#fff}.rcp .acts{display:flex;gap:8px}.rcp .acts .btn{flex:1;white-space:nowrap}}
 
 .dl{display:flex;flex-direction:column}
 .dr{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--ln)}

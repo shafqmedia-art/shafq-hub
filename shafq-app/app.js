@@ -854,7 +854,7 @@ var fpickTry = null;
         y += 10; var bh = sub ? 290 : 230; RR(100, y, W - 200, bh, 18, INK);
         x.fillStyle = LIME; x.fillRect(W - 100 - 10, y + 26, 10, bh - 52);
         T('المبلغ', 28, W - 140, y + 62, 700, '#A3A39C', 'right'); T(money, 112, W / 2 - 10, y + 176, 900, LIME, 'center', r.cur === 'USD' ? 'ltr' : 'rtl'); if (sub) T(sub, 30, W / 2 - 10, y + 238, 400, CREAM, 'center');
-        seal(250, H - 330, 120, INK); x.globalAlpha = 1;
+        if (lb) { var sh = 250, sw = lb.width / lb.height * sh; x.drawImage(lb, 250 - sw / 2, H - 330 - sh / 2, sw, sh); } else seal(250, H - 330, 120, INK); x.globalAlpha = 1;
         var sy = H - 270; x.fillStyle = INK; x.fillRect(W - 100 - 440, sy, 440, 3); T('عبد الرحمن فتال يبرودي', 42, W - 100 - 220, sy - 24, 900, INK, 'center'); T('التوقيع', 26, W - 100 - 220, sy + 50, 400, '#6B6B64', 'center');
         x.fillStyle = LIME; x.fillRect(36, H - 36 - 22, W - 72, 22); T('صادر عن شفق ميديا', 24, W / 2, H - 100, 400, '#6B6B64', 'center');
       }
@@ -878,9 +878,9 @@ var fpickTry = null;
   function showReceipt(r) {
     rcpDraw(r).then(function (c) {
       return rcpPdf(c).then(function (pdf) {
-        rcpCur = { blob: pdf, name: 'سند-' + r.no + '.pdf' };
+        rcpCur = { blob: pdf, name: 'سند-' + r.no + '.pdf', file: new File([pdf], 'shafq-' + r.no + '.pdf', { type: 'application/pdf' }), title: 'سند ' + r.no };
         var m = document.getElementById('modal');
-        m.innerHTML = '<div class="dlg rcp" role="dialog" aria-modal="true" aria-label="سند"><h2>السند جاهز</h2><img class="rcp-img" alt="السند" src="' + c.toDataURL('image/jpeg', 0.7) + '"><div class="acts"><button class="btn pri" type="button" data-act="rcpSave">حفظ PDF</button>' + btn('إغلاق', 'close') + '</div></div>';
+        m.innerHTML = '<div class="dlg rcp" role="dialog" aria-modal="true" aria-label="سند"><h2>السند جاهز</h2><img class="rcp-img" alt="السند" src="' + c.toDataURL('image/jpeg', 0.7) + '"><div class="acts"><button class="btn pri" type="button" data-act="rcpShare">مشاركة</button><button class="btn" type="button" data-act="rcpSave">حفظ PDF</button>' + btn('إغلاق', 'close') + '</div></div>';
         m.hidden = false;
       });
     }).catch(function () { toast('تعذر تجهيز السند'); });
@@ -1037,7 +1037,12 @@ var fpickTry = null;
       }, 'السند بيعرض عضو الفريق كمستلم، والعميل بيظهر ببند البيان كمرجع.');
     },
     rcpMove: function (d) { var m = byId('moves', d.id); if (m) showReceipt(rcpOf(m)); },
-    rcpSave: function () { if (!rcpCur) return; var f = new File([rcpCur.blob], rcpCur.name, { type: 'application/pdf' }); if (navigator.canShare && navigator.canShare({ files: [f] })) { navigator.share({ files: [f] }).catch(function () {}); return; } var u = URL.createObjectURL(rcpCur.blob), a = document.createElement('a'); a.href = u; a.download = rcpCur.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); },
+    rcpShare: function () {
+      if (!rcpCur) return; var f = rcpCur.file || new File([rcpCur.blob], 'shafq-receipt.pdf', { type: 'application/pdf' });
+      if (navigator.share && (!navigator.canShare || navigator.canShare({ files: [f] }))) { navigator.share({ files: [f], title: rcpCur.title || 'سند' }).catch(function (e) { if (e && e.name !== 'AbortError') acts.rcpSave(); }); return; }
+      toast('المشاركة غير مدعومة هون، عم أحفظ الملف'); acts.rcpSave();
+    },
+    rcpSave: function () { if (!rcpCur) return; var u = URL.createObjectURL(rcpCur.blob), a = document.createElement('a'); a.href = u; a.download = rcpCur.name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); },
     goal: function () { openForm('هدف الشهر', [{ k: 'goal', label: 'هدف الدخل بالدولار', type: 'number', value: db.settings.goal || '', wide: true }], function (v) { db.settings.goal = num(v.goal); return 'حُفظ الهدف'; }); },
     delPhoto: function () { me().photo = ''; save(); render(); },
     chPass: function () {
