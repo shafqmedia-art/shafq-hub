@@ -1031,3 +1031,15 @@ body.gsb-cls .gsb-pan{display:flex}
 }
 @media (max-width:900px){body.gsb-on .ddots{margin-top:auto;padding-top:14px}body.gsb-on .dfoot{margin-top:0}}
 @media (max-width:900px){body.gsb-fix .gsb-rail,body.gsb-fix .gsb-rate{position:fixed}}
+
+/* id65: المونتاج والمراجعة */
+.type.cut-pending{background:var(--ac);color:var(--onac);font-weight:700}
+.type.cut-approved{background:transparent;border:1px solid var(--ac);color:var(--tx)}
+.type.cut-changes{background:transparent;border:1px solid var(--bad);color:var(--bad)}
+.cut-note{display:block;color:var(--bad);margin-top:2px}
+.cut-acts{display:flex;gap:8px;padding:6px 0 12px}.cut-acts .btn{flex:1}
+.cut-wait-box{border-color:var(--ac)}
+.cut-up{width:100%;margin-top:10px}.cut-hint{margin-top:6px;font-size:12px}
+.sline.cutrow{flex-wrap:wrap;align-items:flex-start}.cutrow .s-main{flex:1 1 100%;min-width:0}.cutrow .s-main b{display:block;line-height:1.5;overflow-wrap:anywhere}
+.cutrow>.mu{display:flex;flex:1 1 100%;gap:6px;flex-wrap:wrap;margin-top:8px}.cutrow>.mu .btn{flex:1 1 auto}
+.cut-chips{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0}.cut-chips .type{margin:0}

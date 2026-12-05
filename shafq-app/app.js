@@ -390,7 +390,7 @@ var fpickTry = null;
     if (!item) return shell(head('خطة المحتوى', '', back) + teamPlanStatus(rows));
     var tasks = myTasks().filter(function (t) { return t.client_id === key && !t.done; });
     var roles = (item.roles || []).filter(Boolean).join('، ');
-    var header = head(item.name, item.title || 'خطة المحتوى', back + btn('تحديث الخطة', 'teamPlanRefresh', {}, 'sm'));
+    var header = head(item.name, item.title || 'خطة المحتوى', back + '<a class="btn" href="#/crew">المواد والمونتاج</a>' + btn('تحديث الخطة', 'teamPlanRefresh', {}, 'sm'));
     return shell(header + '<section class="sbox"><h2>دوري بالخطة</h2>' + (roles ? '<p class="mu">' + h(roles) + '</p>' : '') +
       simpleList(tasks.map(function (t) { return taskLine(t, false); }), 'ما في مهام مفتوحة.') +
       '</section>' + privatePlanFrame(key));
@@ -2092,7 +2092,7 @@ var fpickTry = null;
     if (a === 'forgotOpen') { fstate = { open: true, sent: false, step: '', who: '', phone: (document.getElementById('l_phone') || {}).value || '', wa: '' }; render(); return; }
     if (a === 'forgotClose') { fstate.open = false; fstate.sent = false; fstate.step = ''; render(); return; }
     if (!acts[a]) return;
-    if (!isMgr() && ['teamPlanRefresh', 'close', 'theme', 'logout', 'retry', 'delPhoto', 'chPass', 'portalRefresh', 'portalMonth', 'pushOn', 'pushLater', 'pushTest', 'moreNav', 'msgAdmin', 'review', 'reviewEdit', 'crewFileAdd', 'crewFolder', 'crewFilePlay', 'crewFileDel', 'crewNew', 'crewEdit', 'crewDel', 'crewToClient', 'upqShow', 'upqRetry', 'upqDrop'].indexOf(a) < 0) return;
+    if (!isMgr() && ['teamPlanRefresh', 'close', 'theme', 'logout', 'retry', 'delPhoto', 'chPass', 'portalRefresh', 'portalMonth', 'pushOn', 'pushLater', 'pushTest', 'moreNav', 'msgAdmin', 'review', 'reviewEdit', 'crewFileAdd', 'cutAdd', 'crewFolder', 'crewFilePlay', 'crewFileDel', 'crewNew', 'crewEdit', 'crewDel', 'crewToClient', 'upqShow', 'upqRetry', 'upqDrop'].indexOf(a) < 0) return;
     acts[a](el.dataset);
   });
   document.addEventListener('change', function (e) {
@@ -2339,7 +2339,10 @@ var fpickTry = null;
       var m = /(\d+)%/.exec(t);
       if (m && +m[1] !== lastP) { lastP = +m[1]; nxt.progress = lastP; uqChip(); }
     }, nxt.spath, nxt.name + (nxt.ext || '')).then(function (url) {
-      return SRV.rpc('crew_file_add', { p_project: nxt.project, p_name: nxt.name, p_kind: nxt.kind, p_url: url, p_note: nxt.note });
+      return SRV.rpc('crew_file_add', { p_project: nxt.project, p_name: nxt.name, p_kind: nxt.kind, p_url: url, p_note: nxt.note }).then(function (r) {
+        if (nxt.kind === 'cut') { var cp = (crewState.projects || []).filter(function (x) { return x.id === nxt.project; })[0] || {}; notify([{ to: 'managers', title: 'مونتاج جديد بانتظار مراجعتك', body: '«' + (cp.name || nxt.name) + '» · ' + ((me() || {}).name || ''), tag: 'cut-' + nxt.project, url: './#/crew/' + nxt.project }]); crewState.projects = null; }
+        return r;
+      });
     }).then(function () {
       upq.items.splice(upq.items.indexOf(nxt), 1);
       return uqStore('readwrite', function (s) { return s.delete(nxt.id); }).catch(function () {});
@@ -2429,7 +2432,7 @@ var fpickTry = null;
       var list = crewState.projects;
       var body = list.length ? '<div class="slist">' + list.map(function (p) {
         var mem = (p.members || []).map(function (m) { return m.name; }).join('، ');
-        return '<div class="sline"><span class="s-main"><b><a href="#/crew/' + h(p.id) + '">' + h(p.name) + '</a></b><small>' + h([p.client_name || 'بدون عميل', (p.files || 0) + ' ملف', mem].filter(Boolean).join(' · ')) + '</small></span><a class="btn sm" href="#/crew/' + h(p.id) + '">فتح</a></div>';
+        return '<div class="sline"><span class="s-main"><b><a href="#/crew/' + h(p.id) + '">' + h(p.name) + '</a></b><small>' + h([p.client_name || 'بدون عميل', (p.files || 0) + ' ملف', isMgr() && p.pending_cuts ? 'مونتاج بانتظار مراجعتك' : '', mem].filter(Boolean).join(' · ')) + '</small></span><a class="btn sm" href="#/crew/' + h(p.id) + '">فتح</a></div>';
       }).join('') + '</div>' : '<p class="empty">' + (crewState.err ? 'خطأ: ' + h(crewState.err) : (isMgr() ? 'لا مشاريع بعد. اعمل أول مشروع من الزر فوق.' : 'ما في مشاريع مسندة إلك بعد.')) + '</p>';
       return shell(head('مشاريع الفريق', isMgr() ? 'كل المشاريع والمواد' : 'مشاريعي', '') + body);
     }
@@ -2448,16 +2451,33 @@ var fpickTry = null;
     c += '<div class="sbox"><h2>الفريق</h2><p>' + (mem2 || 'لا أعضاء') + '</p>' + (p.drive_folder ? '<p><a class="btn sm" target="_blank" rel="noopener" href="' + h(p.drive_folder) + '">فتح مجلد درايف</a></p>' : '') + '</div>';
     var playing = crewState.play && fs.filter(function (f) { return f.id === crewState.play; })[0];
     if (playing) c += '<div class="sbox"><h2>' + h(playing.name) + '</h2>' + playerHtml({ video: playing.url }) + '</div>';
-    c += '<div class="sbox"><h2>الملفات <span class="mu">' + fs.length + '</span></h2>' + (fs.length ? '<div class="slist">' + fs.map(function (f) {
-      var kind = f.kind === 'final' ? 'نهائي' : f.kind === 'raw' ? 'خام' : 'أخرى';
-      var dl = videoSrc(f.url) || f.url;
-      return '<div class="sline"><span class="s-main"><b>' + h(f.name) + ' <span class="type">' + kind + '</span></b><small>' + h([f.by || '', f.at || '', f.note || ''].filter(Boolean).join(' · ')) + '</small></span><span class="mu">' +
+    function fline(f, cutRow) {
+      var dl = videoSrc(f.url) || f.url, kind = f.kind === 'final' ? 'نهائي' : f.kind === 'raw' ? 'خام' : f.kind === 'cut' ? 'مونتاج' : 'أخرى', chips = '';
+      if (cutRow) chips = '<span class="type cut-' + h(f.status || 'pending') + '">' + (f.status === 'approved' ? 'معتمد' : f.status === 'changes' ? 'مطلوب تعديل' : 'بانتظار المراجعة') + '</span><span class="type">نسخة ' + h(f.version || 1) + '</span>';
+      else chips = '<span class="type">' + kind + '</span>';
+      var meta = [f.by || '', f.at ? '\u2066' + f.at + '\u2069' : '', f.note || ''].filter(Boolean).join(' · ');
+      return '<div class="sline cutrow"><span class="s-main"><b>' + h(f.name) + '</b><span class="cut-chips">' + chips + '</span><small>' + h(meta) + '</small>' +
+        (cutRow && f.status === 'changes' && f.review_note ? '<small class="cut-note">ملاحظة المدير: ' + h(f.review_note) + '</small>' : '') + '</span><span class="mu">' +
         (driveId(f.url) ? btn(crewState.play === f.id ? 'إغلاق' : 'تشغيل', 'crewFilePlay', { id: f.id, pid: pid }, 'sm') : '') +
         '<a class="btn sm" target="_blank" rel="noopener" href="' + h(dl) + '">تنزيل</a>' +
         (isMgr() && f.kind === 'final' ? ' ' + btn('إرسال للعميل', 'crewToClient', { id: f.id }, 'sm pri') : '') +
-        ((isMgr() || f.mine) ? ' ' + btn('حذف', 'crewFileDel', { id: f.id, pid: pid }, 'sm') : '') + '</span></div>';
-    }).join('') + '</div>' : '<p class="empty">لا ملفات بعد.</p>') + '</div>';
+        ((isMgr() || f.mine) ? ' ' + btn('حذف', 'crewFileDel', { id: f.id, pid: pid }, 'sm') : '') + '</span></div>' +
+        (cutRow && isMgr() && (f.status || 'pending') === 'pending' ? '<div class="cut-acts">' + btn('اعتماد المونتاج', 'cutOk', { id: f.id, pid: pid }, 'pri') + btn('طلب تعديل', 'cutFix', { id: f.id, pid: pid }) + '</div>' : '');
+    }
+    var raws = fs.filter(function (f) { return f.kind === 'raw'; }), cuts = fs.filter(function (f) { return f.kind === 'cut'; }), rest = fs.filter(function (f) { return f.kind !== 'raw' && f.kind !== 'cut'; });
+    var waiting = cuts.filter(function (f) { return (f.status || 'pending') === 'pending'; }).length;
+    if (isMgr() && waiting) c += '<div class="sbox cut-wait-box"><h2>مونتاج بانتظار مراجعتك <span class="mu">' + waiting + '</span></h2><p class="mu">راجع المونتاج تحت، واعتمده أو اطلب تعديل مع ملاحظة.</p></div>';
+    c += '<div class="sbox"><h2>المواد الخام <span class="mu">' + raws.length + '</span></h2>' + (raws.length ? '<div class="slist">' + raws.map(function (f) { return fline(f, false); }).join('') + '</div>' : '<p class="empty">ما في مواد خام لهالريل بعد.</p>') + '</div>';
+    c += '<div class="sbox"><h2>المونتاج <span class="mu">' + cuts.length + '</span></h2>' + (cuts.length ? '<div class="slist">' + cuts.map(function (f) { return fline(f, true); }).join('') + '</div>' : '<p class="empty">ما انرفع مونتاج بعد.</p>') +
+      btn(cuts.length ? 'رفع نسخة جديدة' : 'رفع المونتاج', 'cutAdd', { id: pid }, 'pri cut-up') + '<p class="mu cut-hint">بينرفع لمجلد المونتاج لنفس الريل، وبعدها المدير بيراجعه.</p></div>';
+    if (rest.length) c += '<div class="sbox"><h2>ملفات أخرى <span class="mu">' + rest.length + '</span></h2><div class="slist">' + rest.map(function (f) { return fline(f, false); }).join('') + '</div></div>';
+    if (!fs.length && !crewState.files[pid]) c += '';
     return shell(c);
+  }
+  function cutNotify(d, ok, note) {
+    var f = ((crewState.files || {})[d.pid] || []).filter(function (x) { return x.id === d.id; })[0], p = (crewState.projects || []).filter(function (x) { return x.id === d.pid; })[0] || {};
+    if (!f || !f.uid) return;
+    notify([{ to: [f.uid], title: ok ? 'انعتمد المونتاج' : 'طلب تعديل على المونتاج', body: '«' + (p.name || f.name) + '»' + (note ? ' · ' + note : ''), tag: 'cut-r-' + d.id, url: './#/crew/' + d.pid }]);
   }
   function crewActs() {
     return {
@@ -2487,18 +2507,18 @@ var fpickTry = null;
       crewFileAdd: function (d) {
         var pr = (crewState.projects || []).filter(function (x) { return x.id === d.id; })[0] || {};
         var itm = d.item || '', cn = d.client || '', cdr = d.cid ? db.settings['drive_' + d.cid] : null;
-        openForm(itm ? 'رفع مواد: ' + itm : 'رفع ملف للمشروع', [
+        openForm(d.cut ? 'رفع المونتاج' + (itm ? ': ' + itm : '') : itm ? 'رفع مواد: ' + itm : 'رفع ملف للمشروع', [
           { k: 'name', label: 'اسم الملف (اختياري)', wide: true, value: itm, ph: itm ? '' : 'بيتعبّى تلقائياً من الملف' },
-          { k: 'kind', label: 'النوع', type: 'select', options: [['raw', 'خام'], ['final', 'نهائي'], ['other', 'أخرى']] },
-          { k: 'file', label: 'اختر الملفات من جهازك (تقدر تختار أكتر من ملف)', type: 'file', accept: 'video/*,image/*', multiple: true, wide: true },
+          { k: 'kind', label: 'النوع', type: 'select', options: d.cut ? [['cut', 'مونتاج جاهز للمراجعة']] : [['raw', 'خام'], ['final', 'نهائي'], ['other', 'أخرى']] },
+          { k: 'file', label: 'اختر الملفات من جهازك (تقدر تختار أكتر من ملف)', type: 'file', accept: d.cut ? 'video/*' : 'video/*,image/*', multiple: !d.cut, wide: true },
           { k: 'note', label: 'ملاحظة', type: 'area' }
         ], function (v) {
           var fi = document.getElementById('m_file'), tried = 'm_file' in fpicked, files = (fpicked['m_file'] && fpicked['m_file'].length) ? fpicked['m_file'] : (fi && fi.files ? Array.prototype.slice.call(fi.files) : []), file = files[0];
-          var kl = v.kind === 'final' ? 'نهائي' : v.kind === 'other' ? 'أخرى' : 'خام', base = (v.name || '').trim() || itm || (file ? file.name.replace(/\.[^.]+$/, '') : '') || ((pr.name || 'ملف') + ' - ' + kl + ' - ' + today());
+          var kl = v.kind === 'cut' ? 'مونتاج' : v.kind === 'final' ? 'نهائي' : v.kind === 'other' ? 'أخرى' : 'خام', base = (v.name || '').trim() || itm || (file ? file.name.replace(/\.[^.]+$/, '') : '') || ((pr.name || 'ملف') + ' - ' + kl + ' - ' + today());
           if (!file) return { err: tried ? 'المنتقي ما سلّم ولا ملف — الآيفون بيعلّق بالدفعات الكبيرة. قسّم الاختيار: 4-5 ملفات كل مرة، أو جرّب «استعراض».' : 'اختر ملفاً من جهازك.' };
           delete fpicked['m_file'];
           if (!window.indexedDB) return { err: 'متصفحك ما بيدعم الرفع بالخلفية. حدّث المتصفح.' };
-          var kn = v.kind === 'final' ? 'النهائي' : v.kind === 'other' ? 'أخرى' : 'المواد الخام';
+          var kn = v.kind === 'cut' ? 'المونتاج' : v.kind === 'final' ? 'النهائي' : v.kind === 'other' ? 'أخرى' : 'المواد الخام';
           return SRV.rpc('crew_files_list', { p_project: d.id }).then(function (l) { return l || []; }, function () { return []; }).then(function (l) {
             var used = l.map(function (f) { return f.name; });
             function uniq() { var nm = base, n = 2; while (used.indexOf(nm) >= 0) { nm = base + ' ' + n++; } used.push(nm); return nm; }
@@ -2530,6 +2550,18 @@ var fpickTry = null;
       upqRetry: function (d) { var x = (upq.items || []).filter(function (y) { return y.id === d.id; })[0]; if (!x) return; x.status = 'pending'; x.progress = 0; x.err = ''; uqSave(x); uqChip(); uqPump(); },
       upqDrop: function (d) { var x = (upq.items || []).filter(function (y) { return y.id === d.id; })[0]; if (!x) return; upq.items.splice(upq.items.indexOf(x), 1); uqStore('readwrite', function (st) { return st.delete(d.id); }).catch(function () {}); uqChip(); },
       crewFilePlay: function (d) { crewState.play = crewState.play === d.id ? '' : d.id; render(); },
+      cutAdd: function (d) { var pr = (crewState.projects || []).filter(function (x) { return x.id === d.id; })[0] || {}; acts.crewFileAdd({ id: d.id, item: pr.name || '', client: pr.client_name || '', cid: pr.client_id || '', cut: 1 }); },
+      cutOk: function (d) {
+        if (!isMgr() || !confirm('اعتماد هذا المونتاج؟')) return;
+        SRV.rpc('crew_cut_review', { p_id: d.id, p_ok: true, p_note: null }).then(function () { cutNotify(d, true, ''); delete crewState.files[d.pid]; crewState.projects = null; toast('انعتمد المونتاج ✓'); render(); }, function (e) { toast(e.message || 'تعذر الاعتماد'); });
+      },
+      cutFix: function (d) {
+        if (!isMgr()) return;
+        openForm('طلب تعديل على المونتاج', [{ k: 'note', label: 'شو لازم يتعدّل؟', type: 'area', wide: true }], function (v) {
+          var n = (v.note || '').trim(); if (!n) return { err: 'اكتب الملاحظة للمونتير.' };
+          return SRV.rpc('crew_cut_review', { p_id: d.id, p_ok: false, p_note: n }).then(function () { cutNotify(d, false, n); delete crewState.files[d.pid]; crewState.projects = null; return 'انبعت الطلب للمونتير'; });
+        }, null, 'إرسال');
+      },
       crewFileDel: function (d) { if (!confirm('حذف الملف من القائمة؟ (الملف على درايف ما بينحذف)')) return; SRV.rpc('crew_file_delete', { p_id: d.id }).then(function () { delete crewState.files[d.pid]; render(); toast('انحذف الملف'); }, function (e) { toast(e.message); }); },
       crewToClient: function (d) {
         if (!isMgr() || !confirm('إرسال هذا النهائي للعميل ليوافق عليه؟')) return;
