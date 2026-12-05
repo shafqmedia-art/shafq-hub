@@ -324,16 +324,16 @@ em.late{font-style:normal;color:var(--bad);font-weight:700}
 @keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
 @keyframes dlgIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-.enter main>*,.enter .portal>*:not(.ptop):not(.ptabs){animation:rise .55s cubic-bezier(.65,0,.35,1) both}
-.enter main>*:nth-child(2),.enter .portal>*:nth-child(3){animation-delay:.04s}
-.enter main>*:nth-child(3),.enter .portal>*:nth-child(4){animation-delay:.08s}
-.enter main>*:nth-child(4),.enter .portal>*:nth-child(5){animation-delay:.12s}
-.enter main>*:nth-child(5),.enter .portal>*:nth-child(6){animation-delay:.16s}
-.enter main>*:nth-child(n+6),.enter .portal>*:nth-child(n+7){animation-delay:.2s}
-.enter .slist .sline{animation:rise .5s cubic-bezier(.65,0,.35,1) both}
-.enter .slist .sline:nth-child(2){animation-delay:.06s}
-.enter .slist .sline:nth-child(3){animation-delay:.12s}
-.enter .slist .sline:nth-child(n+4){animation-delay:.18s}
+.enter main{animation:pageIn .28s cubic-bezier(.2,.8,.2,1) both}
+#app[data-r="#/notes"].enter main{animation-name:pageInL}
+@keyframes pageIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
+@keyframes pageInL{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
+.enter .portal>*:not(.ptop):not(.ptabs){animation:rise .55s cubic-bezier(.65,0,.35,1) both}
+.enter .portal>*:nth-child(3){animation-delay:.04s}
+.enter .portal>*:nth-child(4){animation-delay:.08s}
+.enter .portal>*:nth-child(5){animation-delay:.12s}
+.enter .portal>*:nth-child(6){animation-delay:.16s}
+.enter .portal>*:nth-child(n+7){animation-delay:.2s}
 #modal:not([hidden]){animation:fadeIn .35s cubic-bezier(.65,0,.35,1)}
 #modal .dlg{animation:dlgIn .45s cubic-bezier(.65,0,.35,1)}
 #toast{transition:opacity .45s cubic-bezier(.65,0,.35,1),transform .45s cubic-bezier(.65,0,.35,1);transform:translate(-50%,12px)}
@@ -345,7 +345,7 @@ em.late{font-style:normal;color:var(--bad);font-weight:700}
 .sline:active,.btn:active,.ab-ic:active{transform:scale(.985)}
 .kpi{transition:transform .45s cubic-bezier(.65,0,.35,1)}
 @media (hover:hover){.kpi:hover{transform:translateY(-3px)}}
-@media (prefers-reduced-motion:reduce){.enter main>*,.enter .portal>*,.enter .slist .sline,#modal .dlg,#modal:not([hidden]),.nbadge,.tab.on svg{animation:none!important}#toast{transition:none}.sline:active,.btn:active,.ab-ic:active,.tab:active svg{transform:none}}
+@media (prefers-reduced-motion:reduce){.enter main,.enter .portal>*,#modal .dlg,#modal:not([hidden]),.nbadge,.tab.on svg{animation:none!important}#toast{transition:none}.sline:active,.btn:active,.ab-ic:active,.tab:active svg{transform:none}}
 
 /* ===== قائمة المزيد (موبايل) ===== */
 .more{display:none}
@@ -373,7 +373,6 @@ em.late{font-style:normal;color:var(--bad);font-weight:700}
 .ftabs button.on b{background:var(--onac);color:var(--ac)}
 .fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:12px}
 .fcard{background:var(--p);border:1px solid var(--ln);border-radius:5px;padding:16px;display:flex;flex-direction:column;gap:10px}
-.enter .fcard,.enter .rcard{animation:rise .5s cubic-bezier(.65,0,.35,1) both}
 .fcard .ft{font-size:16px;font-weight:800;line-height:1.5}
 .fcard>.mu{font-size:13px;margin-top:-6px}
 .fnote{font-size:13px;background:var(--p2);border-radius:5px;padding:8px 10px;line-height:1.6}
@@ -402,7 +401,6 @@ em.late{font-style:normal;color:var(--bad);font-weight:700}
 .racts{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .racts .btn{min-height:48px;font-size:15px}
 .st.wait{color:#E0A100}
-@media (prefers-reduced-motion:reduce){.enter .fcard,.enter .rcard{animation:none}}
 
 /* ---------- مساحة العميل: خيارات + خطة المحتوى + التقويم ---------- */
 .menu.opts>summary{background:var(--p2);color:var(--tx);border:1px solid var(--ln);font-weight:700;min-height:44px;padding:0 16px;cursor:pointer;list-style:none}
@@ -539,7 +537,6 @@ button.pc-e:hover small{color:var(--onac)}
 .fr-back:hover{background:var(--bg);color:var(--tx)}
 @media (hover:none){.fr-back{opacity:.7}}
 .btn.danger{color:var(--bad)}
-.enter .flist{animation:rise .5s cubic-bezier(.65,0,.35,1) both}
 @media (max-width:600px){.frow{padding:0 6px 0 4px;gap:4px}.fr-main{gap:10px;padding:10px 4px}.fr-go{padding:0 8px;font-size:12.5px}.ftabs{width:100%}}
 .frow.done,.frow.done *{text-decoration:none}
 
@@ -892,7 +889,7 @@ body.gsb-on.gsb-open main{padding-right:312px}
 .gsb-i{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--g-tx);display:flex;align-items:center;justify-content:center;cursor:pointer;text-decoration:none;flex:none;padding:0;transition:background .25s}
 .gsb-i svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 .gsb-i:hover{background:var(--g-hi)}
-.gsb-i.on{background:var(--g-hi)}
+.gsb-i.on{background:#E3F2BE;color:#141414;box-shadow:0 3px 10px rgba(20,20,20,.12),0 1px 2px rgba(20,20,20,.08)}
 .gsb-me .av{width:36px;height:36px;border-width:1px}
 .gsb-logo{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:50%;background:var(--ac)}
 .gsb-logo img{height:26px;width:auto}
@@ -934,3 +931,51 @@ body.gsb-open .gsb-rail{display:none}
 body.gsb-on .stabs{display:none}
 body.gsb-on .top .who,body.gsb-on .top .btn.ic[data-act="theme"],body.gsb-on .appbar .ab-who,body.gsb-on .appbar .ab-brand{display:none}
 body.gsb-on .appbar .ab-acts{margin-inline-start:auto}
+
+/* ===== سكر البانل الزجاجي بنفس حركة الفتح ===== */
+body.gsb-cls .gsb-pan{display:flex}
+@media (max-width:900px){body.gsb-cls .gsb-scrim{display:block;position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.35)}}
+@media (prefers-reduced-motion:no-preference){
+  body.gsb-cls .gsb-pan{animation:gsbOut .28s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes gsbOut{from{opacity:1;transform:none}to{opacity:0;transform:translateX(24px)}}
+  body.gsb-on main{transition:padding-right .28s cubic-bezier(.2,.8,.2,1)}
+}
+
+/* ===== الرئيسية الهادئة (جوال المدير) ===== */
+@media (max-width:900px){
+  body.gsb-on #app[data-r="#/"] .appbar,body.gsb-on #app[data-r="#"] .appbar{display:none}
+  body.gsb-on #app[data-r="#/"] main,body.gsb-on #app[data-r="#"] main{padding-top:calc(14px + env(safe-area-inset-top))}
+}
+.dh{flex-direction:row;align-items:flex-start;gap:12px}
+.dh-tx{flex:1;min-width:0}
+.dh h1{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dh p{font-size:13px;margin-top:3px}
+.dbell{position:relative;flex:none;width:42px;height:42px;border:1px solid var(--ln);border-radius:12px;background:var(--p);display:flex;align-items:center;justify-content:center;color:var(--tx);text-decoration:none;margin-top:2px}
+.dbell svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
+.dslide{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain}
+.dslide::-webkit-scrollbar{display:none}
+.dpage{flex:0 0 100%;scroll-snap-align:start;min-width:0}
+.dsec{font-size:13px;font-weight:900;color:var(--mu);margin:6px 2px 10px}
+.dgrid{display:flex;flex-direction:column;gap:12px}
+.dcell{display:flex;align-items:center;gap:12px;background:var(--p);border:1px solid var(--ln);border-radius:16px;padding:18px 14px;box-shadow:0 2px 10px rgba(20,20,20,.05),0 1px 2px rgba(20,20,20,.04);color:inherit;text-decoration:none}
+.dic{flex:none;width:25px;height:25px;border-radius:8px;background:#F0F9DC;border:1px solid #DFF3B4;display:inline-flex;align-items:center;justify-content:center;color:#141414}
+.dic svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.dtx{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.dtx b{font-size:14.5px;font-weight:800;display:flex;align-items:center;gap:8px}
+.dtx small{font-size:11.5px;color:var(--mu)}
+.dnum{flex:none;font-size:21px;font-weight:900}
+.ddots{display:flex;gap:6px;justify-content:center;align-items:center;margin-top:14px}
+.ddots i{width:6px;height:6px;border-radius:50%;background:var(--ln);transition:width .2s,background .2s}
+.ddots i.on{background:var(--tx);width:16px;border-radius:4px}
+.ddots span{font-size:10.5px;color:var(--mu);margin:0 6px}
+.dfoot{display:flex;align-items:center;justify-content:center;gap:8px;font-size:11px;color:var(--mu);padding:22px 0 6px}
+.dfoot img{height:12px;opacity:.45}
+.dfull{font-size:11px;color:var(--mu);text-decoration:underline;text-underline-offset:3px}
+
+/* ===== شريحة سعر الصرف تحت الشريط ===== */
+.gsb-rate{position:fixed;z-index:60;right:10px;top:344px;width:58px;border-radius:16px;padding:8px 4px 7px;display:none;flex-direction:column;align-items:center;gap:1px;border:1px solid var(--g-ln);background:var(--g-bg);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);box-shadow:0 10px 26px rgba(0,0,0,.18);color:var(--g-tx);cursor:pointer;font-family:inherit;text-align:center}
+.gsb-rate .v{font-size:12px;font-weight:900;line-height:1.25}
+.gsb-rate .u{font-size:9px;color:var(--g-mu)}
+.gsb-rate .c{font-size:9.5px;color:var(--g-mu);margin-top:2px}
+.gsb-rate.pend .c{color:var(--ac);font-weight:800}
+@media (max-width:900px){body.gsb-on #app[data-r="#/"] .gsb-rate,body.gsb-on #app[data-r="#"] .gsb-rate{display:flex}}
