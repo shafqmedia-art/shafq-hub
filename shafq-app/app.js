@@ -1,6 +1,6 @@
 /* نظام شفق — الخطوة الأولى: الدخول، لوحة اليوم، العملاء، الفريق، المهام، المالية، الملف الشخصي */
-/* APPV id56 */
-var APPV = 'id56';
+/* APPV id57 */
+var APPV = 'id57';
 function isStandalone() { return window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); }
 function isIOS() { return /iP(hone|ad|od)/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 var fpickTry = null;
@@ -2549,7 +2549,7 @@ var fpickTry = null;
     if (me() && me().role !== 'client' && (r === '#/' || r === '')) html = html.replace(/<div class="(head|hello)[^"]*"/, function (m) { return pushBanner() + m; });
     if (ONLINE && SRV.hasSession() && me() && state.ready) pushSync();
     var openTiles = Array.prototype.map.call(app.querySelectorAll('details.tile'), function (d) { return d.open; }), same = app.getAttribute('data-r') === r;
-    app.innerHTML = html; app.setAttribute('data-r', r); if (me()) updateBadge();
+    app.innerHTML = html; app.setAttribute('data-r', r); if (same) app.classList.remove('enter'); if (me()) updateBadge();
     var ds = document.getElementById('dslide');
     if (ds) ds.addEventListener('scroll', function () {
       var dd = document.getElementById('ddots'); if (!dd) return;

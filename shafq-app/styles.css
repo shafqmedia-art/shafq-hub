@@ -324,8 +324,8 @@ em.late{font-style:normal;color:var(--bad);font-weight:700}
 @keyframes pop{0%{transform:scale(.4);opacity:0}70%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
 @keyframes dlgIn{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:none}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
-.enter main{animation:pageIn .28s cubic-bezier(.2,.8,.2,1) both}
-#app[data-r="#/notes"].enter main{animation-name:pageInL}
+.enter main,.enter .appbar{animation:pageIn .28s cubic-bezier(.2,.8,.2,1) both}
+#app[data-r="#/notes"].enter main,#app[data-r="#/notes"].enter .appbar{animation-name:pageInL}
 @keyframes pageIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}
 @keyframes pageInL{from{opacity:0;transform:translateX(-24px)}to{opacity:1;transform:none}}
 .enter .portal>*:not(.ptop):not(.ptabs){animation:rise .55s cubic-bezier(.65,0,.35,1) both}
@@ -345,7 +345,7 @@ em.late{font-style:normal;color:var(--bad);font-weight:700}
 .sline:active,.btn:active,.ab-ic:active{transform:scale(.985)}
 .kpi{transition:transform .45s cubic-bezier(.65,0,.35,1)}
 @media (hover:hover){.kpi:hover{transform:translateY(-3px)}}
-@media (prefers-reduced-motion:reduce){.enter main,.enter .portal>*,#modal .dlg,#modal:not([hidden]),.nbadge,.tab.on svg{animation:none!important}#toast{transition:none}.sline:active,.btn:active,.ab-ic:active,.tab:active svg{transform:none}}
+@media (prefers-reduced-motion:reduce){.enter main,.enter .appbar,.enter .portal>*,#modal .dlg,#modal:not([hidden]),.nbadge,.tab.on svg{animation:none!important}#toast{transition:none}.sline:active,.btn:active,.ab-ic:active,.tab:active svg{transform:none}}
 
 /* ===== قائمة المزيد (موبايل) ===== */
 .more{display:none}
@@ -921,8 +921,9 @@ body.gsb-open .gsb-rail{display:none}
 @media (max-width:900px){
   body.gsb-on main,body.gsb-on.gsb-open main{padding-right:78px}
   body.gsb-on .appbar .ab-acts .ab-ic[data-act="theme"]{display:none}
+  .gsb-rail,.gsb-pan{position:absolute;-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);box-shadow:0 6px 20px rgba(0,0,0,.16)}
   .gsb-rail{right:10px;top:84px}
-  .gsb-pan{right:10px;width:min(310px,calc(100vw - 20px));top:70px;bottom:20px}
+  .gsb-pan{right:10px;width:min(310px,calc(100vw - 20px));top:70px;bottom:auto;height:calc(100dvh - 90px)}
   body.gsb-open .gsb-scrim{display:block;position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.35)}
 }
 @media (prefers-reduced-motion:no-preference){body.gsb-open .gsb-pan{animation:gsbIn .28s cubic-bezier(.2,.8,.2,1)}@keyframes gsbIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}}
@@ -980,7 +981,7 @@ body.gsb-cls .gsb-pan{display:flex}
 .dfull{font-size:11px;color:var(--mu);text-decoration:underline;text-underline-offset:3px}
 
 /* ===== شريحة سعر الصرف تحت الشريط ===== */
-.gsb-rate{position:fixed;z-index:60;right:10px;top:344px;width:58px;border-radius:16px;padding:8px 4px 7px;display:none;flex-direction:column;align-items:center;gap:1px;border:1px solid var(--g-ln);background:var(--g-bg);-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);box-shadow:0 10px 26px rgba(0,0,0,.18);color:var(--g-tx);cursor:pointer;font-family:inherit;text-align:center}
+.gsb-rate{position:fixed;z-index:60;right:10px;top:344px;width:58px;border-radius:16px;padding:8px 4px 7px;display:none;flex-direction:column;align-items:center;gap:1px;border:1px solid var(--g-ln);background:var(--g-bg);-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2);box-shadow:0 6px 18px rgba(0,0,0,.14);color:var(--g-tx);cursor:pointer;font-family:inherit;text-align:center}
 .gsb-rate .v{font-size:12px;font-weight:900;line-height:1.25}
 .gsb-rate .u{font-size:9px;color:var(--g-mu)}
 .gsb-rate .c{font-size:9.5px;color:var(--g-mu);margin-top:2px}
