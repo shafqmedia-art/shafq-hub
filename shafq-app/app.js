@@ -1099,9 +1099,9 @@ var fpickTry = null;
       var o = { name: v.name.trim(), title: (v.title || '').trim(), gender: v.gender, phone: v.phone.trim(), kind: v.kind, contract: num(v.contract), shamcash: u.shamcash || '' };
       if (em) o.email = em; if (photo) o.photo = photo; shamTmp = shamimg || '';
       if (ONLINE) {
-        if (edit) { Object.assign(u, o); linkTalent(u); if (!v.pass) return 'حُفظ العضو'; return SRV.rpc('admin_set_password', { p_user: u.id, p_pass: v.pass }).then(function () { return 'حُفظ العضو وتغيّرت كلمة السر'; }, function (e) { return { err: /admin_set_password|function/i.test(e.message) ? 'لتغيير كلمة السر شغّل ملف schema5.sql بـ Supabase مرة وحدة.' : e.message }; }); }
+        if (edit) { Object.assign(u, o); linkTalent(u); if (!v.pass) return 'حُفظ العضو'; return SRV.rpc('admin_set_password', { p_user: u.id, p_pass: v.pass }).then(function () { if (u.id !== me().id) u.must_change = true;  return 'حُفظ العضو وتغيّرت كلمة السر'; }, function (e) { return { err: /admin_set_password|function/i.test(e.message) ? 'لتغيير كلمة السر شغّل ملف schema5.sql بـ Supabase مرة وحدة.' : e.message }; }); }
         return (em ? SRV.createUserEmail(em, v.pass) : SRV.createUser(v.phone, v.pass)).then(function (id) {
-          db.users.push(Object.assign({ id: id, role: 'member', active: true, login_phone: ph, email: em, city: '', insta: '', bio: '', photo: '' }, o)); linkTalent(byId('users', id)); return 'حُفظ العضو';
+          db.users.push(Object.assign({ id: id, role: 'member', active: true, must_change: true, login_phone: ph, email: em, city: '', insta: '', bio: '', photo: '' }, o)); linkTalent(byId('users', id)); return 'حُفظ العضو';
         });
       }
       var salt = u.salt || uid();
@@ -2126,6 +2126,14 @@ var fpickTry = null;
       SRV.emailCode('send', { who: fe }).then(function () { fstate.step = 'code'; fstate.who = fe; render(); }, function (e) { var x = document.getElementById('aerr'); if (x) x.textContent = e.message; });
       return;
     }
+    if (kind === 'mustchange') {
+      var mx = document.getElementById('aerr');
+      if (v.p1 !== v.p2) { mx.textContent = 'كلمتا السر مو متطابقتين.'; return; }
+      if (String(v.p1).length < 8) { mx.textContent = 'كلمة السر 8 أحرف على الأقل.'; return; }
+      mx.textContent = 'جارٍ الحفظ…';
+      SRV.setPassword(v.p1).then(function () { var mu = me(); if (mu) mu.must_change = false; save(); render(); toast('تغيّرت كلمة السر'); }, function (e) { var x = document.getElementById('aerr'); if (x) x.textContent = e.message; });
+      return;
+    }
     if (kind === 'forgotcode') {
       var ex = document.getElementById('aerr');
       if (v.p1 !== v.p2) { ex.textContent = 'كلمتا السر مو متطابقتين.'; return; }
@@ -2561,6 +2569,7 @@ var fpickTry = null;
     if (ONLINE && !state.ready) html = vLoading();
     else if (ONLINE && state.err) html = authCard('<h1>تعذر الاتصال</h1><p>' + h(state.err) + '</p>' + btn('إعادة المحاولة', 'retry', {}, 'pri'));
     else if (ONLINE && !SRV.hasSession()) html = state.needSetup ? vSetup() : fstate.open ? vForgot() : vLogin();
+    else if (ONLINE && me() && me().must_change === true) html = authCard('<h1>اختر كلمة سر جديدة</h1><p>هاي أول مرة بتدخل. غيّر كلمة السر المؤقتة قبل ما تكمّل.</p><form class="fld" data-form="mustchange" style="gap:14px"><div class="fld"><label for="f_p1">كلمة سر جديدة</label><input id="f_p1" name="p1" type="password" autocomplete="new-password" required></div><div class="fld"><label for="f_p2">كرّرها</label><input id="f_p2" name="p2" type="password" autocomplete="new-password" required></div><p class="err" id="aerr"></p><button class="btn pri" type="submit">حفظ ومتابعة</button></form>' + btn('تسجيل الخروج', 'logout', {}, 'lnk'));
     else if (ONLINE && !me()) html = authCard('<h1>الحساب غير مفعّل</h1><p>هذا الحساب لا يملك ملفاً في النظام أو تم إيقافه. راجع المدير.</p>' + btn('تسجيل الخروج', 'logout'));
     else if (!ONLINE && !db.users.length) html = vSetup();
     else if (!ONLINE && !me()) html = vLogin();
