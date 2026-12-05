@@ -929,3 +929,8 @@ body.gsb-open .gsb-rail{display:none}
   body.gsb-open .gsb-scrim{display:block;position:fixed;inset:0;z-index:55;background:rgba(0,0,0,.35)}
 }
 @media (prefers-reduced-motion:no-preference){body.gsb-open .gsb-pan{animation:gsbIn .28s cubic-bezier(.2,.8,.2,1)}@keyframes gsbIn{from{opacity:0;transform:translateX(24px)}to{opacity:1;transform:none}}}
+
+/* المدير: كل شي مكرر مع الشريط الزجاجي ينشال */
+body.gsb-on .stabs{display:none}
+body.gsb-on .top .who,body.gsb-on .top .btn.ic[data-act="theme"],body.gsb-on .appbar .ab-who,body.gsb-on .appbar .ab-brand{display:none}
+body.gsb-on .appbar .ab-acts{margin-inline-start:auto}
