@@ -132,7 +132,7 @@ var fpickTry = null;
   function faceOnly() { var u = me(), t = (u && u.title) || ''; return !!u && u.role === 'member' && /وجه|إعلامي/.test(t) && !/مصور|مونتير|مصمم|كاتب|مخرج|درون|بايلوت|مدير/.test(t); }
   var MNAV = [['اليوم', '#/'], ['مهامي', '#/tasks'], ['العملاء', '#/clients'], ['مالي', '#/money'], ['المشاريع', '#/crew'], ['ملفي', '#/profile']];
   var TI = {"bell": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 16.5V11a6 6 0 0 1 12 0v5.5l1.5 1.5h-15z\"/><path d=\"M10 20.5a2 2 0 0 0 4 0\"/></svg>", "cal": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"5\" width=\"16\" height=\"15\" rx=\"2\"/><path d=\"M4 10h16M9 3v4M15 3v4\"/></svg>", "send": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20.5 3.5 3.5 10.6l6.8 2.6 2.6 6.8z\"/><path d=\"m10.3 13.2 4.4-4.4\"/></svg>", "sun": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"4\"/><path d=\"M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4\"/></svg>", "moon": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z\"/></svg>", "home": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z\"/></svg>", "tasks": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"4\" y=\"4\" width=\"16\" height=\"16\" rx=\"2\"/><path d=\"m8 12 3 3 5-6\"/></svg>", "users": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"9\" cy=\"9\" r=\"3.2\"/><path d=\"M3.5 19c.6-3 2.8-4.6 5.5-4.6s4.9 1.6 5.5 4.6\"/><path d=\"M15.5 6.2a3 3 0 0 1 0 5.6M17.5 14.6c1.6.6 2.7 2 3 4.4\"/></svg>", "money": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"6\" width=\"18\" height=\"12\" rx=\"2\"/><circle cx=\"12\" cy=\"12\" r=\"2.6\"/><path d=\"M6.5 9.5v5M17.5 9.5v5\"/></svg>", "more": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M4 7h16M4 12h16M4 17h16\"/></svg>", "user": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"8.5\" r=\"3.6\"/><path d=\"M5 20c.8-3.6 3.6-5.6 7-5.6s6.2 2 7 5.6\"/></svg>", "x": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path d=\"M6 6l12 12M18 6 6 18\"/></svg>"};
-  var TABS = [['اليوم', '#/', 'home'], ['المهام', '#/tasks', 'tasks'], ['العملاء', '#/clients', 'users'], ['المالية', '#/finance', 'money']];
+  var TABS = [['اليوم', '#/', 'home'], ['المهام', '#/tasks', 'tasks'], ['العملاء', '#/clients', 'users'], ['الفريق', '#/team', 'user'], ['المالية', '#/finance', 'money']];
   var CTABS = [['الرئيسية', '#/', 'home'], ['المحتوى', '#/content', 'cal'], ['الخطة', '#/plan', 'tasks'], ['حسابي', '#/account', 'money']];
   var MTABS = [['اليوم', '#/', 'home'], ['مهامي', '#/tasks', 'tasks'], ['العملاء', '#/clients', 'users'], ['مالي', '#/money', 'money'], ['ملفي', '#/profile', 'user']];
   function tabbar() {
@@ -720,11 +720,12 @@ var fpickTry = null;
   function authTime() { return ''; }
   function authCard(inner) { return '<div class="auth"><div class="a-bg"><i></i><i></i></div><div class="card"><div class="a-logo"><img class="lg-w" src="' + LOGO_W + '" alt="شعار شفق"><img class="lg-b" src="' + LOGO_B + '" alt="شعار شفق"></div>' + authTime() + inner + '</div></div>'; }
   function vSetup() { return authCard('<h1>إعداد نظام شفق</h1><p>أول دخول: أنشئ حساب المدير.</p><form class="fld" data-form="setup" style="gap:14px"><div class="fld"><label for="s_name">الاسم</label><input id="s_name" name="name" required></div><div class="fld"><label for="s_phone">رقم الموبايل</label><input id="s_phone" name="phone" type="tel" required></div><div class="fld"><label for="s_pass">كلمة السر</label><input id="s_pass" name="pass" type="password" minlength="6" required></div><p class="err" id="aerr"></p><button class="btn pri" type="submit">إنشاء الحساب والدخول</button></form>'); }
-  function vLogin() { return authCard('<h1>تسجيل الدخول</h1><p>شفق ميديا · نظام إدارة الأعمال</p><form class="fld" data-form="login" style="gap:14px"><div class="fld"><label for="l_phone">رقم الموبايل</label><input id="l_phone" name="phone" type="tel" required></div><div class="fld"><label for="l_pass">كلمة السر</label><input id="l_pass" name="pass" type="password" required></div><p class="err" id="aerr"></p><button class="btn pri" type="submit">دخول</button></form>' + (ONLINE ? '<button class="linkbtn" type="button" data-act="forgotOpen">نسيت كلمة السر؟</button>' : '<p>نسيت كلمة السر؟ اطلب من المدير إعادة تعيينها.</p>')); }
-  var fstate = { open: false, sent: false, phone: '', wa: '' };
+  function vLogin() { return authCard('<h1>تسجيل الدخول</h1><p>شفق ميديا · نظام إدارة الأعمال</p><form class="fld" data-form="login" style="gap:14px"><div class="fld"><label for="l_phone">الإيميل أو رقم الموبايل</label><input id="l_phone" name="phone" type="text" inputmode="email" autocapitalize="none" autocomplete="username" dir="ltr" required></div><div class="fld"><label for="l_pass">كلمة السر</label><input id="l_pass" name="pass" type="password" required></div><p class="err" id="aerr"></p><button class="btn pri" type="submit">دخول</button></form>' + (ONLINE ? '<button class="linkbtn" type="button" data-act="forgotOpen">نسيت كلمة السر؟</button>' : '<p>نسيت كلمة السر؟ اطلب من المدير إعادة تعيينها.</p>')); }
+  var fstate = { open: false, sent: false, phone: '', wa: '', step: '', who: '' };
   function vForgot() {
     if (fstate.sent) return authCard('<h1>وصل طلبك ✓</h1><p>انبعت إشعار للإدارة. ولتتأكد إنه وصل، ابعت الرسالة على واتساب كمان:</p>' + (fstate.wa ? '<a class="btn pri wa-big" target="_blank" rel="noopener" href="' + h(fstate.wa) + '">إرسال واتساب</a>' : '<p class="warn">ما قدرت أجيب رقم شفق. تواصل مع المدير مباشرة.</p>') + '<button class="linkbtn" type="button" data-act="forgotClose">رجوع لتسجيل الدخول</button>');
-    return authCard('<h1>نسيت كلمة السر</h1><p>اكتب رقمك، ومنبعت للإدارة طلب تعيد ضبط كلمة السر.</p><form class="fld" data-form="forgot" style="gap:14px"><div class="fld"><label for="f_phone">رقم الموبايل</label><input id="f_phone" name="phone" type="tel" required value="' + h(fstate.phone) + '"></div><p class="err" id="aerr"></p><button class="btn pri" type="submit">متابعة</button></form><button class="linkbtn" type="button" data-act="forgotClose">رجوع لتسجيل الدخول</button>');
+    if (fstate.step === 'code') return authCard('<h1>اكتب الكود</h1><p>بعتنا كود من 6 أرقام لإيميلك (' + h(fstate.who) + '). صالح 10 دقائق.</p><form class="fld" data-form="forgotcode" style="gap:14px"><div class="fld"><label for="f_code">الكود</label><input id="f_code" name="code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" dir="ltr" required></div><div class="fld"><label for="f_p1">كلمة سر جديدة</label><input id="f_p1" name="p1" type="password" autocomplete="new-password" required></div><div class="fld"><label for="f_p2">كرّرها</label><input id="f_p2" name="p2" type="password" autocomplete="new-password" required></div><p class="err" id="aerr"></p><button class="btn pri" type="submit">حفظ كلمة السر</button></form><button class="linkbtn" type="button" data-act="forgotClose">رجوع لتسجيل الدخول</button>');
+    return authCard('<h1>نسيت كلمة السر</h1><p>اكتب إيميلك وبنبعتلك كود بالإيميل. أو اكتب رقمك ومنبعت للإدارة طلب تعيد ضبطها.</p><form class="fld" data-form="forgot" style="gap:14px"><div class="fld"><label for="f_phone">الإيميل أو رقم الموبايل</label><input id="f_phone" name="phone" type="text" inputmode="email" autocapitalize="none" dir="ltr" required value="' + h(fstate.phone) + '"></div><p class="err" id="aerr"></p><button class="btn pri" type="submit">متابعة</button></form><button class="linkbtn" type="button" data-act="forgotClose">رجوع لتسجيل الدخول</button>');
   }
 
   /* ---------- النوافذ ---------- */
@@ -971,7 +972,7 @@ var fpickTry = null;
       openForm('كلمة سر جديدة لـ ' + u.name, [{ k: 'pass', label: 'كلمة السر الجديدة', type: 'password', req: true }], function (v) {
         if (v.pass.length < 8) return { err: 'كلمة السر 8 أحرف على الأقل.' };
         return SRV.rpc('admin_set_password', { p_user: u.id, p_pass: v.pass }).then(function () { return 'تغيّرت كلمة سر العميل'; }, function (e) { return { err: /admin_set_password|function/i.test(e.message) ? 'شغّل ملف schema5.sql بـ Supabase مرة وحدة.' : e.message }; });
-      }, 'رقم الدخول: ' + (u.login_phone || u.phone));
+      }, (u.email ? 'الدخول بالإيميل: ' + u.email : 'رقم الدخول: ' + (u.login_phone || u.phone)));
     },
     rawToggle: function (d) {
       if (!isMgr()) return;
@@ -1056,24 +1057,51 @@ var fpickTry = null;
       return 'حُفظ العميل';
     });
   }
+  var shamTmp = '';
+  function pickedImg(id) { var fi = document.getElementById(id); return (fpicked[id] && fpicked[id][0]) || (fi && fi.files && fi.files[0]) || null; }
+  function okImg(f) { return /^image\/(png|jpe?g|webp|gif|heic|heif)$/i.test(f.type) && f.size <= 15 * 1024 * 1024; }
+  function readImg(f, max, square) {
+    return new Promise(function (res, rej) {
+      var rd = new FileReader(); rd.onerror = function () { rej(new Error('تعذر قراءة الصورة.')); };
+      rd.onload = function () { var img = new Image(); img.onerror = function () { rej(new Error('تعذر فتح الصورة.')); }; img.onload = function () {
+        var cv = document.createElement('canvas'), w, hh, sx = 0, sy = 0, sw = img.width, sh = img.height;
+        if (square) { var m = Math.min(img.width, img.height); sx = (img.width - m) / 2; sy = (img.height - m) / 2; sw = sh = m; w = hh = max; }
+        else { var k = Math.min(1, max / Math.max(img.width, img.height)); w = Math.round(img.width * k); hh = Math.round(img.height * k); }
+        cv.width = w; cv.height = hh; cv.getContext('2d').drawImage(img, sx, sy, sw, sh, 0, 0, w, hh); res(cv.toDataURL('image/jpeg', 0.85));
+      }; img.src = rd.result; };
+      rd.readAsDataURL(f);
+    });
+  }
   function linkTalent(u) {
     if (!u) return; var t = db.items.filter(function (x) { return x.kind === 'talent' && x.user_id === u.id; })[0];
     if (u.kind === 'employee') return;
     var o = { name: u.name, phone: u.phone || '', skills: u.title || '', shamcash: u.shamcash || '', user_id: u.id };
+    if (shamTmp) { o.shamcash_img = shamTmp; shamTmp = ''; }
     if (t) Object.assign(t, o); else db.items.push(Object.assign({ id: uid(), kind: 'talent', status: 'اشتغل معنا', created: today(), account: '', city: '', rate: '', rating: '', notes: 'من الفريق' }, o));
   }
   function memberForm(u) {
     var edit = !!u; u = u || {};
-    var fields = [{ k: 'name', label: 'الاسم', req: true, value: u.name }, { k: 'title', label: 'الدور', type: 'checks', options: TITLES, value: u.title, wide: true }, { k: 'gender', label: 'الجنس', type: 'select', options: [['m', 'ذكر'], ['f', 'أنثى']], value: u.gender || 'm' }, { k: 'phone', label: 'رقم الموبايل', type: 'tel', req: true, value: u.phone }, { k: 'kind', label: 'نوع العقد', type: 'select', options: [['freelancer', 'فريلانسر'], ['employee', 'موظف']], value: u.kind || 'freelancer' }, { k: 'contract', label: 'قيمة العقد بالدولار', type: 'number', value: u.contract }, { k: 'shamcash', label: 'حساب شام كاش', ph: 'رقم أو اسم الحساب', value: u.shamcash }, { k: 'pass', label: edit ? 'كلمة سر جديدة (اتركها فارغة للإبقاء)' : 'كلمة سر مؤقتة', type: 'password', req: !edit }];
+    var fields = [{ k: 'mphoto', label: 'صورة العضو (اختيارية)', type: 'file', accept: 'image/*', wide: true }, { k: 'name', label: 'الاسم', req: true, value: u.name }, { k: 'title', label: 'الدور', type: 'checks', options: TITLES, value: u.title, wide: true }, { k: 'gender', label: 'الجنس', type: 'select', options: [['m', 'ذكر'], ['f', 'أنثى']], value: u.gender || 'm' }, { k: 'phone', label: 'رقم الموبايل (واتساب)', type: 'tel', req: true, value: u.phone }, { k: 'email', label: 'إيميل الدخول (Gmail)', type: 'email', req: !edit, value: u.email, ph: 'name@gmail.com', wide: true }, { k: 'kind', label: 'نوع العقد', type: 'select', options: [['freelancer', 'فريلانسر'], ['employee', 'موظف']], value: u.kind || 'freelancer' }, { k: 'contract', label: 'قيمة العقد بالدولار', type: 'number', value: u.contract }, { k: 'shamimg', label: 'شام كاش: صورة الكود (اختيارية)', type: 'file', accept: 'image/*', wide: true }, { k: 'pass', label: edit ? 'كلمة سر جديدة (اتركها فارغة للإبقاء)' : 'كلمة سر مؤقتة', type: 'password', req: !edit }];
     openForm(edit ? 'تعديل العضو' : 'عضو جديد', fields, function (v) {
       var ph = normPhone(v.phone); if (!ph) return { err: 'أدخل رقم موبايل صحيحاً.' };
-      if (db.users.some(function (x) { return x.id !== u.id && (normPhone(x.phone) === ph || (!edit && normPhone(x.login_phone) === ph)); })) return { err: 'هذا الرقم مسجل لعضو آخر.' };
+      if (db.users.some(function (x) { return x.id !== u.id && (normPhone(x.phone) === ph || (!edit && ph && normPhone(x.login_phone) === ph)); })) return { err: 'هذا الرقم مسجل لعضو آخر.' };
       if (v.pass && v.pass.length < 8) return { err: 'كلمة السر 8 أحرف على الأقل.' };
-      var o = { name: v.name.trim(), title: (v.title || '').trim(), gender: v.gender, phone: v.phone.trim(), kind: v.kind, contract: num(v.contract), shamcash: (v.shamcash || '').trim() };
+      var em = (v.email || '').trim().toLowerCase();
+      if (!edit && !em) return { err: 'أدخل إيميل الدخول.' };
+      if (em && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)) return { err: 'الإيميل غير صحيح.' };
+      if (em && db.users.some(function (x) { return x.id !== u.id && String(x.email || '').toLowerCase() === em; })) return { err: 'هذا الإيميل مسجل لعضو آخر.' };
+      var pf = pickedImg('m_mphoto'), sf = pickedImg('m_shamimg');
+      if ((pf && !okImg(pf)) || (sf && !okImg(sf))) return { err: 'ارفع صورة (JPG أو PNG) حجمها أقل من 15 ميغا.' };
+      return Promise.all([pf ? readImg(pf, 256, true) : null, sf ? readImg(sf, 900, false) : null]).then(function (im) { return memberSave(v, em, im[0], im[1]); });
+    }, edit ? '' : 'العضو يدخل بإيميله وكلمة السر المؤقتة، وبيغيّرها بأول دخول.');
+    function memberSave(v, em, photo, shamimg) {
+      var ph = normPhone(v.phone);
+      var o = { name: v.name.trim(), title: (v.title || '').trim(), gender: v.gender, phone: v.phone.trim(), kind: v.kind, contract: num(v.contract), shamcash: u.shamcash || '' };
+      if (em) o.email = em; if (photo) o.photo = photo; shamTmp = shamimg || '';
       if (ONLINE) {
         if (edit) { Object.assign(u, o); linkTalent(u); if (!v.pass) return 'حُفظ العضو'; return SRV.rpc('admin_set_password', { p_user: u.id, p_pass: v.pass }).then(function () { return 'حُفظ العضو وتغيّرت كلمة السر'; }, function (e) { return { err: /admin_set_password|function/i.test(e.message) ? 'لتغيير كلمة السر شغّل ملف schema5.sql بـ Supabase مرة وحدة.' : e.message }; }); }
-        return SRV.createUser(v.phone, v.pass).then(function (id) {
-          db.users.push(Object.assign({ id: id, role: 'member', active: true, login_phone: ph, email: '', city: '', insta: '', bio: '', photo: '' }, o)); linkTalent(byId('users', id)); return 'حُفظ العضو';
+        return (em ? SRV.createUserEmail(em, v.pass) : SRV.createUser(v.phone, v.pass)).then(function (id) {
+          db.users.push(Object.assign({ id: id, role: 'member', active: true, login_phone: ph, email: em, city: '', insta: '', bio: '', photo: '' }, o)); linkTalent(byId('users', id)); return 'حُفظ العضو';
         });
       }
       var salt = u.salt || uid();
@@ -1081,7 +1109,7 @@ var fpickTry = null;
         var nu; if (edit) { Object.assign(u, o, { pass: hh, salt: salt }); nu = u; } else { nu = Object.assign({ id: uid(), role: 'member', active: true, pass: hh, salt: salt }, o); db.users.push(nu); }
         linkTalent(nu); return 'حُفظ العضو';
       });
-    }, edit ? '' : 'العضو يدخل برقم موبايله وكلمة السر المؤقتة، ثم يغيّرها من ملفه.');
+    }
   }
 
 
@@ -2056,8 +2084,8 @@ var fpickTry = null;
     var el = e.target.closest('[data-act]'); if (!el) { var mn = document.querySelector('details.menu[open]'); if (mn && !e.target.closest('details.menu')) mn.removeAttribute('open'); return; }
     var a = el.getAttribute('data-act');
     var omn = el.closest('details.menu'); if (omn) omn.removeAttribute('open');
-    if (a === 'forgotOpen') { fstate = { open: true, sent: false, phone: (document.getElementById('l_phone') || {}).value || '', wa: '' }; render(); return; }
-    if (a === 'forgotClose') { fstate.open = false; fstate.sent = false; render(); return; }
+    if (a === 'forgotOpen') { fstate = { open: true, sent: false, step: '', who: '', phone: (document.getElementById('l_phone') || {}).value || '', wa: '' }; render(); return; }
+    if (a === 'forgotClose') { fstate.open = false; fstate.sent = false; fstate.step = ''; render(); return; }
     if (!acts[a]) return;
     if (!isMgr() && ['teamPlanRefresh', 'close', 'theme', 'logout', 'retry', 'delPhoto', 'chPass', 'portalRefresh', 'portalMonth', 'pushOn', 'pushLater', 'pushTest', 'moreNav', 'msgAdmin', 'review', 'reviewEdit', 'crewFileAdd', 'crewFolder', 'crewFilePlay', 'crewFileDel', 'crewNew', 'crewEdit', 'crewDel', 'crewToClient', 'upqShow', 'upqRetry', 'upqDrop'].indexOf(a) < 0) return;
     acts[a](el.dataset);
@@ -2093,6 +2121,19 @@ var fpickTry = null;
       }
       var salt = uid(); hash(v.pass, salt).then(function (hh) { var u = { id: uid(), name: v.name.trim(), phone: v.phone.trim(), role: 'manager', title: 'المدير', active: true, pass: hh, salt: salt }; db.users.push(u); save(); localStorage.setItem(SKEY, u.id); render(); });
     }
+    if (kind === 'forgot' && String(v.phone || '').indexOf('@') > 0) {
+      var fe = String(v.phone).trim().toLowerCase(), fx = document.getElementById('aerr'); fx.textContent = 'جارٍ الإرسال…';
+      SRV.emailCode('send', { who: fe }).then(function () { fstate.step = 'code'; fstate.who = fe; render(); }, function (e) { var x = document.getElementById('aerr'); if (x) x.textContent = e.message; });
+      return;
+    }
+    if (kind === 'forgotcode') {
+      var ex = document.getElementById('aerr');
+      if (v.p1 !== v.p2) { ex.textContent = 'كلمتا السر مو متطابقتين.'; return; }
+      if (String(v.p1).length < 8) { ex.textContent = 'كلمة السر 8 أحرف على الأقل.'; return; }
+      ex.textContent = 'جارٍ الحفظ…';
+      SRV.emailCode('confirm', { who: fstate.who, code: String(v.code).trim(), pass: v.p1 }).then(function () { fstate.open = false; fstate.step = ''; render(); toast('تغيّرت كلمة السر. سجّل دخولك.'); }, function (e) { var x = document.getElementById('aerr'); if (x) x.textContent = e.message; });
+      return;
+    }
     if (kind === 'forgot') {
       var fp = String(v.phone || '').trim(); if (!normPhone(fp)) { document.getElementById('aerr').textContent = 'أدخل رقم موبايل صحيحاً.'; return; }
       var fb = e.target.querySelector('button[type=submit]'); fb.disabled = true; fb.textContent = 'جارٍ الإرسال…';
@@ -2113,7 +2154,7 @@ var fpickTry = null;
         }).catch(function (e) { var x = document.getElementById('aerr'); if (x) x.textContent = e.message; });
         return;
       }
-      var u = db.users.filter(function (x) { return normPhone(x.phone) === normPhone(v.phone); })[0], er2 = document.getElementById('aerr');
+      var lw = String(v.phone || '').trim().toLowerCase(), u = db.users.filter(function (x) { return lw.indexOf('@') > 0 ? String(x.email || '').toLowerCase() === lw : normPhone(x.phone) === normPhone(v.phone); })[0], er2 = document.getElementById('aerr');
       if (!u) { er2.textContent = 'الرقم أو كلمة السر غير صحيحة.'; return; }
       hash(v.pass, u.salt).then(function (hh) { if (hh !== u.pass) { er2.textContent = 'الرقم أو كلمة السر غير صحيحة.'; return; } if (u.active === false) { er2.textContent = 'هذا الحساب موقوف. راجع المدير.'; return; } localStorage.setItem(SKEY, u.id); location.hash = '#/'; render(); });
     }

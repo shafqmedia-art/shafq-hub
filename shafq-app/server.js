@@ -29,6 +29,7 @@
     opts = opts || {};
     var hd = { apikey: KEY, 'Content-Type': 'application/json' };
     if (sess && !opts.anon) hd.Authorization = 'Bearer ' + sess.access_token;
+    if (opts.anonBearer) hd.Authorization = 'Bearer ' + KEY;
     if (opts.prefer) hd.Prefer = opts.prefer;
     return fetch(URL_ + path, { method: method, headers: hd, body: body == null ? undefined : JSON.stringify(body) }).then(function (res) {
       return res.text().then(function (t) {
@@ -112,7 +113,20 @@
     uid: function () { return sess && sess.user_id; },
     digits: digits,
     hasManager: function () { return raw('POST', '/rest/v1/rpc/has_manager', {}, { anon: true }); },
-    signIn: function (phone, pass) { return raw('POST', '/auth/v1/token?grant_type=password', { email: email(phone), password: pass }, { anon: true }).then(setSess); },
+    signIn: function (who, pass) { var w = String(who || '').trim(), em = w.indexOf('@') > 0 ? w.toLowerCase() : email(w); return raw('POST', '/auth/v1/token?grant_type=password', { email: em, password: pass }, { anon: true }).then(setSess); },
+    // حساب لعضو بإيميله الحقيقي (الدخول بالإيميل) دون تبديل جلسة المدير
+    emailCode: function (action, body) {
+      return raw('POST', '/functions/v1/emailcode', Object.assign({ action: action }, body), { anon: true, anonBearer: true }).then(function (r) { if (r && r.error) throw new Error(r.error); return r; }, function (e) {
+        var m = e.message || ''; if (/too_many/.test(m)) e.message = 'طلبات كتير. جرّب بعد ساعة.'; else if (/bad_code|expired/.test(m)) e.message = 'الكود غلط أو انتهت صلاحيته.'; else if (/short/.test(m)) e.message = 'كلمة السر 8 أحرف على الأقل.'; else if (/not configured|unavailable/i.test(m)) e.message = 'خدمة الإيميل غير جاهزة. راجع المدير.'; throw e;
+      });
+    },
+    createUserEmail: function (address, pass) {
+      return raw('POST', '/auth/v1/signup', { email: String(address).trim().toLowerCase(), password: pass }, { anon: true }).then(function (r) {
+        var id = r && (r.user ? r.user.id : r.id);
+        if (!id) throw new Error('تعذر إنشاء الحساب.');
+        return id;
+      });
+    },
     requestEmailCode: function (address) {
       return raw('POST', '/auth/v1/otp', { email: address, create_user: false }, { anon: true });
     },
