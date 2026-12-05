@@ -1021,3 +1021,13 @@ body.gsb-cls .gsb-pan{display:flex}
 .auth .btn,.auth .btn.pri{border-radius:12px}
 .auth .linkbtn{border-radius:10px}
 @media (max-width:600px){.auth .a-bg{display:block}.auth .card{border-radius:0;border-width:0;box-shadow:none;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}}
+
+/* id62: الشريط وشريحة السعر ينحاذوا مع أول عنصر بالصفحة، والمحتوى من فوق مو بالنص */
+@media (max-width:900px){
+  body.gsb-on #app[data-r="#/"] .dslide,body.gsb-on #app[data-r="#"] .dslide{flex:0 0 auto}
+  body.gsb-on .dpage>:first-child{margin-top:26px}
+  body.gsb-on .dpage>:last-child{margin-bottom:0}
+  body.gsb-on #app[data-r="#/"] main,body.gsb-on #app[data-r="#"] main{justify-content:flex-start}
+}
+@media (max-width:900px){body.gsb-on .ddots{margin-top:auto;padding-top:14px}body.gsb-on .dfoot{margin-top:0}}
+@media (max-width:900px){body.gsb-fix .gsb-rail,body.gsb-fix .gsb-rate{position:fixed}}
