@@ -987,3 +987,37 @@ body.gsb-cls .gsb-pan{display:flex}
 .gsb-rate .c{font-size:9.5px;color:var(--g-mu);margin-top:2px}
 .gsb-rate.pend .c{color:var(--onac);background:var(--ac);border-radius:99px;padding:2px 8px;font-weight:800}
 @media (max-width:900px){body.gsb-on #app[data-r="#/"] .gsb-rate,body.gsb-on #app[data-r="#"] .gsb-rate{display:flex}}
+
+/* id60: النمط الزجاجي لكل الأزرار (نفس لغة الشريط الجانبي) */
+.t-dark{--gl-bg:linear-gradient(180deg,rgba(255,255,255,.14),rgba(255,255,255,.07));--gl-bgh:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.09));--gl-ln:rgba(255,255,255,.16);--gl-hi:inset 0 1px 0 rgba(255,255,255,.14);--gl-sh:0 2px 8px rgba(0,0,0,.18)}
+.t-light{--gl-bg:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.5));--gl-bgh:linear-gradient(180deg,#fff,rgba(255,255,255,.75));--gl-ln:rgba(20,20,20,.12);--gl-hi:inset 0 1px 0 rgba(255,255,255,.9);--gl-sh:0 2px 8px rgba(20,20,20,.07)}
+.btn,.ab-ic,.ftypes button,.ftabs button,.hd-btn,.kbtn{-webkit-backdrop-filter:blur(14px) saturate(1.3);backdrop-filter:blur(14px) saturate(1.3)}
+.btn:not(.lnk):not(.pri),.ab-ic,.ftypes button,.ftabs button:not(.on){background:var(--gl-bg);border:1px solid var(--gl-ln);border-radius:10px;box-shadow:var(--gl-hi),var(--gl-sh)}
+.btn:not(.lnk):not(.pri):hover,.ab-ic:hover,.ftypes button:hover,.ftabs button:not(.on):hover{background:var(--gl-bgh);border-color:var(--gl-ln)}
+.btn.pri,.auth .btn.pri{background:linear-gradient(180deg,rgba(205,251,100,.96),rgba(195,250,79,.9));border:1px solid rgba(255,255,255,.35);color:#141414;border-radius:10px;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 2px 8px rgba(120,160,20,.14)}
+.btn.pri:hover,.t-dark .btn.pri:hover{background:linear-gradient(180deg,#e3f8a0,rgba(214,247,106,.9));border-color:rgba(255,255,255,.5)}
+.btn.lnk{background:none;border:0;box-shadow:none;border-radius:8px}
+.menu .pop{-webkit-backdrop-filter:blur(18px) saturate(1.3);backdrop-filter:blur(18px) saturate(1.3);background:var(--gl-bg);border:1px solid var(--gl-ln);border-radius:12px;box-shadow:var(--gl-hi),0 8px 24px rgba(0,0,0,.14)}
+.t-dark .menu .pop{background:rgba(52,52,48,.78)}
+.t-light .menu .pop{background:rgba(255,255,255,.88)}
+.menu .pop .btn{background:none;border:0;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none;border-radius:8px}
+.menu .pop .btn:hover{background:var(--gl-bgh)}
+.ftabs button.on{background:#E3F2BE;color:#141414;border:1px solid rgba(255,255,255,.4);border-radius:10px;box-shadow:0 3px 10px rgba(20,20,20,.12)}
+.dlg input[type=file]::file-selector-button{background:var(--gl-bg);border:1px solid var(--gl-ln);color:var(--tx);border-radius:10px;box-shadow:var(--gl-hi)}
+.t-light .dlg input[type=file]::file-selector-button{color:var(--tx)}
+.auth .btn,.auth .linkbtn{border-radius:10px}
+.btn:focus-visible,.ab-ic:focus-visible{outline:2px solid var(--act);outline-offset:2px}
+@media (max-width:760px){.btn,.ab-ic,.ftypes button,.ftabs button{-webkit-backdrop-filter:blur(10px) saturate(1.2);backdrop-filter:blur(10px) saturate(1.2)}}
+
+/* id60: شاشات الدخول وكلمة السر بالنمط الزجاجي */
+.auth .a-bg{display:block}
+.auth .a-bg i{animation:none;filter:blur(70px);opacity:.34;background:#C3FA4F}
+.auth .a-bg i:last-child{opacity:.22;background:#E3F2BE}
+.t-dark .auth .a-bg i{opacity:.2}.t-dark .auth .a-bg i:last-child{opacity:.12}
+.auth .card{background:var(--gl-bg);border:1px solid var(--gl-ln);border-radius:18px;box-shadow:var(--gl-hi),0 10px 30px rgba(0,0,0,.1);-webkit-backdrop-filter:blur(20px) saturate(1.3);backdrop-filter:blur(20px) saturate(1.3)}
+.t-dark .auth .card{background:linear-gradient(180deg,rgba(255,255,255,.1),rgba(255,255,255,.04))}
+.auth input{background:rgba(255,255,255,.55);border:1px solid var(--gl-ln);border-radius:12px;box-shadow:var(--gl-hi)}
+.t-dark .auth input{background:rgba(0,0,0,.22)}
+.auth .btn,.auth .btn.pri{border-radius:12px}
+.auth .linkbtn{border-radius:10px}
+@media (max-width:600px){.auth .a-bg{display:block}.auth .card{border-radius:0;border-width:0;box-shadow:none;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}}
