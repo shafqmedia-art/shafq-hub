@@ -1,6 +1,6 @@
 /* نظام شفق — الخطوة الأولى: الدخول، لوحة اليوم، العملاء، الفريق، المهام، المالية، الملف الشخصي */
-/* APPV id55 */
-var APPV = 'id55';
+/* APPV id56 */
+var APPV = 'id56';
 function isStandalone() { return window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); }
 function isIOS() { return /iP(hone|ad|od)/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 var fpickTry = null;

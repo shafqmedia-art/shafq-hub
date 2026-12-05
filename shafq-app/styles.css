@@ -948,7 +948,7 @@ body.gsb-cls .gsb-pan{display:flex}
 }
 .dh{flex-direction:row;align-items:flex-start;gap:12px}
 .dh-tx{flex:1;min-width:0}
-.dh h1{font-size:20px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dh h1{font-size:20px;line-height:1.45}
 .dh p{font-size:13px;margin-top:3px}
 .dbell{position:relative;flex:none;width:42px;height:42px;border:1px solid var(--ln);border-radius:12px;background:var(--p);display:flex;align-items:center;justify-content:center;color:var(--tx);text-decoration:none;margin-top:2px}
 .dbell svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round}
@@ -970,6 +970,13 @@ body.gsb-cls .gsb-pan{display:flex}
 .ddots span{font-size:10.5px;color:var(--mu);margin:0 6px}
 .dfoot{display:flex;align-items:center;justify-content:center;gap:8px;font-size:11px;color:var(--mu);padding:22px 0 6px}
 .dfoot img{height:12px;opacity:.45}
+@media (max-width:900px){
+  body.gsb-on #app[data-r="#/"] main,body.gsb-on #app[data-r="#"] main{min-height:100dvh}
+  body.gsb-on #app[data-r="#/"] .dslide,body.gsb-on #app[data-r="#"] .dslide{flex:1;min-height:0}
+  body.gsb-on .dpage{display:flex;flex-direction:column}
+  body.gsb-on .dpage>:first-child{margin-top:auto}
+  body.gsb-on .dpage>:last-child{margin-bottom:auto}
+}
 .dfull{font-size:11px;color:var(--mu);text-decoration:underline;text-underline-offset:3px}
 
 /* ===== شريحة سعر الصرف تحت الشريط ===== */
@@ -977,5 +984,5 @@ body.gsb-cls .gsb-pan{display:flex}
 .gsb-rate .v{font-size:12px;font-weight:900;line-height:1.25}
 .gsb-rate .u{font-size:9px;color:var(--g-mu)}
 .gsb-rate .c{font-size:9.5px;color:var(--g-mu);margin-top:2px}
-.gsb-rate.pend .c{color:var(--ac);font-weight:800}
+.gsb-rate.pend .c{color:var(--onac);background:var(--ac);border-radius:99px;padding:2px 8px;font-weight:800}
 @media (max-width:900px){body.gsb-on #app[data-r="#/"] .gsb-rate,body.gsb-on #app[data-r="#"] .gsb-rate{display:flex}}
