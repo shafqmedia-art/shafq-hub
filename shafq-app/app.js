@@ -199,7 +199,41 @@ var fpickTry = null;
     out += '<a class="who" href="#/profile" aria-label="الملف الشخصي">' + avatar(u) + '<span><b>' + h(u.name) + '</b><small>' + h(u.title || (isMgr() ? 'المدير' : 'عضو الفريق')) + ' · ملفي</small></span></a></div>';
     return out;
   }
-  function shell(content) { return appbar() + '<div class="shell"><nav class="nav" aria-label="أقسام النظام"><button type="button" class="nav-x" data-act="moreNav" aria-label="إغلاق القائمة">' + TI.x + '</button>' + navHtml() + '</nav>' + moreSheet() + '<main' + (route() === '#/finance' ? ' class="show-top"' : '') + '>' + topHtml() + secTabs() + content + '</main></div>' + tabbar(); }
+  /* ---------- الشريط الجانبي الزجاجي (المدير) ---------- */
+  var GI = {
+    search: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>',
+    chev: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>',
+    dot: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/></svg>'
+  };
+  var gsbOpen = (function () { try { var v = localStorage.getItem('shafq_gsb'); if (v !== null) return v === '1'; } catch (e) { } return !isPhone(); })();
+  function gsbSet(v) { gsbOpen = !!v; try { localStorage.setItem('shafq_gsb', gsbOpen ? '1' : '0'); } catch (e) { } document.body.classList.toggle('gsb-open', gsbOpen); }
+  function gsbLogo(cls) { return '<span class="gsb-logo ' + (cls || '') + '"><img src="' + LOGO_B + '" alt="شعار شفق"></span>'; }
+  function gsbHtml() {
+    var r = route(), base = r.indexOf('#/client/') === 0 ? '#/clients' : r === '#/full' ? '#/' : r, u = me();
+    var openT = db.tasks.filter(function (t) { return !t.done; }).length;
+    var rail = [['بحث', 'gsbSearch', GI.search], ['اليوم', '#/', TI.home], ['التقويم', '#/calendar', TI.cal], ['المهام', '#/tasks', TI.tasks], ['العملاء', '#/clients', TI.users], ['الفريق', '#/team', TI.user], ['المالية', '#/finance', TI.money]];
+    var out = '<aside class="gsb" aria-label="القائمة الجانبية">';
+    out += '<nav class="gsb-rail" aria-label="تنقل سريع"><button type="button" class="gsb-i gsb-lg" data-act="gsbToggle" aria-label="فتح القائمة">' + gsbLogo() + '</button>';
+    rail.forEach(function (x) {
+      if (x[1].charAt(0) === '#') out += '<a href="' + x[1] + '" class="gsb-i' + (base === x[1] ? ' on' : '') + '" aria-label="' + h(x[0]) + '" title="' + h(x[0]) + '">' + x[2] + '</a>';
+      else out += '<button type="button" class="gsb-i" data-act="' + x[1] + '" aria-label="' + h(x[0]) + '" title="' + h(x[0]) + '">' + x[2] + '</button>';
+    });
+    out += '<button type="button" class="gsb-i" data-act="theme" aria-label="تبديل الثيم">' + (document.body.classList.contains('t-light') ? TI.moon : TI.sun) + '</button>';
+    out += '<a href="#/profile" class="gsb-i gsb-me" aria-label="ملفي">' + avatar(u) + '</a></nav>';
+    out += '<div class="gsb-pan" role="dialog" aria-label="كل الأقسام"><div class="gsb-ph">' + gsbLogo('gsb-lg2') + '<div><b>شفق ميديا</b><small>نظام إدارة الأعمال</small></div><button type="button" class="gsb-x" data-act="gsbToggle" aria-label="طي القائمة">' + GI.chev + '</button></div>';
+    out += '<label class="gsb-s">' + GI.search + '<input type="search" class="gsb-q" placeholder="بحث…" aria-label="بحث بالأقسام" autocomplete="off"></label><div class="gsb-sc">';
+    NAV.forEach(function (g) {
+      var ts = g[1].filter(function (i) { return i[1]; });
+      if (g[0] === 'المال') ts = ts.concat([['الديون', '#/debts'], ['مستحقات الشغل', '#/work']]);
+      if (!ts.length) return;
+      out += '<div class="gsb-g"><div class="gsb-t">' + h(g[0]) + '</div>' + ts.map(function (t) {
+        return '<a href="' + t[1] + '" class="gsb-it' + (base === t[1] ? ' on' : '') + '"' + (base === t[1] ? ' aria-current="page"' : '') + '><span>' + h(t[0]) + '</span>' + (t[1] === '#/tasks' && openT ? '<em>' + openT + '</em>' : '') + '</a>';
+      }).join('') + '</div>';
+    });
+    out += '</div><div class="gsb-ft"><a href="#/profile" class="gsb-who">' + avatar(u) + '<span><b>' + h(u.name) + '</b><small>' + h(u.title || 'المدير') + '</small></span></a><button type="button" class="gsb-i" data-act="theme" aria-label="تبديل الثيم">' + (document.body.classList.contains('t-light') ? TI.moon : TI.sun) + '</button></div></div>';
+    return out + '<div class="gsb-scrim" data-act="gsbToggle"></div></aside>';
+  }
+  function shell(content) { var gm = isMgr(); document.body.classList.toggle('gsb-on', gm); document.body.classList.toggle('gsb-open', gm && gsbOpen); return appbar() + (gm ? gsbHtml() : '') + '<div class="shell"><nav class="nav" aria-label="أقسام النظام"><button type="button" class="nav-x" data-act="moreNav" aria-label="إغلاق القائمة">' + TI.x + '</button>' + navHtml() + '</nav>' + moreSheet() + '<main' + (route() === '#/finance' ? ' class="show-top"' : '') + '>' + topHtml() + secTabs() + content + '</main></div>' + tabbar(); }
   function head(h1, sub, acts) { return '<div class="head"><div><h1>' + h(h1) + '</h1><p>' + h(sub) + '</p></div><div class="acts">' + (acts || '') + '</div></div>'; }
 
   /* ---------- الشاشات ---------- */
@@ -822,7 +856,7 @@ var fpickTry = null;
         return;
       }
       if (document.startViewTransition && !(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches)) document.startViewTransition(go); else go();
-    },    goBack: function () { if (history.length > 1 && document.referrer !== undefined && window.__navd) history.back(); else location.hash = '#/'; }, moreNav: function () { document.body.classList.toggle('navopen'); },
+    },    goBack: function () { if (history.length > 1 && document.referrer !== undefined && window.__navd) history.back(); else location.hash = '#/'; }, moreNav: function () { document.body.classList.toggle('navopen'); }, gsbToggle: function () { gsbSet(!gsbOpen); }, gsbSearch: function () { gsbSet(true); var q = document.querySelector('.gsb-q'); if (q) setTimeout(function () { q.focus(); }, 60); },
     msgAdmin: function (d) { if (isMgr()) return; msgAdminForm(d.kind); },
     logout: function () { resetTeamPlans(); try { localStorage.removeItem(NKEY); if (window.indexedDB) indexedDB.deleteDatabase('shafq-notes'); } catch (e) {} pstate.data = null; pstate.month = ''; if (ONLINE) { SRV.idle().then(pushOff).then(function () { return SRV.signOut(); }).then(function () { db = blank(); location.hash = '#/'; checkSetup(); }); return; } localStorage.removeItem(SKEY); location.hash = '#/'; render(); },
     retry: function () { boot(); },
@@ -2485,7 +2519,8 @@ var fpickTry = null;
       window.addEventListener('focus', soft); setInterval(soft, 120000);
     }
     if (window.matchMedia) { var mq = window.matchMedia('(max-width:900px)'); var onMq = function () { if (route() === '#/' && isMgr && me() && isMgr()) render(); }; if (mq.addEventListener) mq.addEventListener('change', onMq); }
-    window.addEventListener('hashchange', function () { window.__navd = 1; document.body.classList.remove('navopen'); if (route() === '#/notes') nstate.list = null; if (route().indexOf('#/team-plan/') === 0) resetTeamPlans(); enter(); render(); window.scrollTo(0, 0); });
+    document.addEventListener('input', function (e) { var q = e.target; if (!q || !q.classList || !q.classList.contains('gsb-q')) return; var v = normAr(q.value || ''); document.querySelectorAll('.gsb-g').forEach(function (g) { var any = false; g.querySelectorAll('.gsb-it').forEach(function (a) { var ok = !v || normAr(a.textContent).indexOf(v) >= 0; a.style.display = ok ? '' : 'none'; if (ok) any = true; }); g.style.display = any ? '' : 'none'; }); });
+    window.addEventListener('hashchange', function () { window.__navd = 1; document.body.classList.remove('navopen'); if (isPhone() && gsbOpen) gsbSet(false); if (route() === '#/notes') nstate.list = null; if (route().indexOf('#/team-plan/') === 0) resetTeamPlans(); enter(); render(); window.scrollTo(0, 0); });
     if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.type === 'note') { if (route() === '#/notes') nstate.list = null; updateBadge(); if (route() === '#/notes') render(); } });
     enter();
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(function () {});
