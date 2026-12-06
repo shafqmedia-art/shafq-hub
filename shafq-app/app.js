@@ -1200,7 +1200,7 @@ var fpickTry = null;
   function playerHtml(p) {
     var src = videoSrc(p.video), ext = safeLink(p.video);
     if (!src) return ext ? '<a class="btn pri rprev" target="_blank" rel="noopener noreferrer" href="' + h(ext) + '">شوف الفيديو</a>' : '';
-    return '<div class="vp" data-state="idle"><div class="vp-stage"><video class="vp-v" playsinline webkit-playsinline preload="metadata" src="' + h(src) + '"></video>' +
+    return '<div class="vp" data-state="idle" data-did="' + h(driveId(p.video)) + '"><div class="vp-stage"><video class="vp-v" playsinline webkit-playsinline preload="metadata" src="' + h(src) + '"></video>' +
       '<button type="button" class="vp-big" data-vp="toggle" aria-label="تشغيل">' + VPI.play + '</button><div class="vp-load" aria-hidden="true"></div>' +
       '<div class="vp-err" hidden><p>تعذّر تشغيل الفيديو هون.</p><a class="btn pri" target="_blank" rel="noopener noreferrer" href="' + h(ext) + '">افتحه من الرابط</a></div>' +
       '<div class="vp-bar"><button type="button" class="vp-pp" data-vp="toggle" aria-label="تشغيل أو إيقاف">' + VPI.play + '</button><input type="range" class="vp-seek" min="0" max="1000" value="0" step="1" aria-label="موضع الفيديو" dir="ltr"><span class="vp-t ltr">0:00</span><button type="button" class="vp-fs" data-vp="full" aria-label="ملء الشاشة">' + VPI.fs + '</button></div></div><div class="vp-brand">شفق ميديا</div></div>';
@@ -2723,9 +2723,15 @@ var fpickTry = null;
       vp.dataset.state = v.error ? 'err' : v.paused ? (v.currentTime > 0 && !v.ended ? 'paused' : 'idle') : 'playing';
       pp.innerHTML = v.paused ? VPI.play : VPI.pause;
     }
+    function vpFall(vp) {
+      var id = vp.dataset.did, st = vp.querySelector('.vp-stage');
+      if (!id || !st || st.querySelector('.vp-ifr')) { var er = vp.querySelector('.vp-err'); if (er) er.hidden = false; return; }
+      ['.vp-v', '.vp-big', '.vp-load', '.vp-bar', '.vp-err'].forEach(function (q) { var n = st.querySelector(q); if (n) n.style.display = 'none'; });
+      var f = document.createElement('iframe'); f.className = 'vp-ifr'; f.allow = 'autoplay; fullscreen'; f.setAttribute('allowfullscreen', ''); f.src = 'https://drive.google.com/file/d/' + encodeURIComponent(id) + '/preview'; st.appendChild(f);
+    }
     document.addEventListener('click', function (e) {
       var b = e.target.closest && e.target.closest('[data-vp]'); if (!b) return; var vp = box(b); if (!vp) return; var v = vp.querySelector('video');
-      if (b.dataset.vp === 'toggle') { if (v.paused) { vp.classList.add('busy'); var r = v.play(); if (r && r.catch) r.catch(function () { vp.classList.remove('busy'); vp.querySelector('.vp-err').hidden = false; }); } else v.pause(); }
+      if (b.dataset.vp === 'toggle') { if (v.paused) { vp.classList.add('busy'); var r = v.play(); if (r && r.catch) r.catch(function () { vp.classList.remove('busy'); vpFall(vp); }); } else v.pause(); }
       else if (b.dataset.vp === 'full') { var st = vp.querySelector('.vp-stage'), rq = st.requestFullscreen || st.webkitRequestFullscreen; if (v.webkitEnterFullscreen && !rq) v.webkitEnterFullscreen(); else if (rq) rq.call(st); else if (v.webkitEnterFullscreen) v.webkitEnterFullscreen(); }
     });
     document.addEventListener('input', function (e) { var sk = e.target; if (!sk.classList || !sk.classList.contains('vp-seek')) return; var vp = box(sk), v = vp.querySelector('video'); sk.dataset.drag = '1'; if (v.duration) v.currentTime = v.duration * (+sk.value) / 1000; });
@@ -2733,7 +2739,7 @@ var fpickTry = null;
     ['timeupdate', 'play', 'pause', 'ended', 'loadedmetadata', 'durationchange'].forEach(function (ev) { document.addEventListener(ev, function (e) { var vp = e.target && e.target.classList && e.target.classList.contains('vp-v') ? box(e.target) : null; if (vp) { vp.classList.remove('busy'); sync(vp); } }, true); });
     document.addEventListener('waiting', function (e) { var vp = e.target.classList && e.target.classList.contains('vp-v') ? box(e.target) : null; if (vp) vp.classList.add('busy'); }, true);
     document.addEventListener('playing', function (e) { var vp = e.target.classList && e.target.classList.contains('vp-v') ? box(e.target) : null; if (vp) vp.classList.remove('busy'); }, true);
-    document.addEventListener('error', function (e) { var vp = e.target.classList && e.target.classList.contains('vp-v') ? box(e.target) : null; if (vp) { vp.classList.remove('busy'); vp.querySelector('.vp-err').hidden = false; sync(vp); } }, true);
+    document.addEventListener('error', function (e) { var vp = e.target.classList && e.target.classList.contains('vp-v') ? box(e.target) : null; if (vp) { vp.classList.remove('busy'); vpFall(vp); sync(vp); } }, true);
   })();
   window.SHAFQ = { privatePlanForFrame: privatePlanForFrame, render: render, db: function () { return db; }, save: function () { save(); render(); } };
   start();

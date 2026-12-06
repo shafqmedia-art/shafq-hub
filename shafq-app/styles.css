@@ -1156,3 +1156,5 @@ body.gsb-on .portal{padding-right:104px}
   .ftabs{display:flex;overflow-x:auto;gap:6px;width:100%;scroll-snap-type:x proximity}
   .ftabs button{flex:0 0 auto;min-width:76px;scroll-snap-align:start}
 }
+
+.vp-ifr{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0B0B0A}
