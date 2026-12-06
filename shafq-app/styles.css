@@ -1213,3 +1213,18 @@ body.gsb-on .portal{padding-right:104px}
 .inb-bub{text-align:right}
 
 .dl-all{display:flex;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap}
+
+/* id73 */
+.rawgrp{border:1px solid var(--line,rgba(0,0,0,.1));border-radius:14px;background:rgba(255,255,255,.55);backdrop-filter:blur(8px);margin-bottom:10px;overflow:hidden}
+.rawgrp>summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px 16px;cursor:pointer}
+.rawgrp>summary::-webkit-details-marker{display:none}
+.rawgrp>summary svg{margin-inline-start:auto;transition:transform .25s}
+.rawgrp[open]>summary svg{transform:rotate(180deg)}
+.rawgrp-b{display:flex;flex-direction:column;gap:10px;padding:0 16px 16px;animation:rise .3s both}
+.rawgrp-b .btn.full,.pg-acts .btn{width:100%;justify-content:center;text-align:center}
+.rawmng>summary{cursor:pointer;font-size:13px;opacity:.7;padding:6px 0}
+.pg-acts{display:flex;flex-direction:column;gap:10px;margin-top:24px}
+.enter main>*:not(.head){animation:rise .5s cubic-bezier(.2,.8,.2,1) both}
+.enter main>*:nth-child(3){animation-delay:.04s}.enter main>*:nth-child(4){animation-delay:.08s}.enter main>*:nth-child(5){animation-delay:.12s}.enter main>*:nth-child(n+6){animation-delay:.16s}
+.enter .slist>*,.enter .rawgrp{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
+@media (prefers-reduced-motion:reduce){.enter main>*,.enter .slist>*,.enter .rawgrp,.rawgrp-b{animation:none!important}}

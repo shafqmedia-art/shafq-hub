@@ -161,7 +161,7 @@ var fpickTry = null;
   function route() { return location.hash || '#/'; }
   function navHtml() {
     var r = route(), base = r.indexOf('#/client/') === 0 ? '#/clients' : r.indexOf('#/crew/') === 0 ? '#/crew' : r, out = '';
-    out += '<a class="brand" href="/" title="ارجع لموقع شفق ميديا"><img class="lg-w" src="' + LOGO_W + '" alt="شعار شفق"><img class="lg-b" src="' + LOGO_B + '" alt="شعار شفق"><div><b>شفق ميديا</b><span>' + (isMgr() ? 'نظام إدارة الأعمال' : 'واجهة الفريق') + '</span></div></a>';
+    if (isMgr()) out += '<a class="brand" href="/" title="ارجع لموقع شفق ميديا"><img class="lg-w" src="' + LOGO_W + '" alt="شعار شفق"><img class="lg-b" src="' + LOGO_B + '" alt="شعار شفق"><div><b>شفق ميديا</b><span>' + (isMgr() ? 'نظام إدارة الأعمال' : 'واجهة الفريق') + '</span></div></a>';
     if (!isMgr()) { return out + MNAV.filter(function (i) { return !(i[1] === '#/crew' && faceOnly()); }).map(function (i) { return '<a href="' + i[1] + '" class="' + (base === i[1] ? 'on' : '') + '">' + i[0] + '</a>'; }).join('') + timeBox(); }
     var cur = secOf(r);
     NAV.forEach(function (g, gi) {
@@ -2504,9 +2504,9 @@ var fpickTry = null;
     if (!crewState.files[pid]) crewFiles(pid);
     var fs = crewState.files[pid] || [];
     var mem2 = (p.members || []).map(function (m) { return h(m.name) + (m.title ? ' <span class="mu">(' + h(m.title) + ')</span>' : ''); }).join('، ');
-    var c = head(p.name, p.client_name ? 'العميل: ' + p.client_name : 'بدون عميل', (isMgr() ? btn(p.drive_folder ? 'تغيير مجلد درايف' : 'ربط مجلد درايف', 'crewFolder', { id: pid }) : '') + (isMgr() && p.item_id ? btn('تعديل المشروع', 'editItem', { mod: 'projects', id: p.item_id }) : isMgr() ? btn('تعديل', 'crewEdit', { id: pid }) + btn('حذف المشروع', 'crewDel', { id: pid }, 'danger') : '') + btn('+ رفع ملف', 'crewFileAdd', { id: pid }, 'pri'));
+    var c = head(p.name, p.client_name ? 'العميل: ' + p.client_name : 'بدون عميل', ''); var bottomActs = isMgr() ? '<div class="pg-acts">' + (isMgr() ? btn(p.drive_folder ? 'تغيير مجلد درايف' : 'ربط مجلد درايف', 'crewFolder', { id: pid }) : '') + (isMgr() && p.item_id ? btn('تعديل المشروع', 'editItem', { mod: 'projects', id: p.item_id }) : isMgr() ? btn('تعديل', 'crewEdit', { id: pid }) + btn('حذف المشروع', 'crewDel', { id: pid }, 'danger') : '') + '</div>' : '';
     if (isMgr()) c += crewRolesBox(pid);
-    c += '<div class="sbox"><h2>الفريق</h2><p>' + (mem2 || 'لا أعضاء') + '</p>' + (p.drive_folder ? '<p><a class="btn sm" target="_blank" rel="noopener" href="' + h(p.drive_folder) + '">فتح مجلد درايف</a></p>' : '') + '</div>';
+    c += '<div class="sbox"><h2>الفريق</h2><p>' + (mem2 || 'لا أعضاء') + '</p>' + '</div>';
     var playing = crewState.play && fs.filter(function (f) { return f.id === crewState.play; })[0];
     if (playing) c += '<div class="sbox"><h2>' + h(playing.name) + '</h2>' + playerHtml({ video: playing.url }) + '</div>';
     function fline(f, cutRow) {
@@ -2525,10 +2525,19 @@ var fpickTry = null;
     var raws = fs.filter(function (f) { return f.kind === 'raw'; }), cuts = fs.filter(function (f) { return f.kind === 'cut'; }), rest = fs.filter(function (f) { return f.kind !== 'raw' && f.kind !== 'cut'; });
     var waiting = cuts.filter(function (f) { return (f.status || 'pending') === 'pending'; }).length;
     if (isMgr() && waiting) c += '<div class="sbox cut-wait-box"><h2>مونتاج بانتظار مراجعتك <span class="mu">' + waiting + '</span></h2><p class="mu">راجع المونتاج تحت، واعتمده أو اطلب تعديل مع ملاحظة.</p></div>';
-    c += '<div class="sbox"><h2>المواد الخام <span class="mu">' + raws.length + '</span></h2>' + (raws.length && p.drive_folder ? '<p class="dl-all"><a class="btn sm pri" target="_blank" rel="noopener" href="' + h(p.drive_folder) + '">تحميل الكل</a><span class="mu">بيفتح مجلد الريل بدرايف، ومن هناك جوجل بتنزّلك الكل ZIP.</span></p>' : '') + (raws.length ? '<div class="slist">' + raws.map(function (f) { return fline(f, false); }).join('') + '</div>' : '<p class="empty">ما في مواد خام لهالريل بعد.</p>') + '</div>';
+    var gmap = {}, gord = [];
+    raws.forEach(function (f) { var k = String(f.name || '').replace(/\.[A-Za-z0-9]{2,4}$/, '').replace(/[\s\-_.]*[\d\u0660-\u0669]+\s*$/, '').trim() || String(f.name || ''); if (!gmap[k]) { gmap[k] = []; gord.push(k); } gmap[k].push(f); });
+    c += '<div class="sbox"><h2>المواد الخام <span class="mu">' + gord.length + '</span></h2>' + (gord.length ? '<div class="rawgrps">' + gord.map(function (k) {
+      var g = gmap[k], last = g[0] || {};
+      return '<details class="rawgrp"><summary><span class="s-main"><b>' + h(k) + '</b><small>' + g.length + ' ملف' + (last.at ? ' · \u2066' + h(last.at) + '\u2069' : '') + '</small></span>' + CHEV + '</summary><div class="rawgrp-b">' +
+        (p.drive_folder ? '<a class="btn pri full" target="_blank" rel="noopener" href="' + h(p.drive_folder) + '">تحميل الكل</a><p class="mu">بيفتح مجلد الريل بدرايف، ومن هناك جوجل بتنزّل الكل.</p>' : '<p class="mu">المجلد مو مربوط بعد. اطلب من المدير يربطه.</p>') +
+        btn('رفع مواد خام', 'crewFileAdd', { id: pid }, 'full') +
+        (isMgr() ? '<details class="rawmng"><summary>إدارة الملفات</summary><div class="slist">' + g.map(function (f) { return fline(f, false); }).join('') + '</div></details>' : '') + '</div></details>';
+    }).join('') + '</div>' : '<p class="empty">ما في مواد خام لهالريل بعد.</p>' + btn('رفع مواد خام', 'crewFileAdd', { id: pid }, 'full')) + '</div>';
     c += '<div class="sbox"><h2>المونتاج <span class="mu">' + cuts.length + '</span></h2>' + (cuts.length ? '<div class="slist">' + cuts.map(function (f) { return fline(f, true); }).join('') + '</div>' : '<p class="empty">ما انرفع مونتاج بعد.</p>') +
       btn(cuts.length ? 'رفع نسخة جديدة' : 'رفع المونتاج', 'cutAdd', { id: pid }, 'pri cut-up') + '<p class="mu cut-hint">بينرفع لمجلد المونتاج لنفس الريل، وبعدها المدير بيراجعه.</p></div>';
     if (rest.length) c += '<div class="sbox"><h2>ملفات أخرى <span class="mu">' + rest.length + '</span></h2><div class="slist">' + rest.map(function (f) { return fline(f, false); }).join('') + '</div></div>';
+    c += bottomActs;
     if (!fs.length && !crewState.files[pid]) c += '';
     return shell(c);
   }
