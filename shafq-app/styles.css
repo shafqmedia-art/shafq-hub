@@ -1158,3 +1158,58 @@ body.gsb-on .portal{padding-right:104px}
 }
 
 .vp-ifr{position:absolute;inset:0;width:100%;height:100%;border:0;background:#0B0B0A}
+
+/* id72 inbox */
+.inb-tabs{display:flex;gap:8px;margin:0 0 14px}
+.inb-tabs a{flex:1;display:flex;align-items:center;justify-content:center;min-height:44px;border-radius:10px;text-decoration:none;font-weight:700;font-size:14px;color:var(--mu);background:var(--gl-bg,var(--p));border:1px solid var(--gl-ln,var(--ln));-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.inb-tabs a.on{background:#E3F2BE;color:#141414;border-color:rgba(255,255,255,.4)}
+.inb-row{display:flex;align-items:center;gap:12px}
+.inb-row .av{flex:none;width:44px;height:44px}
+.inb-row .s-main{flex:1;min-width:0}
+.inb-row .s-main small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.inb-meta{display:flex;flex-direction:column;align-items:flex-end;gap:6px;flex:none}
+.inb-meta em{font-style:normal;font-size:12px;color:var(--mu)}
+.inb-n{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:var(--ac);color:var(--onac);font-style:normal;font-size:12px;font-weight:800;display:inline-flex;align-items:center;justify-content:center}
+.inb-top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.inb-top .av{width:48px;height:48px;flex:none}
+.inb-top h1{font-size:20px;margin:0}.inb-top p{margin:0;font-size:13px}
+.inb-top .btn{flex:none}
+.inb-thread{display:flex;flex-direction:column;gap:14px;margin-bottom:18px}
+.inb-msg{display:flex;flex-direction:column;gap:4px;align-items:flex-start;max-width:92%}
+.inb-bub{background:var(--gl-bg,var(--p));border:1px solid var(--gl-ln,var(--ln));border-radius:14px;padding:12px 14px;-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:0 2px 10px rgba(20,20,20,.05)}
+.inb-bub p{margin:6px 0 0;font-size:15px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.inb-msg small{font-size:12px;color:var(--mu);padding:0 6px}
+
+/* id72b: centered thread header + motion */
+.inb-top{position:relative;flex-direction:column;justify-content:center;text-align:center;gap:8px}
+.inb-top>div{display:flex;flex-direction:column;align-items:center}
+.inb-top .inb-back{position:absolute;left:0;top:0}
+.inb-top .av{width:64px;height:64px;font-size:24px}
+.inb-tabs a{transition:background .35s cubic-bezier(.65,0,.35,1),color .35s cubic-bezier(.65,0,.35,1),transform .2s}
+.inb-tabs a:active{transform:scale(.97)}
+@keyframes inbIn{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes inbBub{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes inbPop{0%{transform:scale(.4);opacity:0}60%{transform:scale(1.15);opacity:1}100%{transform:scale(1)}}
+@keyframes inbHead{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+.inb-row,.nt-row{animation:inbIn .5s cubic-bezier(.65,0,.35,1) both;animation-delay:calc(var(--i,0) * 60ms)}
+.inb-msg{animation:inbBub .5s cubic-bezier(.65,0,.35,1) both;animation-delay:calc(var(--i,0) * 90ms + 120ms)}
+.inb-top{animation:inbHead .45s cubic-bezier(.65,0,.35,1) both}
+.inb-n{animation:inbPop .55s cubic-bezier(.34,1.4,.64,1) .25s both}
+.sline.unread b::before{animation:inbPop .5s cubic-bezier(.34,1.4,.64,1) .3s both}
+.nbadge{animation:inbPop .5s cubic-bezier(.34,1.4,.64,1) both}
+.inb-row,.nt-row{transition:background .3s,transform .2s}
+.inb-row:active,.nt-row:active{transform:scale(.985)}
+@media (prefers-reduced-motion:reduce){.inb-row,.nt-row,.inb-msg,.inb-top,.inb-n,.nbadge,.sline.unread b::before{animation:none}}
+
+/* id72c: thread elements share one right edge */
+.inb-top{position:static;flex-direction:row;align-items:center;justify-content:flex-start;text-align:right;gap:12px}
+.inb-top>div{align-items:flex-start}
+.inb-top .inb-back{position:static;margin-inline-start:auto;order:3}
+.inb-top .av{width:52px;height:52px;font-size:20px}
+.inb-top h1{text-align:right}
+.inb-msg{align-items:flex-start;max-width:100%;width:fit-content}
+.inb-msg small{padding:0}
+.inb-thread{align-items:flex-start}
+.inb-bub{text-align:right}
+
+.dl-all{display:flex;align-items:center;gap:10px;margin:0 0 10px;flex-wrap:wrap}

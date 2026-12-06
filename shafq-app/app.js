@@ -112,7 +112,7 @@ var fpickTry = null;
   var NAV = [
     ['الرئيسية', [['لوحة اليوم', '#/'], ['التقويم', '#/calendar'], ['المهام', '#/tasks']]],
     ['العمل', [['العملاء', '#/clients'], ['المشاريع', '#/m/projects'], ['الدرون', '#/m/drone'], ['المعدات', '#/m/gear'], ['التسويق', ''], ['ميتا', ''], ['المراسل', '#/reporter']]],
-    ['الناس', [['الفريق', '#/team'], ['فريلانس', '#/m/talent'], ['بنك المؤثرين', '#/m/influencers'], ['العملاء المحتملون', '#/m/leads'], ['صندوق الطلبات', '#/m/inbox']]],
+    ['الناس', [['الفريق', '#/team'], ['الرسائل', '#/inbox'], ['فريلانس', '#/m/talent'], ['بنك المؤثرين', '#/m/influencers'], ['العملاء المحتملون', '#/m/leads'], ['صندوق الطلبات', '#/m/inbox']]],
     ['المال', [['المالية', '#/finance'], ['الأوراق', '#/m/papers'], ['التقارير', '#/reports']]]
   ];
   var rsum = {}, redit = {};
@@ -505,7 +505,7 @@ var fpickTry = null;
       if (body.length > 280) return { err: 'الرسالة طويلة. خليها أقل من 280 حرف.' };
       if (!ONLINE) return 'هذه نسخة تجريبية: الرسالة ما بتنبعت فعلياً.';
       var who = (cname || u.name) + (isC ? ' (عميل)' : '');
-      return SRV.notify([{ to: 'managers', title: k[1] + ' من ' + who, body: (amt > 0 && v.kind === 'pay' ? 'المبلغ: ' + usd(amt) + ' · ' : '') + body, tag: 'msg-' + u.id, url: isC ? './#/' : './#/team' }]).then(function (r) {
+      return SRV.notify([{ to: 'managers', title: k[1] + ' من ' + who, body: (amt > 0 && v.kind === 'pay' ? 'المبلغ: ' + usd(amt) + ' · ' : '') + body, tag: 'msg-' + u.id, url: './#/inbox/' + u.id }]).then(function (r) {
         if (r && r.sent) return 'وصلت رسالتك للإدارة';
         return { err: r ? 'انبعتت، بس الإدارة لسا ما فعّلت الإشعارات على جهازها. ابعتها على واتساب كمان لتتأكد.' : 'ما قدرنا نبعت الرسالة. تأكد من الإنترنت وجرّب مرة تانية.' };
       });
@@ -523,7 +523,7 @@ var fpickTry = null;
     var n = Date.now(), role = me() ? me().role : '';
     if (role === 'client') return [{ at: n - 36e5, title: 'نزل منشور جديد على صفحتك', body: 'ريل تحضير الحلويات صار منشور.', url: '#/content' }, { at: n - 864e5, title: 'تذكير بالدفعة', body: 'دفعة الشهر الحالي مستحقة.', url: '#/account' }];
     if (role === 'member') return [{ at: n - 18e5, title: 'مهمة جديدة', body: 'مونتاج ريل الطبق الجديد · مطعم الياسمين', url: '#/tasks' }, { at: n - 72e5, title: 'صباح الخير يزن', body: 'عندك اليوم 3 مهام.', url: '#/' }];
-    return [{ at: n - 9e5, title: 'طلب محاسبة على شغل من يزن', body: 'المبلغ: $50 · تصوير إضافي يوم الخميس', url: '#/team' }, { at: n - 54e5, title: 'دفعة اشتراك جديدة', body: 'باقة النمو (3 أشهر) · $1,755 · مطعم الياسمين', url: '#/m/inbox' }, { at: n - 1728e5, title: 'أنجز يزن مهمة', body: 'تعديل الريل حسب ملاحظات العميل', url: '#/tasks' }];
+    return [{ at: n - 3e5, title: 'ملاحظة من يزن', body: 'خلصت مونتاج ريل الطبق الجديد، رفعته بمجلد المونتاج. بحاجة ملاحظاتك قبل ما أسلّم.', url: '#/inbox/u2' }, { at: n - 7e5, title: 'تذكير من يزن', body: 'لسا ما وصلتني لقطات يوم الخميس.', url: '#/inbox/u2' }, { at: n - 1e6, title: 'طلب من عيادة النور للأسنان (عميل)', body: 'بدنا نعدّل موعد التصوير لبكرة الصبح إذا ممكن.', url: '#/inbox/cu2' }, { at: n - 9e5, title: 'طلب محاسبة على شغل من يزن', body: 'المبلغ: $50 · تصوير إضافي يوم الخميس', url: '#/team' }, { at: n - 54e5, title: 'دفعة اشتراك جديدة', body: 'باقة النمو (3 أشهر) · $1,755 · مطعم الياسمين', url: '#/m/inbox' }, { at: n - 1728e5, title: 'أنجز يزن مهمة', body: 'تعديل الريل حسب ملاحظات العميل', url: '#/tasks' }];
   }
   function updateBadge() {
     notesAll().then(function (list) {
@@ -534,13 +534,50 @@ var fpickTry = null;
   }
   function bellBtn(cls) { return '<a class="' + cls + ' bell" href="#/notes" aria-label="الإشعارات">' + TI.bell + '<i class="nbadge" hidden></i></a>'; }
   function ago(at) { var m = Math.round((Date.now() - at) / 6e4); if (m < 1) return 'هلّق'; if (m < 60) return 'قبل ' + m + ' دقيقة'; var hh = Math.round(m / 60); if (hh < 24) return 'قبل ' + hh + ' ساعة'; var dd = Math.round(hh / 24); return dd === 1 ? 'مبارح' : 'قبل ' + dd + ' يوم'; }
+  function hashOf(u) { var x = String(u || ''), i = x.indexOf('#'); return i >= 0 ? x.slice(i) : '#/'; }
+  var IKEY = 'shafq.inbox.seen.';
+  function msgInfo(x) {
+    var m = /#\/inbox\/([\w-]+)/.exec(x.url || ''), t = String(x.title || ''), mm = / من (.+)$/.exec(t), nm = mm ? mm[1].replace(/\s*\(عميل\)\s*$/, '').trim() : '', kind = mm ? t.slice(0, t.length - mm[0].length).trim() : t, u = null, key = '';
+    if (m) { key = m[1]; u = byId('users', key) || null; }
+    else if (mm && /#\/team$/.test(x.url || '')) { u = db.users.filter(function (z) { return z.name === nm; })[0] || null; key = u ? u.id : 'n:' + nm; }
+    else return null;
+    if (u && !nm) nm = u.name;
+    return { key: key, user: u, name: nm || (u ? u.name : 'غير معروف'), kind: kind, client: /\(عميل\)\s*$/.test(t) || (u && u.role === 'client') };
+  }
+  function inboxThreads(list) {
+    var th = {}, order = [];
+    list.slice().sort(function (a, b) { return a.at - b.at; }).forEach(function (x) { var i = msgInfo(x); if (!i) return; if (!th[i.key]) { th[i.key] = { key: i.key, user: i.user, name: i.name, client: i.client, msgs: [] }; order.push(i.key); } th[i.key].msgs.push({ at: x.at, kind: i.kind, body: x.body || '' }); });
+    return order.map(function (k) { return th[k]; }).sort(function (a, b) { return b.msgs[b.msgs.length - 1].at - a.msgs[a.msgs.length - 1].at; });
+  }
+  function inbUnread(t) { var seen = +(localStorage.getItem(IKEY + t.key) || 0); return t.msgs.filter(function (m) { return m.at > seen; }).length; }
+  function inbAv(t) { return t.user ? avatar(t.user) : '<span class="av" aria-hidden="true">' + h((t.name || '؟').charAt(0)) + '</span>'; }
+  function vInbox(r) {
+    if (!isMgr()) { location.hash = '#/notes'; return ''; }
+    if (nstate.list === null) { notesAll().then(function (l) { nstate.seen = +(localStorage.getItem(NKEY) || 0); nstate.list = l.length ? l : demoNotes(); render(); }); return shell('<div class="hello"><h1>الرسائل</h1></div><p class="empty">جارٍ التحميل…</p>'); }
+    var ths = inboxThreads(nstate.list), key = r.length > 8 ? decodeURIComponent(r.slice(8)) : '';
+    var tabs = '<div class="inb-tabs"><a href="#/notes">كل الإشعارات</a><a class="on" href="#/inbox">الرسائل</a></div>';
+    if (!key) {
+      return shell('<div class="hello"><h1>الرسائل</h1><p class="mu">رسائل الفريق والعملاء للإدارة</p></div>' + tabs + (ths.length ? '<div class="slist">' + ths.map(function (t) {
+        var last = t.msgs[t.msgs.length - 1], un = inbUnread(t);
+        return '<a class="sline link inb-row' + (un ? ' unread' : '') + '" style="--i:' + ths.indexOf(t) + '" href="#/inbox/' + h(encodeURIComponent(t.key)) + '">' + inbAv(t) + '<span class="s-main"><b>' + h(t.name) + (t.client ? ' <span class="type">عميل</span>' : '') + '</b><small>' + h(last.body) + '</small></span><span class="inb-meta"><em>' + h(ago(last.at)) + '</em>' + (un ? '<i class="inb-n">' + un + '</i>' : '') + '</span></a>';
+      }).join('') + '</div>' : '<p class="empty">ما وصلتك رسائل على هالجهاز لسا. رسائل الفريق والعملاء بتظهر هون.</p>'));
+    }
+    var t = ths.filter(function (z) { return z.key === key; })[0];
+    if (!t) return shell(head('الرسائل', '', '<a class="btn" href="#/inbox">رجوع</a>') + '<p class="empty">ما في رسائل من هالشخص على هالجهاز.</p>');
+    try { localStorage.setItem(IKEY + key, String(Date.now())); } catch (e) {}
+    var wa = t.user && t.user.phone ? 'https://wa.me/' + waPhone(t.user.phone) : '';
+    var bubbles = t.msgs.map(function (m, mi) { return '<div class="inb-msg" style="--i:' + mi + '"><div class="inb-bub"><span class="type">' + h(m.kind) + '</span><p>' + h(m.body) + '</p></div><small>' + h(ago(m.at)) + '</small></div>'; }).join('');
+    return shell('<div class="inb-top"><a class="btn sm inb-back" href="#/inbox">رجوع</a>' + inbAv(t) + '<div><h1>' + h(t.name) + '</h1><p class="mu">' + (t.client ? 'عميل' : (t.user && t.user.title) || 'الفريق') + ' · ' + t.msgs.length + ' رسائل</p></div></div><div class="inb-thread">' + bubbles + '</div>' +
+      '<div class="acts">' + (wa ? '<a class="btn pri" target="_blank" rel="noopener" href="' + h(wa) + '">رد على واتساب</a>' : '') + (t.user && !t.client ? '<a class="btn" href="#/team">صفحة الفريق</a>' : '') + '</div>');
+  }
   function vNotes() {
     var isC = me().role === 'client', c = '<div class="hello"><h1>الإشعارات</h1><p class="mu">آخر اللي وصلك على هالجهاز</p></div>';
+    if (isMgr()) c += '<div class="inb-tabs"><a class="on" href="#/notes">كل الإشعارات</a><a href="#/inbox">الرسائل</a></div>';
     if (nstate.list === null) {
       notesAll().then(function (l) { nstate.seen = +(localStorage.getItem(NKEY) || 0); nstate.list = l.length ? l : demoNotes(); try { localStorage.setItem(NKEY, String(Date.now())); } catch (e) {} render(); });
       c += '<p class="empty">جارٍ التحميل…</p>';
     } else {
-      c += simpleList(nstate.list.map(function (x) { var u = x.at > nstate.seen; return '<a class="sline link' + (u ? ' unread' : '') + '" href="' + h(x.url || '#/') + '"><span class="s-main"><b>' + h(x.title) + '</b><small>' + (x.body ? h(x.body) + ' · ' : '') + h(ago(x.at)) + '</small></span>' + CHEV + '</a>'; }), 'ما وصلك إشعارات لسا. فعّل الإشعارات من ' + (isC ? 'الصفحة الرئيسية' : 'ملفك') + ' لتوصلك هون.');
+      c += simpleList(nstate.list.map(function (x, xi) { var u = x.at > nstate.seen; return '<a class="sline link nt-row' + (u ? ' unread' : '') + '" style="--i:' + xi + '" href="' + h(hashOf(x.url)) + '"><span class="s-main"><b>' + h(x.title) + '</b><small>' + (x.body ? h(x.body) + ' · ' : '') + h(ago(x.at)) + '</small></span>' + CHEV + '</a>'; }), 'ما وصلك إشعارات لسا. فعّل الإشعارات من ' + (isC ? 'الصفحة الرئيسية' : 'ملفك') + ' لتوصلك هون.');
     }
     if (isC) { document.body.classList.add('gsb-on'); document.body.classList.remove('gsb-mgr'); document.body.classList.remove('gsb-open'); return appbar() + gsbHtml() + '<div class="portal">' + c + '</div>'; }
     return shell(c);
@@ -2488,7 +2525,7 @@ var fpickTry = null;
     var raws = fs.filter(function (f) { return f.kind === 'raw'; }), cuts = fs.filter(function (f) { return f.kind === 'cut'; }), rest = fs.filter(function (f) { return f.kind !== 'raw' && f.kind !== 'cut'; });
     var waiting = cuts.filter(function (f) { return (f.status || 'pending') === 'pending'; }).length;
     if (isMgr() && waiting) c += '<div class="sbox cut-wait-box"><h2>مونتاج بانتظار مراجعتك <span class="mu">' + waiting + '</span></h2><p class="mu">راجع المونتاج تحت، واعتمده أو اطلب تعديل مع ملاحظة.</p></div>';
-    c += '<div class="sbox"><h2>المواد الخام <span class="mu">' + raws.length + '</span></h2>' + (raws.length ? '<div class="slist">' + raws.map(function (f) { return fline(f, false); }).join('') + '</div>' : '<p class="empty">ما في مواد خام لهالريل بعد.</p>') + '</div>';
+    c += '<div class="sbox"><h2>المواد الخام <span class="mu">' + raws.length + '</span></h2>' + (raws.length && p.drive_folder ? '<p class="dl-all"><a class="btn sm pri" target="_blank" rel="noopener" href="' + h(p.drive_folder) + '">تحميل الكل</a><span class="mu">بيفتح مجلد الريل بدرايف، ومن هناك جوجل بتنزّلك الكل ZIP.</span></p>' : '') + (raws.length ? '<div class="slist">' + raws.map(function (f) { return fline(f, false); }).join('') + '</div>' : '<p class="empty">ما في مواد خام لهالريل بعد.</p>') + '</div>';
     c += '<div class="sbox"><h2>المونتاج <span class="mu">' + cuts.length + '</span></h2>' + (cuts.length ? '<div class="slist">' + cuts.map(function (f) { return fline(f, true); }).join('') + '</div>' : '<p class="empty">ما انرفع مونتاج بعد.</p>') +
       btn(cuts.length ? 'رفع نسخة جديدة' : 'رفع المونتاج', 'cutAdd', { id: pid }, 'pri cut-up') + '<p class="mu cut-hint">بينرفع لمجلد المونتاج لنفس الريل، وبعدها المدير بيراجعه.</p></div>';
     if (rest.length) c += '<div class="sbox"><h2>ملفات أخرى <span class="mu">' + rest.length + '</span></h2><div class="slist">' + rest.map(function (f) { return fline(f, false); }).join('') + '</div></div>';
@@ -2632,6 +2669,7 @@ var fpickTry = null;
     else if (!ONLINE && !db.users.length) html = vSetup();
     else if (!ONLINE && !me()) html = vLogin();
     else if (r === '#/notes') html = vNotes();
+    else if (r.indexOf('#/inbox') === 0) { html = vInbox(r); if (html === '') return; }
     else if (me().role === 'client') html = vPortal();
     else if (!isMgr()) { if (isEditor() && (r === '#/team-plans' || r.indexOf('#/team-plan/') === 0)) { location.hash = '#/'; return; } if (r === '#/team-plans') html = vTeamPlans(); else if (/^#\/team-plan\/[a-z0-9-]+$/i.test(r)) html = vTeamPlan(r.slice(12)); else if (r === '#/profile') html = vProfile(); else if (r === '#/tasks') html = vMemberTasks(); else if (r === '#/clients') html = vMemberClients(); else if (r === '#/money') html = vMemberMoney(); else if (r.indexOf('#/crew') === 0) { if (faceOnly()) { location.hash = '#/team-plans'; return; } html = vCrew(r); } else if (r.indexOf('#/mc/') === 0) html = vMemberClient(decodeURIComponent(r.slice(5))); else if (r === '#/' || r === '') html = vMemberHome(); else { location.hash = '#/'; return; } }
     else if (/^#\/preview-plan\/[a-z0-9-]+$/i.test(r)) {
@@ -2707,7 +2745,7 @@ var fpickTry = null;
     if (window.matchMedia) { var mq = window.matchMedia('(max-width:900px)'); var onMq = function () { if (route() === '#/' && isMgr && me() && isMgr()) render(); }; if (mq.addEventListener) mq.addEventListener('change', onMq); }
     document.addEventListener('input', function (e) { var q = e.target; if (!q || !q.classList || !q.classList.contains('gsb-q')) return; var v = normAr(q.value || ''); document.querySelectorAll('.gsb-g').forEach(function (g) { var any = false; g.querySelectorAll('.gsb-it').forEach(function (a) { var ok = !v || normAr(a.textContent).indexOf(v) >= 0; a.style.display = ok ? '' : 'none'; if (ok) any = true; }); g.style.display = any ? '' : 'none'; }); });
     window.addEventListener('hashchange', function () { window.__navd = 1; document.body.classList.remove('navopen'); if (isPhone() && gsbOpen) gsbSet(false); if (route() === '#/notes') nstate.list = null; if (route().indexOf('#/team-plan/') === 0) resetTeamPlans(); enter(); render(); window.scrollTo(0, 0); });
-    if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.type === 'note') { if (route() === '#/notes') nstate.list = null; updateBadge(); if (route() === '#/notes') render(); } });
+    if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', function (e) { if (e.data && e.data.type === 'nav' && e.data.url) { var nh = hashOf(e.data.url); if (location.hash !== nh) location.hash = nh; else render(); return; } if (e.data && e.data.type === 'note') { if (route() === '#/notes') nstate.list = null; updateBadge(); if (route() === '#/notes') render(); } });
     enter();
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) navigator.serviceWorker.register('sw.js').catch(function () {});
     if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('controllerchange', function () { if (window.__swr) return; window.__swr = 1; location.reload(); });
