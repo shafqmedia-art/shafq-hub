@@ -265,7 +265,7 @@ var fpickTry = null;
   function head(h1, sub, acts) { return '<div class="head"><div><h1>' + h(h1) + '</h1><p>' + h(sub) + '</p></div><div class="acts">' + (acts || '') + '</div></div>'; }
 
   /* ---------- الشاشات ---------- */
-  function matUrl(t) { var m = db.settings && db.settings['mat_' + t.id]; var u = m && m.url ? String(m.url) : ''; return /^https:\/\/drive\.google\.com\//.test(u) ? u : ''; }
+  function matUrl(t) { var u = t && t.mat_url ? String(t.mat_url) : ''; return /^https:\/\/drive\.google\.com\//.test(u) ? u : ''; }
   var MATFOLDER = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
   function matBtn(t) { var u = matUrl(t); return u ? '<a class="btn pri mat-b" target="_blank" rel="noopener" href="' + h(u) + '">' + MATFOLDER + '<span>المواد الخام</span></a>' : ''; }
   function taskRow(t, showWho) {
@@ -985,7 +985,7 @@ var fpickTry = null;
     addTask: function (d) {
       openForm('مهمة جديدة', [{ k: 'title', label: 'المهمة', req: true, wide: true }, { k: 'user_id', label: 'لمن', type: 'select', options: memberOpts(), value: me().id }, { k: 'client_id', label: 'العميل', type: 'select', options: clientOpts(), value: d.client || '' }, { k: 'due', label: 'موعد التسليم', type: 'date', value: today(), req: true }, { k: 'mat', label: 'رابط مجلد المواد بالدرايف (اختياري)', wide: true, ph: 'https://drive.google.com/drive/folders/...' }], function (v) {
         var mu = String(v.mat || '').trim(); if (mu && !/^https:\/\/drive\.google\.com\/drive\/folders\/[\w-]{10,}/.test(mu)) return { err: 'الرابط لازم يكون رابط مجلد درايف.' };
-        var nid = uid(); db.tasks.push({ id: nid, title: v.title.trim(), user_id: v.user_id, client_id: v.client_id, client_name: v.client_id ? clientName(v.client_id) : '', due: v.due, done: false, done_at: '' }); if (mu) db.settings['mat_' + nid] = { url: mu };
+        var nid = uid(); db.tasks.push({ id: nid, title: v.title.trim(), user_id: v.user_id, client_id: v.client_id, client_name: v.client_id ? clientName(v.client_id) : '', due: v.due, done: false, done_at: '', mat_url: mu });
         if (v.user_id && v.user_id !== me().id) notify([{ to: [v.user_id], title: 'مهمة جديدة', body: v.title.trim() + ' · التسليم ' + dateAr(v.due), tag: 'task' }]);
         return 'أُضيفت المهمة';
       });
@@ -995,7 +995,7 @@ var fpickTry = null;
       openForm('رابط مواد المهمة', [{ k: 'u', label: 'رابط مجلد المواد الخام بالدرايف', wide: true, value: matUrl(t), ph: 'https://drive.google.com/drive/folders/...' }], function (v) {
         var u = String(v.u || '').trim();
         if (u && !/^https:\/\/drive\.google\.com\/drive\/folders\/[\w-]{10,}/.test(u)) return { err: 'الرابط لازم يكون رابط مجلد درايف.' };
-        db.settings['mat_' + t.id] = { url: u }; return u ? 'انحفظ الرابط' : 'انشال الرابط';
+        t.mat_url = u; return u ? 'انحفظ الرابط' : 'انشال الرابط';
       }, 'الزر بيظهر على المهمة لكل مين بيشوفها.');
     },
     delTask: function (d) { if (!confirm('حذف المهمة؟')) return; db.tasks = db.tasks.filter(function (t) { return t.id !== d.id; }); save(); render(); },
