@@ -340,6 +340,7 @@ var fpickTry = null;
     c += '</div></div><div class="dpage"><h2 class="dsec">مهام اليوم <span class="mu">' + openT.length + '</span></h2>';
     c += simpleList(openT.slice(0, 8).map(function (x) { return taskLine(x, true); }), 'ما في مهام لليوم.') + (openT.length > 8 ? '<a class="btn sm" href="#/tasks" style="margin-top:10px">كل المهام</a>' : '');
     c += '</div></div>';
+    if (isMgr()) c += '<div class="dvoice"><button type="button" class="vz-mic" data-act="voiceOpen" aria-label="أمر صوتي"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><span>اضغط واحكي</span></div>';
     c += '<div class="ddots" id="ddots"><i class="on"></i><i></i><span id="dhint">اسحب للمهام</span></div>';
     c += '<div class="dfoot"><a class="dfull" href="#/full">اللوحة الكاملة</a><img src="' + LOGO_B + '" alt="">شفق ميديا · <span class="ltr">' + new Date().getFullYear() + '</span></div>';
     return shell(c);
@@ -954,7 +955,7 @@ var fpickTry = null;
         return;
       }
       if (document.startViewTransition && !(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches)) document.startViewTransition(go); else go();
-    },    goBack: function () { if (history.length > 1 && document.referrer !== undefined && window.__navd) history.back(); else location.hash = '#/'; }, moreNav: function () { document.body.classList.toggle('navopen'); }, gsbToggle: function () { gsbSet(!gsbOpen); }, gsbSearch: function () { gsbSet(true); var q = document.querySelector('.gsb-q'); if (q) setTimeout(function () { q.focus(); }, 60); },
+    },    voiceOpen: function () { voiceOpen(); }, goBack: function () { if (history.length > 1 && document.referrer !== undefined && window.__navd) history.back(); else location.hash = '#/'; }, moreNav: function () { document.body.classList.toggle('navopen'); }, gsbToggle: function () { gsbSet(!gsbOpen); }, gsbSearch: function () { gsbSet(true); var q = document.querySelector('.gsb-q'); if (q) setTimeout(function () { q.focus(); }, 60); },
     msgAdmin: function (d) { if (isMgr()) return; msgAdminForm(d.kind); },
     logout: function () { resetTeamPlans(); try { localStorage.removeItem(NKEY); if (window.indexedDB) indexedDB.deleteDatabase('shafq-notes'); } catch (e) {} pstate.data = null; pstate.month = ''; if (ONLINE) { SRV.idle().then(pushOff).then(function () { return SRV.signOut(); }).then(function () { db = blank(); location.hash = '#/'; checkSetup(); }); return; } localStorage.removeItem(SKEY); location.hash = '#/'; render(); },
     retry: function () { boot(); },
@@ -1715,6 +1716,76 @@ var fpickTry = null;
     return tile('الإشعارات', txt, '<p class="mu">بتوصلك إشعارات المهام والدفعات والمنشورات، وتحية الصبح والمسا باسمك.</p><div class="acts">' + (st === 'default' ? btn('تفعيل الإشعارات', 'pushOn', {}, 'pri') : '') + (st === 'granted' ? btn('إرسال إشعار تجريبي', 'pushTest', {}, 'pri') : '') + '</div>');
   }
   function alertBox(t, msg) { openForm(t, [], function () { return ''; }, msg, 'تمام'); }
+  /* voice command (manager): speak -> confirm -> send notification to a team member */
+  function voiceParse(t) {
+    var s = String(t || '').trim(), team = db.users.filter(function (u) { return u.role === 'member' && u.active !== false; }), hit = null, ns = s.replace(/[\u064B-\u065F]/g, '');
+    team.forEach(function (u) { var n = String(u.name || '').replace(/[\u064B-\u065F]/g, '').trim(), first = n.split(/\s+/)[0]; if (!hit && n && (ns.indexOf(n) > -1 || (first && ns.indexOf(first) > -1))) hit = u; });
+    var body = s.replace(/^(?:يا\s+)?(?:ابعت|ابعتي|بعت|أرسل|ارسل)\s+(?:له\s+|لـ?\s*)?(?:إشعار|اشعار|رسالة|رسالتك)?\s*(?:ل|الى|إلى)?\s*/, '');
+    if (hit) { var fn = String(hit.name || '').split(/\s+/)[0]; body = body.replace(new RegExp('^(?:ل)?' + fn + '\\s*(?:ال(?:مونتير|مصور|مصمم|كاتب))?[:：،,\\s]*'), '').replace(/^(?:اسأله|قله|قلّه|قل له|خبره)\s*/, '').trim(); }
+    if (hit && body) body = (/^(?:شو|ليش|وين|متى|كيف|هل|أي|اي)\s/.test(body) ? hit.name.split(/\s+/)[0] + '، ' + body + (/[؟?]$/.test(body) ? '' : '؟') : body);
+    return { user: hit, text: body || s, raw: s };
+  }
+  var voiceSt = null;
+  function voiceClose() { if (voiceSt && voiceSt.rec) { try { voiceSt.rec.abort(); } catch (e) {} } var o = document.getElementById('vz'); if (o) o.remove(); voiceSt = null; }
+  function voiceView() {
+    var o = document.getElementById('vz'); if (!o) { o = document.createElement('div'); o.id = 'vz'; o.className = 'vz'; document.body.appendChild(o); }
+    var st = voiceSt, x = '<button type="button" class="vz-x" data-v="close" aria-label="إغلاق">×</button>', mic = '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
+    if (st.step === 'listen') {
+      o.innerHTML = x + '<h2>' + (st.live ? 'عم أسمعك…' : 'احكي أو اكتب طلبك') + '</h2><p class="vz-sub">' + (st.live ? 'احكي طلبك بشكل عادي' : 'التعرف على الصوت مو متوفر هون. اكتب، أو استخدم المايك الموجود بكيبورد الآيفون') + '</p>' +
+        '<div class="vz-ring' + (st.live ? ' on' : '') + '"><button type="button" class="vz-mic" data-v="mic" aria-label="مايك">' + mic + '</button></div>' +
+        '<textarea class="vz-tx" id="vz-t" rows="3" placeholder="مثال: ابعت إشعار لخالد، اسأله شو صار بالفيديو">' + h(st.text || '') + '</textarea>' +
+        (st.err ? '<p class="vz-err">' + h(st.err) + '</p>' : '') +
+        '<div class="vz-btns"><button type="button" class="vz-b" data-v="close">إلغاء</button><button type="button" class="vz-b p" data-v="done">خلصت</button></div>';
+    } else if (st.step === 'confirm') {
+      var p = st.p, team = db.users.filter(function (u) { return u.role === 'member' && u.active !== false; });
+      o.innerHTML = x + '<h2>راجع قبل الإرسال</h2><p class="vz-sub">ما بينبعت شي قبل ما تأكد</p>' +
+        '<div class="vz-card"><small>لمين</small><select id="vz-to" class="vz-sel"><option value="">اختار الشخص</option>' + team.map(function (u) { return '<option value="' + h(u.id) + '"' + (p.user && p.user.id === u.id ? ' selected' : '') + '>' + h(u.name) + (u.title ? ' · ' + h(u.title) : '') + '</option>'; }).join('') + '</select></div>' +
+        '<div class="vz-card"><small>نص الإشعار</small><textarea class="vz-tx s" id="vz-m" rows="3">' + h(p.text) + '</textarea></div>' +
+        '<div class="vz-card dash"><small>اللي قلته</small><div>' + h(p.raw) + '</div></div>' + (st.err ? '<p class="vz-err">' + h(st.err) + '</p>' : '') +
+        '<div class="vz-btns"><button type="button" class="vz-b" data-v="back">تعديل</button><button type="button" class="vz-b p" data-v="send"' + (st.busy ? ' disabled' : '') + '>' + (st.busy ? '…' : 'إرسال') + '</button></div>';
+    } else {
+      o.innerHTML = '<div class="vz-ok"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>تم الإرسال</h2><p class="vz-sub">' + h(st.msg || '') + '</p><div class="vz-btns"><button type="button" class="vz-b p" data-v="close">تمام</button></div>';
+    }
+  }
+  function voiceOpen() {
+    if (!isMgr()) return;
+    voiceClose(); voiceSt = { step: 'listen', text: '', live: false };
+    voiceView();
+    var o = document.getElementById('vz');
+    o.addEventListener('click', function (e) {
+      var b = e.target.closest ? e.target.closest('[data-v]') : null; if (!b || !voiceSt) return; var a = b.getAttribute('data-v'), t = document.getElementById('vz-t');
+      if (a === 'close') voiceClose();
+      else if (a === 'mic') voiceMic();
+      else if (a === 'done') { var tx = ((t && t.value) || voiceSt.text || '').trim(); if (voiceSt.rec) { try { voiceSt.rec.stop(); } catch (e2) {} } if (!tx) { voiceSt.err = 'احكي أو اكتب طلبك أول.'; voiceView(); return; } voiceSt.p = voiceParse(tx); voiceSt.step = 'confirm'; voiceSt.err = ''; voiceView(); }
+      else if (a === 'back') { voiceSt.step = 'listen'; voiceSt.text = voiceSt.p.raw; voiceSt.err = ''; voiceView(); }
+      else if (a === 'send') voiceSend();
+    });
+    setTimeout(voiceMic, 120);
+  }
+  function voiceMic() {
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR || !voiceSt) { if (voiceSt) { voiceSt.live = false; voiceView(); } return; }
+    if (voiceSt.live && voiceSt.rec) { try { voiceSt.rec.stop(); } catch (e) {} return; }
+    var r = new SR(), base = (document.getElementById('vz-t') || {}).value || ''; r.lang = 'ar-SA'; r.interimResults = true; r.continuous = true; voiceSt.rec = r;
+    r.onresult = function (ev) { var s = ''; for (var i = 0; i < ev.results.length; i++) s += ev.results[i][0].transcript; var t = document.getElementById('vz-t'); if (t) t.value = (base ? base + ' ' : '') + s; if (voiceSt) voiceSt.text = t ? t.value : s; };
+    r.onerror = function () { if (voiceSt) { voiceSt.live = false; var t = document.getElementById('vz-t'); voiceSt.text = t ? t.value : ''; voiceView(); } };
+    r.onend = function () { if (voiceSt && voiceSt.step === 'listen') { voiceSt.live = false; var t = document.getElementById('vz-t'); voiceSt.text = t ? t.value : ''; voiceView(); } };
+    try { r.start(); voiceSt.live = true; voiceView(); var t2 = document.getElementById('vz-t'); if (t2) t2.value = base; } catch (e) { voiceSt.live = false; voiceView(); }
+  }
+  function voiceSend() {
+    var st = voiceSt, to = document.getElementById('vz-to').value, m = (document.getElementById('vz-m').value || '').trim(), u = db.users.filter(function (x) { return x.id === to; })[0];
+    if (!u) { st.p.text = m; st.err = 'اختار لمين الإشعار.'; voiceView(); return; }
+    if (!m) { st.err = 'نص الإشعار فاضي.'; voiceView(); return; }
+    if (m.length > 280) { st.p.text = m; st.err = 'النص طويل. خليه أقل من 280 حرف.'; voiceView(); return; }
+    st.p.user = u; st.p.text = m;
+    if (!ONLINE) { st.step = 'done'; st.msg = 'نسخة تجريبية: ما انبعت شي فعلياً.'; voiceView(); return; }
+    st.busy = true; voiceView();
+    SRV.notify([{ to: [u.id], title: 'رسالة من الإدارة', body: m, tag: 'vc-' + Date.now(), url: './#/notes' }]).then(function (r) {
+      if (!voiceSt) return; voiceSt.busy = false;
+      if (r && r.sent) { voiceSt.step = 'done'; voiceSt.msg = 'وصل الإشعار لـ ' + u.name; }
+      else { voiceSt.err = r ? 'انبعت، بس ' + u.name + ' ما فعّل الإشعارات على جهازه.' : 'ما قدرنا نبعت. تأكد من الإنترنت وجرّب مرة تانية.'; }
+      voiceView();
+    }, function () { if (voiceSt) { voiceSt.busy = false; voiceSt.err = 'ما قدرنا نبعت. جرّب مرة تانية.'; voiceView(); } });
+  }
   function notify(items) { if (ONLINE && SRV.notify) SRV.notify(items); }
   function amountTxt(amt, cur) { return cur === 'USD' ? usd(amt) : syp(amt); }
   Object.assign(acts, {

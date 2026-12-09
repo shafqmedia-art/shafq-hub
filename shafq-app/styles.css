@@ -1228,3 +1228,24 @@ body.gsb-on .portal{padding-right:104px}
 .enter main>*:nth-child(3){animation-delay:.04s}.enter main>*:nth-child(4){animation-delay:.08s}.enter main>*:nth-child(5){animation-delay:.12s}.enter main>*:nth-child(n+6){animation-delay:.16s}
 .enter .slist>*,.enter .rawgrp{animation:rise .45s cubic-bezier(.2,.8,.2,1) both}
 @media (prefers-reduced-motion:reduce){.enter main>*,.enter .slist>*,.enter .rawgrp,.rawgrp-b{animation:none!important}}
+
+/* id74 voice */
+.dvoice{display:flex;flex-direction:column;align-items:center;gap:8px;margin:18px 0 6px}.dvoice span{font-size:13.5px;opacity:.65}
+.vz-mic{width:76px;height:76px;border-radius:50%;border:0;background:#C3FA4F;display:grid;place-items:center;box-shadow:0 6px 20px rgba(120,160,20,.28);cursor:pointer;color:#111}
+.vz-mic svg{width:32px;height:32px;stroke:#111;fill:none;stroke-width:1.8}
+.vz{position:fixed;inset:0;z-index:99999;display:flex;flex-direction:column;align-items:center;padding:70px 22px 30px;background:rgba(246,246,240,.86);backdrop-filter:blur(22px);-webkit-backdrop-filter:blur(22px);color:#111;direction:rtl;overflow:auto;animation:fadeIn .25s both}
+body:not(.t-light) .vz{background:rgba(18,18,16,.88);color:#f3f3ee}
+.vz h2{margin:0 0 6px;font-size:20px;font-weight:800}.vz-sub{opacity:.6;font-size:14px;margin:0 0 18px;text-align:center}
+.vz-x{position:absolute;top:22px;inset-inline-start:22px;width:40px;height:40px;border-radius:12px;border:1px solid rgba(128,128,128,.3);background:rgba(255,255,255,.12);color:inherit;font-size:20px}
+.vz-ring{position:relative;margin:18px 0 22px}.vz-ring.on:before,.vz-ring.on:after{content:"";position:absolute;inset:-14px;border-radius:50%;border:1.5px solid rgba(195,250,79,.8);animation:vzp 1.6s ease-out infinite}.vz-ring.on:after{animation-delay:.8s}
+@keyframes vzp{from{transform:scale(.85);opacity:.9}to{transform:scale(1.35);opacity:0}}
+.vz-tx{width:100%;background:rgba(255,255,255,.55);border:1px solid rgba(128,128,128,.3);border-radius:16px;padding:14px 16px;font:inherit;font-size:18px;line-height:1.7;color:inherit;resize:none;min-height:96px}
+.vz-tx.s{min-height:72px;background:transparent;border:0;padding:0;font-size:17px}
+.vz-card{width:100%;background:rgba(255,255,255,.55);border:1px solid rgba(128,128,128,.3);border-radius:16px;padding:14px 16px;margin-bottom:12px}.vz-card.dash{background:transparent;border-style:dashed;opacity:.8}
+.vz-card small{display:block;opacity:.55;font-size:12.5px;margin-bottom:6px}
+.vz-sel{width:100%;height:44px;border-radius:12px;border:1px solid rgba(128,128,128,.3);background:transparent;color:inherit;font:inherit;font-size:16px;padding:0 10px}
+.vz-err{color:#b3261e;font-size:14px;margin:6px 0}
+.vz-btns{display:flex;gap:10px;width:100%;margin-top:auto;padding-top:18px}.vz-b{flex:1;height:50px;border-radius:14px;border:1px solid rgba(128,128,128,.35);background:rgba(255,255,255,.12);color:inherit;font:inherit;font-weight:800;font-size:16px}
+.vz-b.p{flex:2;background:#C3FA4F;border-color:#C3FA4F;color:#111;box-shadow:0 4px 14px rgba(120,160,20,.25)}.vz-b:disabled{opacity:.6}
+.vz-ok{width:96px;height:96px;border-radius:50%;background:#C3FA4F;display:grid;place-items:center;margin:60px 0 20px;animation:pop .5s both}.vz-ok svg{width:46px;height:46px;stroke:#111;fill:none;stroke-width:2.4}
+@media (prefers-reduced-motion:reduce){.vz,.vz-ok,.vz-ring.on:before,.vz-ring.on:after{animation:none!important}}
