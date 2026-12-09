@@ -265,9 +265,12 @@ var fpickTry = null;
   function head(h1, sub, acts) { return '<div class="head"><div><h1>' + h(h1) + '</h1><p>' + h(sub) + '</p></div><div class="acts">' + (acts || '') + '</div></div>'; }
 
   /* ---------- الشاشات ---------- */
+  function matUrl(t) { var m = db.settings && db.settings['mat_' + t.id]; var u = m && m.url ? String(m.url) : ''; return /^https:\/\/drive\.google\.com\//.test(u) ? u : ''; }
+  var MATFOLDER = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>';
+  function matBtn(t) { var u = matUrl(t); return u ? '<a class="btn pri mat-b" target="_blank" rel="noopener" href="' + h(u) + '">' + MATFOLDER + '<span>المواد الخام</span></a>' : ''; }
   function taskRow(t, showWho) {
     var meta = (showWho ? h(userName(t.user_id)) + ' · ' : '') + h(t.client_name || clientName(t.client_id)) + ' · ' + h(dateAr(t.due));
-    return '<div><label class="chk"><input type="checkbox" data-chg="task" data-id="' + h(t.id) + '"' + (t.done ? ' checked' : '') + '><span class="' + (t.done ? 'done' : '') + '">' + h(t.title) + '</span></label><span class="mu">' + meta + (isMgr() ? ' ' + btn('حذف', 'delTask', { id: t.id }, 'sm') : '') + '</span></div>';
+    return '<div><label class="chk"><input type="checkbox" data-chg="task" data-id="' + h(t.id) + '"' + (t.done ? ' checked' : '') + '><span class="' + (t.done ? 'done' : '') + '">' + h(t.title) + '</span></label><span class="mu">' + meta + (isMgr() ? ' ' + btn(matUrl(t) ? 'تعديل رابط المواد' : '+ رابط المواد', 'taskMat', { id: t.id }, 'sm') + ' ' + btn('حذف', 'delTask', { id: t.id }, 'sm') : '') + '</span>' + (matUrl(t) ? '<div class="mat-r">' + matBtn(t) + '</div>' : '') + '</div>';
   }
   function taskList(list, showWho) { return list.length ? '<div class="rows">' + list.map(function (t) { return taskRow(t, showWho); }).join('') + '</div>' : '<p class="empty">لا مهام.</p>'; }
 
@@ -304,7 +307,7 @@ var fpickTry = null;
   function simpleList(list, empty) { return list.length ? '<div class="slist">' + list.join('') + '</div>' : '<p class="empty">' + empty + '</p>'; }
   function taskLine(t, who) {
     var t0 = today(), late = t.due < t0;
-    return '<label class="sline"><input type="checkbox" data-chg="task" data-id="' + h(t.id) + '"' + (t.done ? ' checked' : '') + '><span class="s-main"><b class="' + (t.done ? 'done' : '') + '">' + h(t.title) + '</b><small>' + (who ? h(userName(t.user_id)) + ' · ' : '') + h(t.client_name || clientName(t.client_id)) + (late ? ' · <em class="late">متأخرة</em>' : t.due === t0 ? '' : ' · ' + h(dateAr(t.due))) + '</small></span></label>';
+    return '<label class="sline"><input type="checkbox" data-chg="task" data-id="' + h(t.id) + '"' + (t.done ? ' checked' : '') + '><span class="s-main"><b class="' + (t.done ? 'done' : '') + '">' + h(t.title) + '</b><small>' + (who ? h(userName(t.user_id)) + ' · ' : '') + h(t.client_name || clientName(t.client_id)) + (late ? ' · <em class="late">متأخرة</em>' : t.due === t0 ? '' : ' · ' + h(dateAr(t.due))) + '</small></span></label>' + (matUrl(t) ? '<span class="mat-r">' + matBtn(t) + '</span>' : '');
   }
   var DI = {
     money: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M8 7h6.5a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h7"/></svg>',
@@ -980,11 +983,20 @@ var fpickTry = null;
     editMember: function (d) { memberForm(byId('users', d.id)); },
     toggleMember: function (d) { var u = byId('users', d.id); u.active = u.active === false; save(); render(); toast(u.active ? 'تم التفعيل' : 'تم الإيقاف'); },
     addTask: function (d) {
-      openForm('مهمة جديدة', [{ k: 'title', label: 'المهمة', req: true, wide: true }, { k: 'user_id', label: 'لمن', type: 'select', options: memberOpts(), value: me().id }, { k: 'client_id', label: 'العميل', type: 'select', options: clientOpts(), value: d.client || '' }, { k: 'due', label: 'موعد التسليم', type: 'date', value: today(), req: true }], function (v) {
-        db.tasks.push({ id: uid(), title: v.title.trim(), user_id: v.user_id, client_id: v.client_id, client_name: v.client_id ? clientName(v.client_id) : '', due: v.due, done: false, done_at: '' });
+      openForm('مهمة جديدة', [{ k: 'title', label: 'المهمة', req: true, wide: true }, { k: 'user_id', label: 'لمن', type: 'select', options: memberOpts(), value: me().id }, { k: 'client_id', label: 'العميل', type: 'select', options: clientOpts(), value: d.client || '' }, { k: 'due', label: 'موعد التسليم', type: 'date', value: today(), req: true }, { k: 'mat', label: 'رابط مجلد المواد بالدرايف (اختياري)', wide: true, ph: 'https://drive.google.com/drive/folders/...' }], function (v) {
+        var mu = String(v.mat || '').trim(); if (mu && !/^https:\/\/drive\.google\.com\/drive\/folders\/[\w-]{10,}/.test(mu)) return { err: 'الرابط لازم يكون رابط مجلد درايف.' };
+        var nid = uid(); db.tasks.push({ id: nid, title: v.title.trim(), user_id: v.user_id, client_id: v.client_id, client_name: v.client_id ? clientName(v.client_id) : '', due: v.due, done: false, done_at: '' }); if (mu) db.settings['mat_' + nid] = { url: mu };
         if (v.user_id && v.user_id !== me().id) notify([{ to: [v.user_id], title: 'مهمة جديدة', body: v.title.trim() + ' · التسليم ' + dateAr(v.due), tag: 'task' }]);
         return 'أُضيفت المهمة';
       });
+    },
+    taskMat: function (d) {
+      var t = db.tasks.filter(function (x) { return x.id === d.id; })[0]; if (!t || !isMgr()) return;
+      openForm('رابط مواد المهمة', [{ k: 'u', label: 'رابط مجلد المواد الخام بالدرايف', wide: true, value: matUrl(t), ph: 'https://drive.google.com/drive/folders/...' }], function (v) {
+        var u = String(v.u || '').trim();
+        if (u && !/^https:\/\/drive\.google\.com\/drive\/folders\/[\w-]{10,}/.test(u)) return { err: 'الرابط لازم يكون رابط مجلد درايف.' };
+        db.settings['mat_' + t.id] = { url: u }; return u ? 'انحفظ الرابط' : 'انشال الرابط';
+      }, 'الزر بيظهر على المهمة لكل مين بيشوفها.');
     },
     delTask: function (d) { if (!confirm('حذف المهمة؟')) return; db.tasks = db.tasks.filter(function (t) { return t.id !== d.id; }); save(); render(); },
     addMove: function (d) {

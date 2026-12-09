@@ -1264,3 +1264,7 @@ body:not(.t-light) .vz-sel{color:#f3f3ee;background:transparent}body:not(.t-ligh
 body:not(.t-light) .vz-b{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}body:not(.t-light) .vz-b.p{background:#C3FA4F;color:#111}
 body:not(.t-light) .vz-x{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.2)}
 @media (prefers-reduced-motion:reduce){.vz-rad i{animation:none!important}}
+
+/* id76 task materials button */
+.mat-r{display:flex;margin-top:8px}.mat-r .mat-b,.mat-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;width:100%}
+.sline+.mat-r,label.sline+.mat-r{padding:0 4px 10px}
