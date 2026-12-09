@@ -334,7 +334,7 @@ var fpickTry = null;
     var openT = dueT.filter(function (x) { return !x.done; }).sort(function (a, b) { return a.due < b.due ? -1 : 1; });
     var reqN = items('request').filter(function (x) { return x.status === 'جديد'; }).length;
     var lastIn = mv.filter(function (m) { return m.dir === 'in' && m.date <= t; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; })[0];
-    var c = '<div class="hello dh"><div class="dh-tx"><h1>' + greet() + '، ' + h(me().name) + '</h1><p class="mu">' + h(longDates().split(' · ')[0]) + '</p></div>' + bellBtn('dbell') + '</div>';
+    var c = '<div class="hello dh"><div class="dh-tx"><h1>' + greet() + '، ' + h(me().name) + '</h1><p class="mu">' + h(longDates().split(' · ')[0]) + '</p></div><div class="dh-acts">' + bellBtn('dbell') + '<button type="button" class="dbell dth" data-act="theme" aria-label="تبديل الثيم" title="تبديل الثيم">' + (document.body.classList.contains('t-light') ? TI.moon : TI.sun) + '</button></div></div>';
     c += '<div class="dslide" id="dslide"><div class="dpage"><h2 class="dsec">ملخص اليوم</h2><div class="dgrid">';
     c += dcell(DI.money, 'دخل اليوم', lastIn ? 'آخر دفعة: ' + h(dateAr(lastIn.date)) : 'ما في دفعات بعد', usd(inT));
     c += dcell(DI.chart, 'صافي الشهر', 'حتى ' + h(dateAr(t)), usd(mInc - mOut));
@@ -344,7 +344,7 @@ var fpickTry = null;
     c += simpleList(openT.slice(0, 8).map(function (x) { return taskLine(x, true); }), 'ما في مهام لليوم.') + (openT.length > 8 ? '<a class="btn sm" href="#/tasks" style="margin-top:10px">كل المهام</a>' : '');
     c += '</div></div>';
     if (isMgr()) c += '<div class="dvoice"><button type="button" class="vz-mic" data-act="voiceOpen" aria-label="أمر صوتي"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button><span>اضغط واحكي</span></div>';
-    c += '<div class="ddots" id="ddots"><i class="on"></i><i></i><span id="dhint">اسحب للمهام</span></div>';
+    c += '<div class="ddots" id="ddots" data-act="dpage" role="button" aria-label="التبديل بين الملخص والمهام"><i class="on"></i><i></i><span id="dhint">اسحب للمهام</span></div>';
     c += '<div class="dfoot"><a class="dfull" href="#/full">اللوحة الكاملة</a><img src="' + LOGO_B + '" alt="">شفق ميديا · <span class="ltr">' + new Date().getFullYear() + '</span></div>';
     return shell(c);
   }
@@ -997,6 +997,11 @@ var fpickTry = null;
         if (u && !/^https:\/\/drive\.google\.com\/drive\/folders\/[\w-]{10,}/.test(u)) return { err: 'الرابط لازم يكون رابط مجلد درايف.' };
         t.mat_url = u; return u ? 'انحفظ الرابط' : 'انشال الرابط';
       }, 'الزر بيظهر على المهمة لكل مين بيشوفها.');
+    },
+    dpage: function () {
+      var ds = document.getElementById('dslide'); if (!ds) return;
+      var on = Math.abs(ds.scrollLeft) > ds.clientWidth / 2;
+      ds.scrollTo({ left: on ? 0 : -ds.clientWidth, behavior: 'smooth' });
     },
     delTask: function (d) { if (!confirm('حذف المهمة؟')) return; db.tasks = db.tasks.filter(function (t) { return t.id !== d.id; }); save(); render(); },
     addMove: function (d) {
@@ -2787,8 +2792,10 @@ var fpickTry = null;
     if (me() && me().role !== 'client' && (r === '#/' || r === '')) html = html.replace(/<div class="(head|hello)[^"]*"/, function (m) { return pushBanner() + m; });
     if (ONLINE && SRV.hasSession() && me() && state.ready) pushSync();
     var openTiles = Array.prototype.map.call(app.querySelectorAll('details.tile'), function (d) { return d.open; }), same = app.getAttribute('data-r') === r;
+    var ds0 = document.getElementById('dslide'), dsx = ds0 && same ? ds0.scrollLeft : 0;
     app.innerHTML = html; app.setAttribute('data-r', r); if (same) app.classList.remove('enter'); if (me()) updateBadge();
     var ds = document.getElementById('dslide');
+    if (ds && dsx) { ds.style.scrollBehavior = 'auto'; ds.scrollLeft = dsx; }
     if (ds) ds.addEventListener('scroll', function () {
       var dd = document.getElementById('ddots'); if (!dd) return;
       var on = Math.round(Math.abs(ds.scrollLeft) / Math.max(1, ds.clientWidth)) > 0;

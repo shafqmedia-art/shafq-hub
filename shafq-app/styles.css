@@ -1268,3 +1268,10 @@ body:not(.t-light) .vz-x{background:rgba(255,255,255,.08);border-color:rgba(255,
 /* id76 task materials button */
 .mat-r{display:flex;margin-top:8px}.mat-r .mat-b,.mat-b{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;width:100%}
 .sline+.mat-r,label.sline+.mat-r{padding:0 4px 10px}
+
+/* id78 manager home: theme button beside the bell, tappable pager dots, safer swipe */
+.dh-acts{display:flex;gap:8px;flex:none}
+.dh-acts .dbell{margin-top:2px;cursor:pointer;font:inherit;padding:0}
+.dh-acts .dth svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.dslide{touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+.ddots{cursor:pointer;-webkit-tap-highlight-color:transparent}
