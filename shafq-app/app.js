@@ -1732,10 +1732,10 @@ var fpickTry = null;
     var st = voiceSt, x = '<button type="button" class="vz-x" data-v="close" aria-label="إغلاق">×</button>', mic = '<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>';
     if (st.step === 'listen') {
       o.innerHTML = x + '<h2>' + (st.live ? 'عم أسمعك…' : 'احكي أو اكتب طلبك') + '</h2><p class="vz-sub">' + (st.live ? 'احكي طلبك بشكل عادي' : 'التعرف على الصوت مو متوفر هون. اكتب، أو استخدم المايك الموجود بكيبورد الآيفون') + '</p>' +
-        '<div class="vz-ring' + (st.live ? ' on' : '') + '"><button type="button" class="vz-mic" data-v="mic" aria-label="مايك">' + mic + '</button></div>' +
+        '<div class="vz-ring' + (st.live ? ' on' : '') + '">' + (st.live ? '<span class="vz-rad">' + Array.apply(null, Array(20)).map(function (_, i) { return '<i style="--a:' + (i * 18) + 'deg;--d:' + ((i * 83) % 700) + 'ms"></i>'; }).join('') + '</span>' : '') + '<button type="button" class="vz-mic" data-v="mic" aria-label="مايك">' + mic + '</button></div>' +
         '<textarea class="vz-tx" id="vz-t" rows="3" placeholder="مثال: ابعت إشعار لخالد، اسأله شو صار بالفيديو">' + h(st.text || '') + '</textarea>' +
         (st.err ? '<p class="vz-err">' + h(st.err) + '</p>' : '') +
-        '<div class="vz-btns"><button type="button" class="vz-b" data-v="close">إلغاء</button><button type="button" class="vz-b p" data-v="done">خلصت</button></div>';
+        '<div class="vz-btns"><button type="button" class="vz-b" data-v="close">إلغاء</button><button type="button" class="vz-b p" data-v="done">تم</button></div>';
     } else if (st.step === 'confirm') {
       var p = st.p, team = db.users.filter(function (u) { return u.role === 'member' && u.active !== false; });
       o.innerHTML = x + '<h2>راجع قبل الإرسال</h2><p class="vz-sub">ما بينبعت شي قبل ما تأكد</p>' +
@@ -1763,11 +1763,11 @@ var fpickTry = null;
     setTimeout(voiceMic, 120);
   }
   function voiceMic() {
-    var SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR || !voiceSt) { if (voiceSt) { voiceSt.live = false; voiceView(); } return; }
+    var SR = window.SpeechRecognition || window.webkitSpeechRecognition; if (!SR || !voiceSt) { if (voiceSt) { voiceSt.live = false; voiceSt.err = ''; voiceView(); var tt = document.getElementById('vz-t'); if (tt) setTimeout(function () { tt.focus(); }, 50); } return; }
     if (voiceSt.live && voiceSt.rec) { try { voiceSt.rec.stop(); } catch (e) {} return; }
     var r = new SR(), base = (document.getElementById('vz-t') || {}).value || ''; r.lang = 'ar-SA'; r.interimResults = true; r.continuous = true; voiceSt.rec = r;
     r.onresult = function (ev) { var s = ''; for (var i = 0; i < ev.results.length; i++) s += ev.results[i][0].transcript; var t = document.getElementById('vz-t'); if (t) t.value = (base ? base + ' ' : '') + s; if (voiceSt) voiceSt.text = t ? t.value : s; };
-    r.onerror = function () { if (voiceSt) { voiceSt.live = false; var t = document.getElementById('vz-t'); voiceSt.text = t ? t.value : ''; voiceView(); } };
+    r.onerror = function (ev) { if (voiceSt) { voiceSt.live = false; var er = ev && ev.error; voiceSt.err = er === 'not-allowed' || er === 'service-not-allowed' ? 'الآيفون ما سمح بالمايك لهالتطبيق. اكتب، أو استخدم مايك الكيبورد.' : er === 'no-speech' ? 'ما سمعت شي. اضغط المايك وجرّب تاني.' : er === 'aborted' ? '' : 'التعرف على الصوت ما اشتغل (' + (er || 'خطأ') + '). اكتب، أو استخدم مايك الكيبورد.'; var t = document.getElementById('vz-t'); voiceSt.text = t ? t.value : ''; voiceView(); } };
     r.onend = function () { if (voiceSt && voiceSt.step === 'listen') { voiceSt.live = false; var t = document.getElementById('vz-t'); voiceSt.text = t ? t.value : ''; voiceView(); } };
     try { r.start(); voiceSt.live = true; voiceView(); var t2 = document.getElementById('vz-t'); if (t2) t2.value = base; } catch (e) { voiceSt.live = false; voiceView(); }
   }
