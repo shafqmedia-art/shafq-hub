@@ -703,13 +703,13 @@ var fpickTry = null;
     var all = db.users.filter(function (u) { return u.role === 'member'; }), act = all.filter(function (u) { return u.active !== false; }), sp = mstate.teamSpec || '';
     var specs = {}; all.forEach(function (u) { tags(u.title).forEach(function (t) { specs[t] = (specs[t] || 0) + 1; }); });
     var c = head('الفريق', act.length + ' أشخاص', btn('+ عضو جديد', 'addMember', {}, 'pri'));
-    c += '<div class="kpis">' + kpi('موظفون', String(act.filter(function (u) { return u.kind === 'employee'; }).length)) + kpi('فريلانس', String(act.filter(function (u) { return u.kind !== 'employee'; }).length)) + kpi('مستحقات الفريق', usd(sum(act, function (u) { return memberDue(u).left; })), true) + '</div>';
+    c += '<div class="kpis">' + kpi('موظفون', String(act.filter(function (u) { return u.kind === 'employee'; }).length)) + kpi('فريلانس', String(act.filter(function (u) { return u.kind !== 'employee'; }).length)) + kpi('مستحقات الفريق', usd(sum(act, function (u) { return memberDue(u).left; })), true).replace('<div class="kpi hi">', '<a class="kpi hi klink" href="#/work">').replace(/<\/div>$/, '</a>') + '</div>';
     if (!all.length) return shell(c + '<p class="empty">لا أعضاء بعد. أضف أول عضو من الزر في الأعلى.</p>');
     c += '<div class="tfilter"><label for="teamspec">الاختصاص</label><select id="teamspec" data-chg="teamspec"><option value="">كل الاختصاصات</option>' + Object.keys(specs).sort().map(function (k) { return '<option value="' + h(k) + '"' + (k === sp ? ' selected' : '') + '>' + h(k) + ' (' + specs[k] + ')</option>'; }).join('') + '</select></div>';
     var fl = all.filter(function (u) { return !sp || tags(u.title).indexOf(sp) >= 0; });
     [['employee', 'الموظفون'], ['freelancer', 'الفريلانس']].forEach(function (g) {
       var l = fl.filter(function (u) { return g[0] === 'employee' ? u.kind === 'employee' : u.kind !== 'employee'; }).sort(function (a, b) { return (a.active === false) - (b.active === false) || (a.name < b.name ? -1 : 1); });
-      c += '<details class="tile tgroup" open><summary><div><h2>' + g[1] + '</h2><span>' + l.length + ' · المتبقي <span class="ltr">' + h(usd(sum(l.filter(function (u) { return u.active !== false; }), function (u) { return memberDue(u).left; }))) + '</span></span></div>' + CHEV + '</summary><div class="body">' + (l.length ? '<div class="mlist">' + l.map(memberRow).join('') + '</div>' : '<p class="empty">ما في حدا' + (sp ? ' بهالاختصاص' : '') + '.</p>') + '</div></details>';
+      c += '<details class="tile tgroup"><summary><div><h2>' + g[1] + '</h2><span>' + l.length + ' · المتبقي <span class="ltr">' + h(usd(sum(l.filter(function (u) { return u.active !== false; }), function (u) { return memberDue(u).left; }))) + '</span></span></div>' + CHEV + '</summary><div class="body">' + (l.length ? '<div class="mlist">' + l.map(memberRow).join('') + '</div>' : '<p class="empty">ما في حدا' + (sp ? ' بهالاختصاص' : '') + '.</p>') + '</div></details>';
     });
     return shell(c);
   }
@@ -1067,7 +1067,17 @@ var fpickTry = null;
     },
     debtUnlock: function () {
       if (!db.settings.debt_pass) { acts.debtPass(); return; }
-      openForm('فتح الديون', [{ k: 'pass', label: 'كلمة سر الديون', type: 'password', req: true }], function (v) { if (String(v.pass) !== String(db.settings.debt_pass)) return { err: 'كلمة السر غلط.' }; debtUnlocked = true; return 'انفتحت مبالغ الديون'; });
+      openForm('فتح الديون', [{ k: 'pass', label: 'كلمة سر الديون', type: 'password', req: true }], function (v) { if (String(v.pass) !== String(db.settings.debt_pass)) return { err: 'كلمة السر غلط.' }; debtUnlocked = true; return 'انفتحت مبالغ الديون'; }, { html: '<button type="button" class="linkbtn" data-act="debtForgot">نسيت كلمة السر؟</button>' });
+    },
+    debtForgot: function () {
+      if (!isMgr()) return;
+      openForm('نسيت كلمة سر الديون', [{ k: 'lp', label: 'كلمة سر دخولك للتطبيق', type: 'password', req: true }], function (v) {
+        if (!ONLINE) return { err: 'هاي الخاصية للنسخة المتصلة بس.' };
+        return SRV.verifyPass(v.lp).then(function (ok) {
+          if (!ok) return { err: 'كلمة سر الدخول غلط.' };
+          db.settings.debt_pass = ''; debtUnlocked = true; setTimeout(function () { acts.debtPass(); }, 350); return 'انشال القفل. الديون ما انمسّ منها شي، حط كلمة سر جديدة';
+        });
+      }, 'اكتب كلمة سر دخولك للتطبيق لتأكيد إنك أنت. بينشال القفل والديون بتضل متل ما هي، وبعدها بتحط كلمة سر جديدة.', 'تأكيد');
     },
     debtLock: function () { debtUnlocked = false; render(); },
     debtPass: function () {

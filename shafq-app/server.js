@@ -152,6 +152,7 @@
       });
     },
     bootstrap: function (name, phone) { return call('POST', '/rest/v1/rpc/bootstrap_manager', { p_name: name, p_phone: phone }); },
+    verifyPass: function (p) { return call('GET', '/auth/v1/user').then(function (u) { return raw('POST', '/auth/v1/token?grant_type=password', { email: u.email, password: p }, { anon: true }); }).then(function () { return true; }, function () { return false; }); },
     setPassword: function (p) { return call('PUT', '/auth/v1/user', { password: p }); },
     signOut: function () { var p = sess ? raw('POST', '/auth/v1/logout', {}, {}).catch(function () {}) : Promise.resolve(); return p.then(function () { setSess(null); shadow = null; }); },
     clear: function () { setSess(null); shadow = null; },

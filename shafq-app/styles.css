@@ -871,7 +871,7 @@ h1,h2,h3,.head h1,.hello h1{font-weight:800}
 .uq-sum{display:block;width:100%;background:none;border:0;padding:12px 16px;text-align:start;font-weight:800;font-size:14px;cursor:pointer}
 .uq-list{border-top:1px solid var(--ln);padding:8px 12px;max-height:38vh;overflow:auto;display:flex;flex-direction:column;gap:6px}
 @media(min-width:900px){.uqchip{left:auto;width:380px}}
-.fpick-b{display:inline-block}
+.fpick-b,.dlg label.fpick-b{display:inline-flex!important;align-items:center;justify-content:center;text-align:center;line-height:1.2;width:auto}
 .fpick-n{font-size:13px}
 
 /* ===== الشريط الجانبي الزجاجي (المدير) ===== */
@@ -1284,3 +1284,6 @@ body:not(.t-light) .vz-x{background:rgba(255,255,255,.08);border-color:rgba(255,
 .cb-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.cb-h b{overflow-wrap:anywhere}
 .cb-p{display:flex;gap:8px}.mc-none{font-size:13px;margin:0}
 .rawgrp.mcard .rawmng{margin-top:2px}
+
+.kpi.klink{text-decoration:none;color:var(--onac);cursor:pointer;transition:transform .12s}.kpi.klink:active{transform:scale(.98)}
+.linkbtn{background:none;border:0;padding:6px 0;color:var(--mu);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
