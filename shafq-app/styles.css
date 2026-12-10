@@ -1275,3 +1275,12 @@ body:not(.t-light) .vz-x{background:rgba(255,255,255,.08);border-color:rgba(255,
 .dh-acts .dth svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 .dslide{touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
 .ddots{cursor:pointer;-webkit-tap-highlight-color:transparent}
+/* id79: per-video material cards */
+.rawgrp.mcard{display:flex;flex-direction:column;gap:12px;padding:14px 16px;background:var(--p2);border:1px solid var(--ln);backdrop-filter:none}
+.mc-h .s-main b{display:block;font-size:16px;line-height:1.5}.mc-h .s-main small{display:block;color:var(--mu);font-size:12px}
+.mc-acts{display:flex;gap:8px}.mc-acts .btn{flex:1;justify-content:center;text-align:center}
+.cutboxes{display:flex;flex-direction:column;gap:10px}
+.cutbox{border-top:1px solid var(--ln);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.cb-h{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.cb-h b{overflow-wrap:anywhere}
+.cb-p{display:flex;gap:8px}.mc-none{font-size:13px;margin:0}
+.rawgrp.mcard .rawmng{margin-top:2px}
