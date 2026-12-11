@@ -950,13 +950,6 @@ var fpickTry = null;
     openReceipt: function (d) { var it = byId('items', d.id); if (!it || !it.receipt || !isMgr()) return; var w = window.open('', '_blank'); SRV.receiptUrl(it.receipt).then(function (u) { if (w) w.location = u; else location.href = u; }, function () { if (w) w.close(); toast('تعذر فتح الوصل'); }); },
     theme: function () {
       var go = function () { var l = document.body.classList.toggle('t-light'); document.body.classList.toggle('t-dark', !l); localStorage.setItem(TKEY, l ? 'light' : 'dark'); themeMeta(); render(); };
-      if (window.matchMedia && matchMedia('(max-width:900px)').matches) {
-        var de = document.documentElement; de.classList.add('theming');
-        var l2 = document.body.classList.toggle('t-light'); document.body.classList.toggle('t-dark', !l2); localStorage.setItem(TKEY, l2 ? 'light' : 'dark'); themeMeta();
-        Array.prototype.forEach.call(document.querySelectorAll('[data-act="theme"]'), function (b) { b.innerHTML = l2 ? TI.moon : TI.sun; });
-        clearTimeout(window.__thm); window.__thm = setTimeout(function () { render(); de.classList.remove('theming'); }, 750);
-        return;
-      }
       if (document.startViewTransition && !(window.matchMedia && matchMedia('(prefers-reduced-motion:reduce)').matches)) document.startViewTransition(go); else go();
     },    voiceOpen: function () { voiceOpen(); }, goBack: function () { if (history.length > 1 && document.referrer !== undefined && window.__navd) history.back(); else location.hash = '#/'; }, moreNav: function () { document.body.classList.toggle('navopen'); }, gsbToggle: function () { gsbSet(!gsbOpen); }, gsbSearch: function () { gsbSet(true); var q = document.querySelector('.gsb-q'); if (q) setTimeout(function () { q.focus(); }, 60); },
     msgAdmin: function (d) { if (isMgr()) return; msgAdminForm(d.kind); },
