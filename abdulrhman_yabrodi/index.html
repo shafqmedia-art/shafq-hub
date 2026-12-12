@@ -95,6 +95,15 @@ h1 { font-size: clamp(1.2rem, 8.5cqw, 4rem); white-space: nowrap; }
 @media (prefers-reduced-motion: no-preference) {
   .reveal-in { animation: enter .5s ease-out both; }
 }
+.profile-stats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; max-width: 34rem; margin: 1.25rem 0 0; }
+.profile-stats div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: .2rem; background: var(--card); border: 1px solid var(--line); border-radius: .8rem; padding: .75rem; }
+.profile-stats dt { font-size: .9rem; color: var(--muted); }
+.profile-stats dd { margin: 0; color: var(--lime); font-size: clamp(1.35rem, 5vw, 2rem); font-weight: 700; line-height: 1.3; }
+.section .stats-date { font-size: .85rem; margin-block: .4rem .95rem; }
+.bio-contact a { color: var(--lime); font-weight: 700; }
+.profile-footer { flex-wrap: wrap; align-items: flex-start; }
+.profile-links { display: flex; flex-wrap: wrap; gap: .1rem 1.1rem; list-style: none; margin: 0; padding: 0; }
+.profile-footer a:hover { color: var(--lime); }
 </style>
 </head>
 <body>
@@ -108,7 +117,7 @@ h1 { font-size: clamp(1.2rem, 8.5cqw, 4rem); white-space: nowrap; }
   <main class="wrap">
     <section class="hero" aria-labelledby="intro">
       <div class="hero-copy">
-        <p class="role">مؤسس شفق ميديا ومصوّر درون</p>
+        <p class="role">مصوّر درون، مؤسس شفق ميديا وشريك مؤسس في عقارات فيو</p>
         <h1 id="intro">عبد الرحمن فتال يبرودي</h1>
         <p class="lead">تصوير جوي وإنتاج فيديو من دمشق للمشاريع والعقارات والفعاليات.</p>
         <div class="actions">
@@ -122,7 +131,13 @@ h1 { font-size: clamp(1.2rem, 8.5cqw, 4rem); white-space: nowrap; }
     </section>
     <section id="about" class="section about">
       <h2>نبذة عنّي</h2>
-      <p>أنا عبد الرحمن فتال يبرودي، مؤسس شفق ميديا ومصوّر درون من دمشق. عندي أكثر من سنتين خبرة بالتصوير الجوي، وتعاملت مع أكثر من ٥٠ عميلًا. أصوّر المشاريع والعقارات والمعارض والفعاليات، وأتابع الشغل من التصوير للمونتاج والتسليم.</p>
+      <p>أنا عبد الرحمن فتال يبرودي، مصوّر درون من دمشق، ومؤسس شفق ميديا، وشريك مؤسس في عقارات فيو. عندي أكثر من سنتين خبرة بالتصوير الجوي، وتعاملت مع أكثر من ٥٠ عميلًا. أصوّر المشاريع والعقارات والمعارض والفعاليات، وأتابع الشغل من التصوير للمونتاج والتسليم.</p>
+      <dl class="profile-stats" aria-label="أرقام حسابي على إنستغرام">
+        <div><dt>متابع على إنستغرام</dt><dd>٢٦٫٤ ألف</dd></div>
+        <div><dt>مشاهدة خلال ٣٠ يومًا</dt><dd>٢٥٢٫١ ألف</dd></div>
+      </dl>
+      <p class="stats-date">إحصاءات إنستغرام حتى ١٢ كانون الأول ٢٠٢٦</p>
+      <p class="bio-contact">للتواصل بسوريا <a href="tel:+963943548795"><bdi dir="ltr">0943 548 795</bdi></a></p>
       <div class="experience">
         <h3>من أعمالي</h3>
         <p>نفّذت أعمال تصوير لوزارة الثقافة ووزارة السياحة ووزارة الزراعة. ومن الفعاليات اللي صوّرتها معرض تصوير الدرون، ومعرض الكتاب، ومهرجان صيف سوريا بقلعة دمشق.</p>
@@ -174,9 +189,15 @@ h1 { font-size: clamp(1.2rem, 8.5cqw, 4rem); white-space: nowrap; }
     </section>
 
   </main>
-  <footer class="wrap footer">
-    <a href="/">شفق ميديا</a>
-    <a href="tel:+963943548795" dir="ltr">0943 548 795</a>
+  <footer class="wrap footer profile-footer">
+    <nav aria-label="حسابات إنستغرام">
+      <ul class="profile-links">
+        <li><a href="https://www.instagram.com/abdulrhman_yabrodi/">صفحتي على إنستغرام</a></li>
+        <li><a href="https://www.instagram.com/aqaratview/">عقارات فيو</a></li>
+        <li><a href="https://www.instagram.com/shafq.media/">شفق ميديا</a></li>
+      </ul>
+    </nav>
+    <a href="https://wa.me/963943548795">واتساب سوريا <bdi dir="ltr">0943 548 795</bdi></a>
   </footer>
 <script>
 (() => {
