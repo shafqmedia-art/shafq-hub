@@ -21,7 +21,7 @@ h1{font-size:clamp(1.85rem,6vw,3.25rem);line-height:1.35;margin:1.4rem 0 .55rem}
 p{margin:.25rem 0;color:var(--muted)}
 .media{display:grid;gap:1rem;margin-top:1.35rem}
 .player{display:block;width:100%;aspect-ratio:16/9;border:1px solid var(--line);border-radius:.9rem;background:#1b1b1b}
-.player.vertical{aspect-ratio:9/16;max-width:18rem;margin-inline:auto}
+.player[data-video-orientation="portrait"]{aspect-ratio:9/16;max-inline-size:min(22rem,42svh);margin-inline:auto}
 .current{padding-block:.25rem;color:var(--text);font-weight:700}
 .works{list-style:none;display:flex;flex-wrap:wrap;gap:.45rem;margin:0;padding:0}
 .works a,.contact{display:inline-flex;align-items:center;min-height:2.75rem;padding:.4rem .8rem;border-radius:.5rem;border:1px solid var(--line);text-decoration:none}
@@ -37,8 +37,8 @@ p{margin:.25rem 0;color:var(--muted)}
   <h1>معرض أعمال عقارات فيو</h1>
   <p>فيديو يعرض المساحة وتفاصيل العقار.</p>
   <section class="media" aria-label="نماذج الأعمال">
-    <iframe class="player" name="work-player" title="عقار المالكي" src="https://drive.google.com/file/d/10GTR-5rVhq77NYkG5yy4TcAGwRAkpWRh/preview" allow="fullscreen" allowfullscreen></iframe>
-    <ul class="works" aria-label="اختر الفيديو"><li><a href="https://drive.google.com/file/d/10GTR-5rVhq77NYkG5yy4TcAGwRAkpWRh/preview" target="work-player" data-view="https://drive.google.com/file/d/10GTR-5rVhq77NYkG5yy4TcAGwRAkpWRh/view?usp=drivesdk" aria-current="true">عقار المالكي</a></li><li><a href="https://drive.google.com/file/d/14AadAkJDKqtDO3N6rG3k_eFABlHWx8Lq/preview" target="work-player" data-view="https://drive.google.com/file/d/14AadAkJDKqtDO3N6rG3k_eFABlHWx8Lq/view?usp=drivesdk">عقار الميدان</a></li><li><a href="https://drive.google.com/file/d/1OD0WuT9kT0-FSXegJPdZ62_RsiT8ZqKL/preview" target="work-player" data-view="https://drive.google.com/file/d/1OD0WuT9kT0-FSXegJPdZ62_RsiT8ZqKL/view?usp=drivesdk">عقار يلدا ٢</a></li><li><a href="https://drive.google.com/file/d/1s2-jOCE1UyjNFG7ETxKPXgq9CoVJFfOp/preview" target="work-player" data-view="https://drive.google.com/file/d/1s2-jOCE1UyjNFG7ETxKPXgq9CoVJFfOp/view?usp=drivesdk">عقار القزاز</a></li><li><a href="https://drive.google.com/file/d/1YyQ01OMCns2SqzltBXt9Bw2SFu0vJWol/preview" target="work-player" data-view="https://drive.google.com/file/d/1YyQ01OMCns2SqzltBXt9Bw2SFu0vJWol/view?usp=drivesdk">عقار يلدا</a></li></ul>
+    <iframe class="player" data-video-orientation="portrait" name="work-player" title="عقار المالكي" src="https://drive.google.com/file/d/10GTR-5rVhq77NYkG5yy4TcAGwRAkpWRh/preview" allow="fullscreen" allowfullscreen></iframe>
+    <ul class="works" aria-label="اختر الفيديو"><li><a href="https://drive.google.com/file/d/10GTR-5rVhq77NYkG5yy4TcAGwRAkpWRh/preview" target="work-player" data-video-orientation="portrait" data-view="https://drive.google.com/file/d/10GTR-5rVhq77NYkG5yy4TcAGwRAkpWRh/view?usp=drivesdk" aria-current="true">عقار المالكي</a></li><li><a href="https://drive.google.com/file/d/14AadAkJDKqtDO3N6rG3k_eFABlHWx8Lq/preview" target="work-player" data-video-orientation="portrait" data-view="https://drive.google.com/file/d/14AadAkJDKqtDO3N6rG3k_eFABlHWx8Lq/view?usp=drivesdk">عقار الميدان</a></li><li><a href="https://drive.google.com/file/d/1OD0WuT9kT0-FSXegJPdZ62_RsiT8ZqKL/preview" target="work-player" data-video-orientation="portrait" data-view="https://drive.google.com/file/d/1OD0WuT9kT0-FSXegJPdZ62_RsiT8ZqKL/view?usp=drivesdk">عقار يلدا ٢</a></li><li><a href="https://drive.google.com/file/d/1s2-jOCE1UyjNFG7ETxKPXgq9CoVJFfOp/preview" target="work-player" data-video-orientation="portrait" data-view="https://drive.google.com/file/d/1s2-jOCE1UyjNFG7ETxKPXgq9CoVJFfOp/view?usp=drivesdk">عقار القزاز</a></li><li><a href="https://drive.google.com/file/d/1YyQ01OMCns2SqzltBXt9Bw2SFu0vJWol/preview" target="work-player" data-video-orientation="portrait" data-view="https://drive.google.com/file/d/1YyQ01OMCns2SqzltBXt9Bw2SFu0vJWol/view?usp=drivesdk">عقار يلدا</a></li></ul>
     <div><p class="current" aria-live="polite">عقار المالكي</p><a class="fallback" href="https://drive.google.com/file/d/10GTR-5rVhq77NYkG5yy4TcAGwRAkpWRh/view?usp=drivesdk" target="_blank" rel="noopener noreferrer">افتح الفيديو الأصلي على Drive إذا تعذّر تشغيله</a></div>
   </section>
 </main>
@@ -56,6 +56,7 @@ if (works) {
     if (item.hasAttribute('aria-current')) return;
     works.querySelector('[aria-current]').removeAttribute('aria-current');
     item.setAttribute('aria-current', 'true');
+    player.dataset.videoOrientation = item.dataset.videoOrientation;
     player.src = item.href;
     player.title = item.textContent;
     title.textContent = item.textContent;
