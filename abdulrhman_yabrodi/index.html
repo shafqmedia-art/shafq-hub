@@ -105,6 +105,13 @@ h1 { font-size: clamp(1.2rem, 8.5cqw, 4rem); white-space: nowrap; }
 .profile-links { display: flex; flex-wrap: wrap; gap: .1rem 1.1rem; list-style: none; margin: 0; padding: 0; }
 .profile-footer a:hover { color: var(--lime); }
 .work-rules-list { margin-block: .6rem .9rem; }
+.service-link { display:grid; align-content:start; gap:.55rem; padding:1.35rem; text-decoration:none; height:100%; }
+.service-link:focus-visible { outline-offset:-4px; }
+.service-link:hover .gallery-label { color:var(--lime); }
+.partner-offer { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:1rem 1.75rem; margin-top:1.6rem; padding:clamp(1.15rem,4vw,2rem); border:1px solid #4c5e30; border-inline-start:4px solid var(--lime); border-radius:1rem; background:linear-gradient(110deg,#242a18,var(--card) 65%); }
+.partner-offer h3 { color:var(--lime); font-size:clamp(1.2rem,3vw,1.5rem); margin-bottom:.35rem; }
+.partner-offer p { max-width:56ch; }
+.partner-offer .button { flex-shrink:0; }
 </style>
 </head>
 <body>
@@ -161,39 +168,64 @@ h1 { font-size: clamp(1.2rem, 8.5cqw, 4rem); white-space: nowrap; }
     <section id="services" class="section">
       <h2>خدماتنا</h2>
       <div class="services">
-        <details class="service">
-          <summary><span class="service-title">تصوير الدرون</span><span class="service-desc">تصوير جوي للمواقع والمشاريع. نحدد تكلفة الجلسة النهائية حسب الموقع والمدة.</span><strong>الجلسة ابتداءً من 150 دولار</strong><span class="gallery-label">معرض الأعمال</span></summary>
-          <div class="gallery">
-            <iframe name="gallery-drone" title="معرض تصوير الدرون" src="https://drive.google.com/file/d/1SS9IK9xtxwKsleGEyz_HnWEkNMMrwT1g/preview" loading="lazy" allow="fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-            <p>تصوير لوكيشن من الجو</p>
-          </div>
-        </details>
-        <details class="service">
-          <summary><span class="service-title">تصوير عقارات</span><span class="service-desc">فيديو يعرض المساحة وتفاصيل العقار.</span><strong>350 دولار</strong><span class="gallery-label">معرض الأعمال</span></summary>
-          <div class="gallery">
-            <iframe name="gallery-property" title="معرض تصوير عقارات" src="https://drive.google.com/file/d/19FFViEw_P0ILmTu-B023hb018CL0dBo9/preview" loading="lazy" allow="fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-            <ul aria-label="فيديوهات تصوير عقارات"><li><a href="https://drive.google.com/file/d/19FFViEw_P0ILmTu-B023hb018CL0dBo9/preview" target="gallery-property">عقار المالكي</a></li><li><a href="https://drive.google.com/file/d/1rTdfCpBEke5NAhCE8JQRtr20crC9YtUi/preview" target="gallery-property">عقار الميدان</a></li><li><a href="https://drive.google.com/file/d/1JzDhNXtn6xfmsq8FGRR7ZdQdbSZsR70D/preview" target="gallery-property">عقار يلدا ٢</a></li><li><a href="https://drive.google.com/file/d/1J2v2rFp0pM_Gxtl_9ASREEv2_VxLnW-r/preview" target="gallery-property">عقار القزاز</a></li><li><a href="https://drive.google.com/file/d/1sCplvaB8TpoTO3OybiP3mE4vBHZt3jE9/preview" target="gallery-property">عقار يلدا</a></li></ul>
-          </div>
-        </details>
-        <details class="service">
-          <summary><span class="service-title">تصوير ريل</span><span class="service-desc">تصوير ومونتاج لفيديو مدته نحو دقيقة إلى دقيقة ونصف.</span><strong>100 دولار</strong><span class="gallery-label">معرض الأعمال</span></summary>
-          <div class="gallery gallery-vertical">
-            <iframe name="gallery-reel" title="معرض تصوير ريل" src="https://drive.google.com/file/d/1Nal1Q3LtBgnvseRtToNuWe32E5FmM2vr/preview" loading="lazy" allow="fullscreen" allowfullscreen referrerpolicy="strict-origin-when-cross-origin"></iframe>
-            <p>برومو فيلم زيارة دمشق</p>
-          </div>
-        </details>
-        <article class="service expo-service">
-          <h3 class="service-title">تصوير المعارض والفعاليات</h3>
-          <p class="service-desc">تغطية بالفيديو للأجنحة وتفاصيل المعرض وأبرز لحظات الفعالية. التصوير الجوي حسب الموقع.</p>
-          <a class="gallery-label" href="https://wa.me/963943548795?text=مرحباً،%20أرغب%20بالاستفسار%20عن%20تصوير%20معرض%20أو%20فعالية">استفسر عن التغطية</a>
+        <article class="service service-link-card">
+          <a class="service-link" href="/abdulrhman_yabrodi/location/" target="_blank" rel="noopener">
+            <h3 class="service-title">تصوير الدرون</h3>
+            <p class="service-desc">لقطات جوية تُظهر الموقع ومحيطه من زوايا مختلفة.</p>
+            <strong>الجلسة ابتداءً من 150 دولار</strong>
+            <span class="gallery-label">معرض الأعمال</span>
+          </a>
+        </article>
+        <article class="service service-link-card">
+          <a class="service-link" href="/abdulrhman_yabrodi/aqarat-view/" target="_blank" rel="noopener">
+            <h3 class="service-title">تصوير عقارات</h3>
+            <p class="service-desc">فيديو يعرض المساحة وتفاصيل العقار.</p>
+            <strong>350 دولار</strong>
+            <span class="gallery-label">معرض الأعمال</span>
+          </a>
+        </article>
+        <article class="service service-link-card">
+          <a class="service-link" href="/abdulrhman_yabrodi/reel/" target="_blank" rel="noopener">
+            <h3 class="service-title">تصوير ريل</h3>
+            <p class="service-desc">تصوير ومونتاج لفيديو مدته نحو دقيقة إلى دقيقة ونصف.</p>
+            <strong>100 دولار</strong>
+            <span class="gallery-label">معرض الأعمال</span>
+          </a>
+        </article>
+        <article class="service service-link-card">
+          <a class="service-link" href="/abdulrhman_yabrodi/exhibitions/" target="_blank" rel="noopener">
+            <h3 class="service-title">تغطية المعارض والفعاليات</h3>
+            <p class="service-desc">تغطية بالفيديو للأجنحة وتفاصيل المعرض وأبرز لحظات الفعالية.</p>
+            
+            <span class="gallery-label">معرض الأعمال</span>
+          </a>
+        </article>
+        <article class="service service-link-card">
+          <a class="service-link" href="/abdulrhman_yabrodi/occasions/" target="_blank" rel="noopener">
+            <h3 class="service-title">تصوير مناسبات</h3>
+            <p class="service-desc">تصوير ومونتاج للمناسبات الخاصة وفق ضوابط العمل المنشورة.</p>
+            
+            <span class="gallery-label">معرض الأعمال</span>
+          </a>
+        </article>
+        <article class="service service-link-card">
+          <a class="service-link" href="/abdulrhman_yabrodi/social-media/" target="_blank" rel="noopener">
+            <h3 class="service-title">إدارة صفحات السوشيال ميديا</h3>
+            <p class="service-desc">تخطيط المحتوى وكتابته وتصميمه ونشره ومتابعة أداء الصفحات، حسب احتياج مشروعك.</p>
+            
+            <span class="gallery-label">تفاصيل الخدمة</span>
+          </a>
         </article>
       </div>
       <ul class="details">
         <li>المواصلات مشمولة بدمشق. أجور التنقل للمحافظات بتتحدّد حسب الموقع.</li>
         <li>رسوم تصريح الدرون 300,000 ليرة سورية، تُحسب منفصلة عن أجرة التصوير.</li>
         <li>التعليق الصوتي والسيناريو والتصوير الأرضي والتسليم المستعجل حسب الطلب.</li>
-        <li>للمكاتب والمصورين اللي عندهم طلبات متكررة، منجهّز عرض سعر حسب حجم العمل.</li>
       </ul>
+      <aside class="partner-offer" aria-labelledby="partner-title">
+        <div><h3 id="partner-title">عروض خاصة للمكاتب والمصوّرين</h3><p>للمكاتب والمصورين اللي عندهم طلبات متكررة، منجهّز عرض سعر حسب حجم العمل.</p></div>
+        <a class="button primary" href="https://wa.me/963943548795?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D8%B9%D8%A8%D8%AF%20%D8%A7%D9%84%D8%B1%D8%AD%D9%85%D9%86%D8%8C%20%D8%B9%D9%86%D8%AF%D9%8A%20%D8%B7%D9%84%D8%A8%D8%A7%D8%AA%20%D8%AA%D8%B5%D9%88%D9%8A%D8%B1%20%D9%85%D8%AA%D9%83%D8%B1%D8%B1%D8%A9%20%D9%88%D8%A8%D8%AF%D9%8A%20%D8%A3%D8%B3%D8%AA%D9%81%D8%B3%D8%B1%20%D8%B9%D9%86%20%D8%B9%D8%B1%D8%B6%20%D8%B3%D8%B9%D8%B1.">اطلب عرض سعر</a>
+      </aside>
     </section>
 
   </main>
