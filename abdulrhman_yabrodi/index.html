@@ -112,6 +112,16 @@ h1 { font-size: clamp(1.2rem, 8.5cqw, 4rem); white-space: nowrap; }
 .partner-offer h3 { color:var(--lime); font-size:clamp(1.2rem,3vw,1.5rem); margin-bottom:.35rem; }
 .partner-offer p { max-width:56ch; }
 .partner-offer .button { flex-shrink:0; }
+#inquiry-form:not([hidden]) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:1rem; max-width:42rem; }
+#inquiry-form label { display:block; font-weight:700; }
+#inquiry-form label span { display:inline; color:var(--muted); font-weight:400; }
+#inquiry-form :is(input,select,textarea) { display:block; width:100%; margin-top:.28rem; padding:.6rem .75rem; min-height:3rem; color:var(--text); background:var(--card); border:1px solid var(--line); border-radius:.5rem; font:inherit; font-weight:400; }
+#inquiry-form textarea { resize:vertical; }
+#inquiry-form :is(input,select,textarea,button):focus-visible { outline:2px solid var(--lime); outline-offset:2px; }
+.inquiry-wide { grid-column:1 / -1; }
+.inquiry-actions button { border:0; font:inherit; cursor:pointer; }
+.inquiry-actions p { margin-top:.6rem; font-size:.9rem; }
+@media(max-width:34rem) { #inquiry-form:not([hidden]) { grid-template-columns:minmax(0,1fr); } }
 </style>
 </head>
 <body>
@@ -130,7 +140,7 @@ h1 { font-size: clamp(1.2rem, 8.5cqw, 4rem); white-space: nowrap; }
         <p class="lead">تصوير جوي وإنتاج فيديو من دمشق للمشاريع والعقارات والفعاليات.</p>
         <div class="actions">
           <a class="button primary" href="#services">شاهد الخدمات</a>
-          <a class="button secondary" href="https://wa.me/963943548795">تواصل على واتساب</a>
+          <a class="button secondary" href="#inquiry">استفسر عن خدمة</a>
         </div>
       </div>
       <figure class="portrait">
@@ -172,7 +182,6 @@ h1 { font-size: clamp(1.2rem, 8.5cqw, 4rem); white-space: nowrap; }
           <a class="service-link" href="/abdulrhman_yabrodi/location/" target="_blank" rel="noopener">
             <h3 class="service-title">تصوير الدرون</h3>
             <p class="service-desc">لقطات جوية تُظهر الموقع ومحيطه من زوايا مختلفة.</p>
-            <strong>الجلسة ابتداءً من 150 دولار</strong>
             <span class="gallery-label">معرض الأعمال</span>
           </a>
         </article>
@@ -180,7 +189,6 @@ h1 { font-size: clamp(1.2rem, 8.5cqw, 4rem); white-space: nowrap; }
           <a class="service-link" href="/abdulrhman_yabrodi/aqarat-view/" target="_blank" rel="noopener">
             <h3 class="service-title">تصوير عقارات</h3>
             <p class="service-desc">فيديو يعرض المساحة وتفاصيل العقار.</p>
-            <strong>350 دولار</strong>
             <span class="gallery-label">معرض الأعمال</span>
           </a>
         </article>
@@ -188,7 +196,6 @@ h1 { font-size: clamp(1.2rem, 8.5cqw, 4rem); white-space: nowrap; }
           <a class="service-link" href="/abdulrhman_yabrodi/reel/" target="_blank" rel="noopener">
             <h3 class="service-title">تصوير ريل</h3>
             <p class="service-desc">تصوير ومونتاج لفيديو مدته نحو دقيقة إلى دقيقة ونصف.</p>
-            <strong>100 دولار</strong>
             <span class="gallery-label">معرض الأعمال</span>
           </a>
         </article>
@@ -219,15 +226,31 @@ h1 { font-size: clamp(1.2rem, 8.5cqw, 4rem); white-space: nowrap; }
       </div>
       <ul class="details">
         <li>المواصلات مشمولة بدمشق. أجور التنقل للمحافظات بتتحدّد حسب الموقع.</li>
-        <li>رسوم تصريح الدرون 300,000 ليرة سورية، تُحسب منفصلة عن أجرة التصوير.</li>
+        <li>رسوم تصريح الدرون تُحسب منفصلة عند الحاجة.</li>
         <li>التعليق الصوتي والسيناريو والتصوير الأرضي والتسليم المستعجل حسب الطلب.</li>
       </ul>
       <aside class="partner-offer" aria-labelledby="partner-title">
         <div><h3 id="partner-title">عروض خاصة للمكاتب والمصوّرين</h3><p>للمكاتب والمصورين اللي عندهم طلبات متكررة، منجهّز عرض سعر حسب حجم العمل.</p></div>
-        <a class="button primary" href="https://wa.me/963943548795?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%D9%8B%20%D8%B9%D8%A8%D8%AF%20%D8%A7%D9%84%D8%B1%D8%AD%D9%85%D9%86%D8%8C%20%D8%B9%D9%86%D8%AF%D9%8A%20%D8%B7%D9%84%D8%A8%D8%A7%D8%AA%20%D8%AA%D8%B5%D9%88%D9%8A%D8%B1%20%D9%85%D8%AA%D9%83%D8%B1%D8%B1%D8%A9%20%D9%88%D8%A8%D8%AF%D9%8A%20%D8%A3%D8%B3%D8%AA%D9%81%D8%B3%D8%B1%20%D8%B9%D9%86%20%D8%B9%D8%B1%D8%B6%20%D8%B3%D8%B9%D8%B1.">اطلب عرض سعر</a>
+        <a class="button primary" href="?service=recurring#inquiry">اطلب عرض سعر</a>
       </aside>
     </section>
 
+    <section id="inquiry" class="section" aria-labelledby="inquiry-title">
+      <h2 id="inquiry-title">استفسر عن خدمة</h2>
+      <form id="inquiry-form" aria-describedby="inquiry-note" hidden>
+        <label>الاسم الكامل<input name="fullName" autocomplete="name" maxlength="100" required></label>
+        <label>رقم الهاتف<input name="phone" type="tel" autocomplete="tel" maxlength="24" dir="ltr" required></label>
+        <label>الإيميل <span>(اختياري)</span><input name="email" type="email" autocomplete="email" dir="ltr" maxlength="160"></label>
+        <label>نوع الخدمة<select name="service" required><option value="">اختَر الخدمة</option><option value="location">تصوير الدرون</option><option value="aqarat-view">تصوير عقارات</option><option value="reel">تصوير ريل</option><option value="exhibitions">تغطية المعارض والفعاليات</option><option value="occasions">تصوير مناسبات</option><option value="social-media">إدارة صفحات السوشيال ميديا</option><option value="recurring">تصوير متكرر للمكاتب والمصوّرين</option><option value="other">استفسار آخر</option></select></label>
+        <label class="inquiry-wide">موقع التصوير <span>(اختياري)</span><input name="city" maxlength="120" placeholder="المدينة أو المنطقة"></label>
+        <label class="inquiry-wide">تفاصيل الطلب<textarea name="details" rows="4" maxlength="750" placeholder="احكيلي عن الشغل المطلوب، وإذا عندك موعد مفضّل اذكره هون." required></textarea></label>
+        <div class="inquiry-wide inquiry-actions">
+          <button class="button primary" type="submit">متابعة على واتساب</button>
+          <p id="inquiry-note">بتفتح رسالة جاهزة على واتساب، ومن هناك بتضغط إرسال.</p>
+        </div>
+      </form>
+      <noscript><a href="https://wa.me/963943548795">استفسر مباشرة على واتساب</a></noscript>
+    </section>
   </main>
   <footer class="wrap footer profile-footer">
     <nav aria-label="حسابات إنستغرام">
@@ -250,6 +273,39 @@ h1 { font-size: clamp(1.2rem, 8.5cqw, 4rem); white-space: nowrap; }
     }
   }, { threshold: .1 });
   document.querySelectorAll('main > .section').forEach((section) => observer.observe(section));
+})();
+</script>
+<script>
+(() => {
+  const form = document.getElementById('inquiry-form');
+  const fields = form.elements;
+  const selected = new URLSearchParams(location.search).get('service');
+  if (Array.from(fields.service.options).some((option) => option.value === selected)) fields.service.value = selected;
+  form.addEventListener('input', (event) => {
+    event.target.setCustomValidity('');
+  });
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const name = fields.fullName.value.trim();
+    const phone = fields.phone.value.trim();
+    const details = fields.details.value.trim();
+    const phoneDigits = phone.replace(/[^0-9٠-٩۰-۹]/g, '');
+    fields.fullName.setCustomValidity(name ? '' : 'اكتب اسمك الكامل.');
+    fields.phone.setCustomValidity(/^[+0-9٠-٩۰-۹() .-]+$/.test(phone) && phoneDigits.length >= 7 && phoneDigits.length <= 15 ? '' : 'اكتب رقم هاتف صحيح.');
+    fields.details.setCustomValidity(details ? '' : 'اكتب تفاصيل طلبك.');
+    if (!form.reportValidity()) return;
+    const message = [
+      'مرحباً عبد الرحمن، عندي استفسار عن خدمة.',
+      'الاسم: ' + name,
+      'رقم الهاتف: ' + phone,
+      'الخدمة: ' + fields.service.selectedOptions[0].textContent,
+      fields.email.value.trim() ? 'الإيميل: ' + fields.email.value.trim() : '',
+      fields.city.value.trim() ? 'الموقع: ' + fields.city.value.trim() : '',
+      'تفاصيل الطلب: ' + details,
+    ].filter(Boolean).join('\n');
+    location.assign('https://wa.me/963943548795?text=' + encodeURIComponent(message));
+  });
+  form.hidden = false;
 })();
 </script>
 </body>
