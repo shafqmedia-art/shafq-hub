@@ -88,6 +88,13 @@ h1 { font-size: clamp(1.2rem, 8.5cqw, 4rem); white-space: nowrap; }
 .gallery p { margin-top: .55rem; }
 .quote { margin: 1.2rem 0 0; padding-inline-start: 1rem; border-inline-start: 3px solid var(--lime); }
 .quote cite { display: block; font-style: normal; font-size: .9rem; color: var(--muted); }
+.experience { margin-block-start: 1.35rem; }
+.experience h3 { margin-block-end: .35rem; color: var(--lime); }
+.expo-service { display: grid; align-content: start; gap: .55rem; padding: 1.35rem; }
+.work-rules .quote { margin: 0 0 1.4rem; }
+@media (prefers-reduced-motion: no-preference) {
+  .reveal-in { animation: enter .5s ease-out both; }
+}
 </style>
 </head>
 <body>
@@ -114,8 +121,19 @@ h1 { font-size: clamp(1.2rem, 8.5cqw, 4rem); white-space: nowrap; }
       </figure>
     </section>
     <section id="about" class="section about">
-      <h2>عنّي</h2>
-      <p>أنا عبد الرحمن فتال يبرودي، مؤسس شفق ميديا ومصوّر درون في دمشق. تعاملت مع أكثر من ٥٠ عميلًا. أعمل على تصوير المشاريع والعقارات وإنتاج الريلز، من تجهيز اللقطات إلى المونتاج والتسليم.</p>
+      <h2>نبذة عنّي</h2>
+      <p>أنا عبد الرحمن فتال يبرودي، مؤسس شفق ميديا ومصوّر درون من دمشق. عندي أكثر من سنتين خبرة بالتصوير الجوي، وتعاملت مع أكثر من ٥٠ عميلًا. أصوّر المشاريع والعقارات والمعارض والفعاليات، وأتابع الشغل من التصوير للمونتاج والتسليم.</p>
+      <div class="experience">
+        <h3>من أعمالي</h3>
+        <p>نفّذت أعمال تصوير لوزارة الثقافة ووزارة السياحة ووزارة الزراعة. ومن الفعاليات اللي صوّرتها معرض تصوير الدرون، ومعرض الكتاب، ومهرجان صيف سوريا بقلعة دمشق.</p>
+      </div>
+    </section>
+    <section class="section about work-rules" aria-labelledby="rules-title">
+      <blockquote class="quote">قال رسول الله ﷺ «إنك لن تدع شيئًا لله إلا بدّلك الله به ما هو خير لك منه».
+        <cite><a href="https://ablibrary.net/book_content/b/13319/170?lang=ar">مسند أحمد، رقم 23074</a></cite>
+      </blockquote>
+      <h2 id="rules-title">ضوابط العمل</h2>
+      <p>أعتذر عن طلبات تصوير النساء أو المشاهد التي تخالف ضوابطي الشرعية. إذا عندك استفسار عن طبيعة التصوير، فينا نتفق على التفاصيل مسبقاً.</p>
     </section>
     <section id="services" class="section">
       <h2>خدماتنا</h2>
@@ -141,6 +159,11 @@ h1 { font-size: clamp(1.2rem, 8.5cqw, 4rem); white-space: nowrap; }
             <p>برومو فيلم زيارة دمشق</p>
           </div>
         </details>
+        <article class="service expo-service">
+          <h3 class="service-title">تصوير المعارض والفعاليات</h3>
+          <p class="service-desc">تغطية بالفيديو للأجنحة وتفاصيل المعرض وأبرز لحظات الفعالية. التصوير الجوي حسب الموقع.</p>
+          <a class="gallery-label" href="https://wa.me/963943548795?text=مرحباً،%20أرغب%20بالاستفسار%20عن%20تصوير%20معرض%20أو%20فعالية">استفسر عن التغطية</a>
+        </article>
       </div>
       <ul class="details">
         <li>المواصلات مشمولة بدمشق. أجور التنقل للمحافظات بتتحدّد حسب الموقع.</li>
@@ -149,17 +172,24 @@ h1 { font-size: clamp(1.2rem, 8.5cqw, 4rem); white-space: nowrap; }
         <li>للمكاتب والمصورين اللي عندهم طلبات متكررة، منجهّز عرض سعر حسب حجم العمل.</li>
       </ul>
     </section>
-    <section class="section about">
-      <h2>ضوابط التصوير</h2>
-      <p>أعتذر عن طلبات تصوير النساء أو المشاهد التي تخالف ضوابطي الشرعية. إذا عندك استفسار عن طبيعة التصوير، فينا نتفق على التفاصيل مسبقاً.</p>
-      <blockquote class="quote">قال رسول الله ﷺ «إنك لن تدع شيئًا لله إلا بدّلك الله به ما هو خير لك منه».
-        <cite><a href="https://ablibrary.net/book_content/b/13319/170?lang=ar">مسند أحمد، رقم 23074</a></cite>
-      </blockquote>
-    </section>
+
   </main>
   <footer class="wrap footer">
     <a href="/">شفق ميديا</a>
     <a href="tel:+963943548795" dir="ltr">0943 548 795</a>
   </footer>
+<script>
+(() => {
+  if (!('IntersectionObserver' in window) || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const observer = new IntersectionObserver((entries) => {
+    for (const entry of entries) {
+      if (!entry.isIntersecting) continue;
+      entry.target.classList.add('reveal-in');
+      observer.unobserve(entry.target);
+    }
+  }, { threshold: .1 });
+  document.querySelectorAll('main > .section').forEach((section) => observer.observe(section));
+})();
+</script>
 </body>
 </html>
