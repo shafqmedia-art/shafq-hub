@@ -1287,3 +1287,16 @@ body:not(.t-light) .vz-x{background:rgba(255,255,255,.08);border-color:rgba(255,
 
 .kpi.klink{text-decoration:none;color:var(--onac);cursor:pointer;transition:transform .12s}.kpi.klink:active{transform:scale(.98)}
 .linkbtn{background:none;border:0;padding:6px 0;color:var(--mu);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer}
+
+/* إجراءات ملخص اليوم */
+.dcell-action{width:100%;text-align:start;cursor:pointer;font-family:inherit}
+.dcell-action:focus-visible{outline:2px solid var(--tx);outline-offset:-3px}
+.td-dialog .fld[hidden],.td-dialog .td-relation[hidden]{display:none}
+#modal:has(.td-dialog){z-index:75}
+.td-relation{color:var(--mu);font-size:12px;line-height:1.5}
+@media (max-width:600px){
+  #modal:has(.td-dialog){padding:12px 8px 0;align-items:flex-end;overflow:hidden}
+  #modal .td-dialog{margin:auto 0 0;border-radius:20px 20px 0 0;max-height:100%;overflow:auto;gap:10px;padding:16px 16px max(14px,env(safe-area-inset-bottom));width:100%}
+  .td-dialog .form{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .td-dialog .fld input,.td-dialog .fld select{min-width:0;font-size:16px}
+}

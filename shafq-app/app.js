@@ -1,6 +1,6 @@
 /* نظام شفق — الخطوة الأولى: الدخول، لوحة اليوم، العملاء، الفريق، المهام، المالية، الملف الشخصي */
-/* APPV id57 */
-var APPV = 'id57';
+/* APPV id82 */
+var APPV = 'id82';
 function isStandalone() { return window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); }
 function isIOS() { return /iP(hone|ad|od)/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 var fpickTry = null;
@@ -315,8 +315,9 @@ var fpickTry = null;
     msg: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v10H8l-4 3z"/></svg>',
     check: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>'
   };
-  function dcell(icon, title, sub, num, href) {
+  function dcell(icon, title, sub, num, href, action) {
     var inner = '<span class="dtx"><b><span class="dic">' + icon + '</span>' + h(title) + '</b><small>' + sub + '</small></span><span class="dnum ltr">' + h(num) + '</span>';
+    if (action) return '<button type="button" class="dcell dcell-action" data-act="' + action + '">' + inner + '</button>';
     return href ? '<a class="dcell" href="' + href + '">' + inner + '</a>' : '<div class="dcell">' + inner + '</div>';
   }
   function donePhrase(n) { return n === 0 ? 'ولا وحدة منجزة' : n === 1 ? 'وحدة منجزة' : '<span class="ltr">' + n + '</span> منجزة'; }
@@ -330,13 +331,14 @@ var fpickTry = null;
     var inT = sum(mv.filter(function (m) { return m.date === t && m.dir === 'in'; }), function (m) { return m.usd; });
     var mInc = sum(mv.filter(function (m) { return m.dir === 'in' && monthOf(m.date) === monthOf(t); }), function (m) { return m.usd; });
     var mOut = sum(mv.filter(function (m) { return m.dir === 'out' && monthOf(m.date) === monthOf(t); }), function (m) { return m.usd; });
+    var outT = sum(mv.filter(function (m) { return m.date === t && m.dir === 'out'; }), function (m) { return m.usd; });
     var dueT = db.tasks.filter(function (x) { return x.due <= t; });
     var openT = dueT.filter(function (x) { return !x.done; }).sort(function (a, b) { return a.due < b.due ? -1 : 1; });
     var reqN = items('request').filter(function (x) { return x.status === 'جديد'; }).length;
-    var lastIn = mv.filter(function (m) { return m.dir === 'in' && m.date <= t; }).sort(function (a, b) { return a.date < b.date ? 1 : -1; })[0];
     var c = '<div class="hello dh"><div class="dh-tx"><h1>' + greet() + '، ' + h(me().name) + '</h1><p class="mu">' + h(longDates().split(' · ')[0]) + '</p></div><div class="dh-acts">' + bellBtn('dbell') + '<button type="button" class="dbell dth" data-act="theme" aria-label="تبديل الثيم" title="تبديل الثيم">' + (document.body.classList.contains('t-light') ? TI.moon : TI.sun) + '</button></div></div>';
     c += '<div class="dslide" id="dslide"><div class="dpage"><h2 class="dsec">ملخص اليوم</h2><div class="dgrid">';
-    c += dcell(DI.money, 'دخل اليوم', lastIn ? 'آخر دفعة: ' + h(dateAr(lastIn.date)) : 'ما في دفعات بعد', usd(inT));
+    c += dcell(DI.money, 'دخل اليوم', 'اضغط لتسجيل حركة', usd(inT), '', 'todayIncome');
+    c += dcell(DI.money, 'خرج اليوم', 'اضغط لتسجيل مصروف', usd(outT), '', 'todayExpense');
     c += dcell(DI.chart, 'صافي الشهر', 'حتى ' + h(dateAr(t)), usd(mInc - mOut));
     c += dcell(DI.msg, 'طلبات بلا رد', reqN ? 'افتح البانيل للرد' : 'كل الطلبات مجابة', String(reqN), '#/m/inbox');
     c += dcell(DI.check, 'مهام اليوم', donePhrase(dueT.length - openT.length), String(openT.length));
@@ -787,13 +789,19 @@ var fpickTry = null;
   }
 
   /* ---------- النوافذ ---------- */
+  function renderSelectOptions(options, selected) {
+    return options.map(function (o) {
+      if (o[2]) return o[2].length ? '<optgroup label="' + h(o[1]) + '">' + renderSelectOptions(o[2], selected) + '</optgroup>' : '';
+      return '<option value="' + h(o[0]) + '"' + (String(selected) === String(o[0]) ? ' selected' : '') + '>' + h(o[1]) + '</option>';
+    }).join('');
+  }
   var formCb = null;
   function openForm(title, fields, cb, note, okLabel) {
     formCb = cb;
     var out = '<div class="dlg" role="dialog" aria-modal="true" aria-label="' + h(title) + '"><h2>' + h(title) + '</h2>' + (note ? (note.html ? '<div class="mu">' + note.html + '</div>' : '<p class="mu">' + h(note) + '</p>') : '') + '<form class="form" data-form="modal">';
     fields.forEach(function (f) {
       var id = 'm_' + f.k, el;
-      if (f.type === 'select') el = '<select id="' + id + '" name="' + f.k + '">' + f.options.map(function (o) { return '<option value="' + h(o[0]) + '"' + (String(f.value) === String(o[0]) ? ' selected' : '') + '>' + h(o[1]) + '</option>'; }).join('') + '</select>';
+      if (f.type === 'select') el = '<select id="' + id + '" name="' + f.k + '">' + renderSelectOptions(f.options, f.value) + '</select>';
       else if (f.type === 'checks') { var cv = tags(f.value), opts = f.options.concat(cv.filter(function (x) { return f.options.indexOf(x) < 0; })); el = '<div class="checks" id="' + id + '" role="group">' + opts.map(function (o) { return '<label class="chk"><input type="checkbox" name="' + f.k + '" value="' + h(o) + '"' + (cv.indexOf(o) >= 0 ? ' checked' : '') + '><span>' + h(o) + '</span></label>'; }).join('') + '</div>'; }
       else if (f.type === 'file') el = '<input id="' + id + '" name="' + f.k + '" type="file"' + (f.accept ? ' accept="' + h(f.accept) + '"' : '') + (f.multiple ? ' multiple' : '') + ' data-chg="fpick" hidden><label class="btn fpick-b" for="' + id + '">' + (f.multiple ? 'اختيار الملفات' : 'اختيار ملف') + '</label> <span class="mu fpick-n" id="' + id + '_n">ما في شي مختار</span>';
       else if (f.type === 'area') el = '<textarea id="' + id + '" name="' + f.k + '">' + h(f.value) + '</textarea>';
@@ -811,6 +819,78 @@ var fpickTry = null;
   function serviceList() { var o = {}; SERVICES.concat(db.settings.services || []).concat(db.moves.map(function (m) { return m.service; })).forEach(function (t) { if (t) o[t] = 1; }); return Object.keys(o); }
   function normRoles(c) { if (Array.isArray(c.roles)) return c.roles; var out = []; var r = c.roles || {}; ROLES.forEach(function (x) { if (r[x[0]]) out.push({ role: x[1], user: r[x[0]] }); }); return out; }
   function clientOpts() { return [['', 'عام (بدون عميل)']].concat(db.clients.map(function (c) { return [c.id, c.name]; })); }
+
+  function openTodayMove(dir, draft) {
+    if (!isMgr()) return;
+    var incoming = dir === 'in'; draft = draft || {};
+    var members = db.users.filter(function (u) { return u.role === 'member' && u.active !== false; });
+    var fields = [
+      { k: 'today_dir', label: 'النوع', type: 'select', options: [['in', 'قبض (دخل)'], ['out', 'دفع (مصروف)']], value: dir, wide: true },
+      { k: 'amount', label: 'المبلغ', type: 'number', req: true, ph: '0', value: draft.amount },
+      { k: 'cur', label: 'العملة', type: 'select', options: [['USD', 'دولار'], ['SYP', 'ليرة سورية']], value: draft.cur || 'USD' },
+      { k: 'date', label: 'التاريخ', type: 'date', value: draft.date == null ? today() : draft.date, req: true, wide: true }
+    ];
+    if (incoming) {
+      fields.push({ k: 'today_source', label: 'عن شو؟', type: 'select', wide: true, value: '', options: [
+        ['', 'اختار عميل أو طلب درون'],
+        ['', 'العملاء الموجودون', db.clients.map(function (c) { return ['c:' + c.id, c.name]; })],
+        ['', 'طلبات الدرون الموجودة', items('drone').map(function (it) { return ['d:' + it.id, [it.name, it.area, it.date].filter(Boolean).join(' · ')]; })]
+      ] });
+    } else {
+      fields.push({ k: 'today_purpose', label: 'عن شو؟', type: 'select', wide: true, value: '', options: [['', 'اختار نوع المصروف'], ['team', 'أجر الفريق'], ['personal', 'شي شخصي']] });
+      fields.push({ k: 'today_member', label: 'لمين من الفريق؟', type: 'select', wide: true, value: '', options: [['', 'اختار عضو من الفريق']].concat(members.map(function (u) { return [u.id, u.name]; })) });
+    }
+    fields.push({ k: 'note', label: 'ملاحظة داخلية', ph: 'اختياري', value: draft.note, wide: true });
+    openForm(incoming ? 'حركة مالية جديدة' : 'مصروف جديد', fields, function (v) {
+      if (!isMgr()) return { err: 'تسجيل الحركة متاح للمدير فقط.' };
+      if (!v.date || !/^\d{4}-\d{2}-\d{2}$/.test(v.date) || ['USD', 'SYP'].indexOf(v.cur) < 0) return { err: 'تأكد من التاريخ والعملة.' };
+      v.dir = dir; v.client_id = ''; v.item_id = ''; v.user_id = '';
+      if (incoming) {
+        var source = v.today_source || '', id = source.slice(2), item = source.indexOf('d:') === 0 && byId('items', id);
+        if (source.indexOf('c:') === 0 && byId('clients', id)) {
+          v.cat = 'دفعة عميل'; v.client_id = id;
+        } else if (item && item.kind === 'drone') {
+          // Drone income belongs to the request, never the social-media client ledger.
+          v.cat = 'دفعة عميل'; v.item_id = item.id;
+        } else return { err: 'اختار عميل أو طلب درون موجود.' };
+      } else if (v.today_purpose === 'personal') {
+        // Do not post an expense until its effect on the monthly net is decided.
+        return { err: 'حفظ المصروف الشخصي بانتظار تحديد إذا بينحسب من صافي شفق.' };
+      } else {
+        if (v.today_purpose !== 'team') return { err: 'اختار نوع المصروف.' };
+        var member = byId('users', v.today_member);
+        if (!member || member.role !== 'member' || member.active === false) return { err: 'اختار عضو نشط من الفريق.' };
+        v.cat = 'أجر فريق'; v.user_id = member.id;
+      }
+      return saveMove(v);
+    }, null, incoming ? 'سجّل الحركة' : 'سجّل المصروف');
+    var direction = document.getElementById('m_today_dir');
+    direction.closest('.dlg').classList.add('td-dialog');
+    direction.addEventListener('change', function () { openTodayMove(direction.value, formVals(direction.form)); });
+    var source = document.getElementById('m_today_source'), purpose = document.getElementById('m_today_purpose');
+    var err = document.getElementById('merr');
+    if (source) {
+      var relation = document.createElement('small'); relation.className = 'td-relation'; relation.hidden = true;
+      relation.setAttribute('role', 'status'); source.parentNode.appendChild(relation);
+      source.addEventListener('change', function () {
+        var option = source.options[source.selectedIndex];
+        relation.hidden = !source.value;
+        relation.textContent = !source.value ? '' : (source.value.indexOf('d:') === 0 ? 'الدفعة لطلب درون: ' : 'الدفعة لحساب عميل: ') + option.textContent;
+        err.textContent = '';
+      });
+    }
+    if (purpose) {
+      var select = document.getElementById('m_today_member');
+      function syncPurpose() {
+        var show = purpose.value === 'team';
+        select.parentNode.hidden = !show; select.disabled = !show;
+        if (!show) select.value = '';
+        err.textContent = '';
+      }
+      select.addEventListener('change', function () { err.textContent = ''; });
+      purpose.addEventListener('change', syncPurpose); syncPurpose();
+    }
+  }
 
   function saveMove(v) {
         var amt = num(v.amount); if (amt <= 0) return { err: 'أدخل مبلغاً أكبر من صفر.' };
@@ -997,6 +1077,8 @@ var fpickTry = null;
       ds.scrollTo({ left: on ? 0 : -ds.clientWidth, behavior: 'smooth' });
     },
     delTask: function (d) { if (!confirm('حذف المهمة؟')) return; db.tasks = db.tasks.filter(function (t) { return t.id !== d.id; }); save(); render(); },
+    todayIncome: function () { openTodayMove('in'); },
+    todayExpense: function () { openTodayMove('out'); },
     addMove: function (d) {
       var isPay = !!d.user, isCl = !!d.client;
       if (isCl) {
