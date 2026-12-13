@@ -1,7 +1,7 @@
 /* Private document renderer. Source art in doc-assets has no data. */
 (function () {
   'use strict';
-  function image(file) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = file==='doc-assets/RCV.png'?'9-RCV.png':file; }); }
+  function image(file) { return new Promise(function (ok, no) { var i = new Image(); i.onload = function () { ok(i); }; i.onerror = no; i.src = file==='doc-assets/RCV.png'?'15-RCV.png':file; }); }
   function font() { return Promise.all([document.fonts.load('400 26px Cairo'), document.fonts.load('700 26px Cairo')]); }
   function canvas(i) { var c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i,0,0); return c; }
   function txt(ctx,t,x,y,w,size,weight,dir,align,min) {
