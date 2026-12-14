@@ -761,10 +761,8 @@ var fpickTry = null;
         '<div class="mv-a"><b class="ltr ' + (m.dir === 'in' ? 'in' : 'out') + '">' + (m.dir === 'in' ? '+' : '-') + h(usd(m.usd)) + '</b>' + orig + (m.is_void ? btn('حذف نهائي', 'delMove', { id: m.id }, 'sm') : btn('سند', 'rcpMove', { id: m.id }, 'sm') + (isWithdrawal(m) ? '' : btn('الطرف', 'editPayee', { id: m.id }, 'sm')) + btn('إلغاء', 'voidMove', { id: m.id }, 'sm')) + '</div></div>';
     }).join('') + '</div>' : '<p class="empty">لا حركات بعد.</p>';
     var tb = '<div class="mvd">' + tbd + '</div><div class="mvm">' + tbm + '</div>';
-    c += tile('الحركات', db.moves.length + ' حركة', tb, true);
-    function debts(dir) { var l = db.debts.filter(function (d) { return d.dir === dir && !d.settled && !isWork(d); }); return [l, (debtLocked() ? '<div style="margin-bottom:10px">' + btn('المبالغ مقفلة · فتح بالسر', 'debtUnlock', {}, 'sm pri') + '</div>' : '') + (l.length ? '<div class="rows">' + l.map(function (d) { var m = dMeta(d), rem = Math.max(0, m.tot - m.paid); return '<div><span>' + h(m.name) + (d.due ? ' · ' + h(dateAr(d.due)) : '') + '</span><span class="acts"><b>' + h(debtShow(dAmt(m.cur, rem))) + '</b>' + btn('دفعة', 'payDebt', { id: d.id }, 'sm') + btn('تسديد', 'settle', { id: d.id }, 'sm') + '</span></div>'; }).join('') + '</div>' : '<p class="empty">لا ديون.</p>')]; }
-    var a = debts('owe'), b = debts('owed');
-    c += '<div class="tiles">' + tile('ديون عليّ', debtTotalsHtml(a[0]), a[1]) + tile('ديون لي', debtTotalsHtml(b[0]), b[1]) +
+    c += tile('الحركات', db.moves.length + ' حركة', tb, false);
+    c += '<div class="tiles">' +
       tile('الصندوق', 'دولار وليرة', rows([['رصيد الدولار', '<span class="ltr">' + h(usd(bx.USD)) + '</span>'], ['رصيد الليرة', h(syp(bx.SYP))], ['آخر سعر صرف', lr ? h(lr.rate) + ' · ' + h(dateAr(lr.date)) : 'لم يُدخل']])) + '</div>';
     c += '<a class="sbox mo dlink" href="#/work"><b>مستحقات الشغل</b><span>غير مسددة ومسددة</span></a>';
     return shell(c);
@@ -2539,6 +2537,7 @@ var fpickTry = null;
     }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !document.getElementById('modal').hidden) closeForm(); });
+  document.getElementById('modal').addEventListener('click', function (e) { if (e.target === this && this.querySelector('.dlg.rcp')) closeForm(); });
 
   /* ---------- التشغيل ---------- */
 
