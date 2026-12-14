@@ -10,8 +10,14 @@ const u={role:ROLE,id:'u',title:'مونتير',contract:80,name:'Test',client_id
 const db={users:[u,{id:'editor',title:'مونتير',name:'Editor',role:'member'}],settings:{},items:[post],clients:[client],rates:{},tasks:[],debts:[],moves:[{dir:'out',user_id:'u',usd:90,date:month+'-01'}]}
 const data={crew_projects_list:[{id:'p',client_name:'SK',client_id:'c',name:'Project',drive_folder:'https://drive.google.com/drive/folders/old'}],
 crew_files_list:Array.from({length:46},(_,i)=>({id:String(i),kind:'raw',name:'Group'+String.fromCharCode(65+i%9)+' '+(i+1)+'.mov',url:'https://drive.google.com/file/d/exampleFile'+i+'/view'})),
-client_portal:{client,posts:[post],payments:[{usd:675,date:month+'-01'}]},private_content_plan:{calendar:{month}},crew_client_outputs:[{name:'Delivered',url:'https://drive.google.com/file/d/exampleFile1/view'}]}
-Object.assign(window,{db,post,month});window.SHAFQ_SERVER={enabled:true,uid:()=>u.id,hasSession:()=>true,pull:async()=>db,rpc:async k=>{
+shafq_portal_v1:{client,posts:[post],payments:[{usd:675,date:month+'-01'}]},private_content_plan:{calendar:{month}},crew_client_outputs:[{name:'Delivered',url:'https://drive.google.com/file/d/exampleFile1/view'}]}
+Object.assign(window,{db,post,month,data});window.SHAFQ_SERVER={enabled:true,uid:()=>u.id,hasSession:()=>true,pull:async()=>db,rpc:async (k,a)=>{
+ if(k==='shafq_assign_v1'){
+  post.deliveryOwner=a.p_person; post.deliveryTaskId='t'; db.tasks.push({id:'t',due:a.p_due,user_id:a.p_person,client_id:a.p_client});return 't'
+ }
+ if(k==='shafq_submit_v1'){window.sent=a;return a.p_post}
+ if(k==='shafq_decide_v1'){window.decided=a;post.status='مجدول';return}
+
  if(k==='crew_files_list' && !window.retried){window.retried=true;throw Error('offline')}
  return data[k]||[]
 },idle:async()=>{},push:async()=>{},itemsMissing:()=>false}
@@ -71,17 +77,19 @@ with sync_playwright() as pw:
      for i in range(9):
       links=groups.nth(i).locator('a').evaluate_all('(es)=>es.map(e=>e.href)')
       assert links==['https://drive.google.com/file/d/exampleFile%d/view'%j for j in range(i,46,9)]
+     p.evaluate("SHAFQ.db().tasks.push({user_id:'u',id:'t',title:'Assigned',client_id:'c',due:month+'-12'})")
      click('cutAdd')
      assert p.evaluate('!!document.activeElement.closest("#modal")')
      p.keyboard.press('Escape')
+     visit('tasks');check('مشاريع العميل')
      visit('money');check('يتجاوز');p.locator('[data-kind=pay]:visible').first.click()
      amt=p.locator('#m_amount')
      amt.fill('999999999999');assert not amt.evaluate('e=>e.validity.valid')
      p.locator('#m_kind').select_option('note')
      assert amt.is_hidden() and not amt.input_value()
     else:
-     visit('client/c/plan');check('منشورات بلا مسؤول')
-     p.get_by_text('منشورات بلا مسؤول',exact=False).click()
+     visit('client/c/plan');check('منشورات بلا تكليف مرتبط')
+     p.get_by_text('منشورات بلا تكليف مرتبط',exact=False).click()
      click('assignPost')
      p.locator('#m_person').select_option('editor')
      p.locator('#m_due').fill(p.evaluate("month+'-20'"))
@@ -90,14 +98,27 @@ with sync_playwright() as pw:
      p.locator('#m_due').fill(p.evaluate("month+'-12'"))
      p.locator('#modal [type=submit]').click()
      p.locator('#modal').wait_for(state='hidden')
-     assert p.evaluate("db.tasks.length===1 && db.tasks[0].id===post.deliveryTaskId && post.owner==='editor' && post.date===month+'-15'")
+     assert p.evaluate("db.tasks.length===1 && db.tasks[0].id===post.deliveryTaskId && post.deliveryOwner==='editor' && post.date===month+'-15'")
      click('editPost')
      assert p.locator('#modal').is_visible()
+     p.keyboard.press('Escape')
+     p.evaluate("data.crew_files_list.push({id:'cut1',name:'GroupA',status:'pending',kind:'cut',url:'https://example.org/cut'});location.hash='#/crew/p'")
+     click('reloadFiles')
+     click('cutOk');p.locator('#m_cap').fill('Caption')
+     p.locator('#modal [type=submit]').click()
+     p.locator('#m_post').select_option('post1')
+     p.locator('#modal [type=submit]').click()
+     p.wait_for_function('window.sent && sent.p_post===post.id && sent.p_date===post.date && sent.p_caption==="Caption"')
     if role=='client':
+     p.evaluate("post.status='موافقة العميل';post.revision='abc';location.hash='#/'")
+     click('reviewEdit')
+     p.locator('#m_note').fill('Adjust')
+     p.locator('#modal [type=submit]').click()
+     p.wait_for_function("window.decided && !decided.p_ok && decided.p_revision==='abc'")
      p.evaluate("window.SHAFQ_SERVER.uid=()=> 'editor';db.users[0].id='u'; location.hash='#/money'")
      check('حسابك مع شفق')
      assert 'Delivered' not in p.locator('#app').inner_text()
-     p.evaluate("window.SHAFQ_SERVER.uid=()=> 'u';window.SHAFQ_SERVER.rpc=async k=>k==='client_portal'?{client:{name:'Second'},posts:[]}:[];location.hash='#/content'")
+     p.evaluate("window.SHAFQ_SERVER.uid=()=> 'u';window.SHAFQ_SERVER.rpc=async k=>k==='shafq_portal_v1'?{client:{name:'Second'},posts:[]}:[];location.hash='#/content'")
      check('خطة النشر الشهرية')
      assert 'Delivered' not in p.locator('#app').inner_text()
     assert not errors,errors
