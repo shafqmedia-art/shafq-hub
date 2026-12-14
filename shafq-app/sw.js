@@ -1,8 +1,8 @@
 // يحفظ ملفات الواجهة ليفتح التطبيق بسرعة وبدون إنترنت. البيانات لا تمر من هنا.
-var CACHE = 'shafq-shell-v123';
-var FILES = ['./', 'index.html', 'styles.css?v=id82', '13-app.js?v=id87', 'server.js?v=id82', '14-documents.js?v=id84', '15-RCV.png', 'config.js', 'manifest.webmanifest', 'fonts/Cairo-Regular.ttf', 'fonts/Cairo-SemiBold.ttf', 'fonts/Cairo-Bold.ttf', 'fonts/Cairo-Black.ttf', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/logo-white.png', 'icons/logo-black.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-180.png', 'intro.js'];
+var CACHE = 'shafq-shell-v124';
+var FILES = ['./', 'index.html', 'styles.css?v=id88', '13-app.js?v=id88', 'server.js?v=id82', '14-documents.js?v=id84', '15-RCV.png', 'config.js', 'manifest.webmanifest', 'fonts/Cairo-Regular.ttf', 'fonts/Cairo-SemiBold.ttf', 'fonts/Cairo-Bold.ttf', 'fonts/Cairo-Black.ttf', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/logo-white.png', 'icons/logo-black.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-180.png', 'intro.js'];
 self.addEventListener('install', function (e) { e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(FILES); }).then(function () { return self.skipWaiting(); })); });
-self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k !== CACHE; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); })); });
+self.addEventListener('activate', function (e) { e.waitUntil(caches.keys().then(function (ks) { return Promise.all(ks.filter(function (k) { return k.indexOf("shafq-shell-") === 0 && k !== CACHE; }).map(function (k) { return caches.delete(k); })); }).then(function () { return self.clients.claim(); })); });
 self.addEventListener('fetch', function (e) {
   if (e.request.method !== 'GET' || new URL(e.request.url).origin !== location.origin) return;
   e.respondWith(fetch(e.request).then(function (r) { var cp = r.clone(); caches.open(CACHE).then(function (c) { c.put(e.request, cp); }); return r; }).catch(function () { return caches.match(e.request); }));
