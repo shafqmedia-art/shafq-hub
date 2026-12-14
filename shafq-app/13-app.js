@@ -1,6 +1,6 @@
 /* نظام شفق — الخطوة الأولى: الدخول، لوحة اليوم، العملاء، الفريق، المهام، المالية، الملف الشخصي */
-/* APPV id87 */
-var APPV = 'id87';
+/* APPV id88 */
+var APPV = 'id88';
 function isStandalone() { return window.navigator.standalone === true || (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches); }
 function isIOS() { return /iP(hone|ad|od)/.test(navigator.userAgent || '') || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1); }
 var fpickTry = null;
@@ -48,7 +48,7 @@ var fpickTry = null;
     if (!ONLINE) { localStorage.setItem(KEY, JSON.stringify(db)); return; }
     SRV.push(db).catch(function (e) { toast('تعذر الحفظ: ' + e.message); return resync(); });
   }
-  function resync() { return SRV.pull().then(function (d) { db = d; if (me() && me().role === 'member' && route().indexOf('#/team-plan/') !== 0) resetTeamPlans(); if (me() && me().role === 'client') { pstate.data = null; praw.data = null; pcrew.data = null; } render(); }).catch(function () { if (!SRV.hasSession()) render(); }); }
+  function resync() { return SRV.pull().then(function (d) { db = d; if (me() && me().role === 'member' && route().indexOf('#/team-plan/') !== 0) resetTeamPlans(); if (me() && me().role === 'client') { pstate.data = null; praw.data = null; pcrew.data = null; } render(); }).catch(function () { if (!SRV.hasSession()) render(); else toast('تعذّر تحديث البيانات. أعد فتح الصفحة.'); }); }
   function checkSetup() {
     state.ready = false; render();
     return SRV.hasManager().then(function (b) { state.needSetup = !b; state.err = ''; }, function (e) { state.err = e.message; }).then(function () { state.ready = true; render(); });
@@ -306,8 +306,10 @@ var fpickTry = null;
 
   function simpleList(list, empty) { return list.length ? '<div class="slist">' + list.join('') + '</div>' : '<p class="empty">' + empty + '</p>'; }
   function taskLine(t, who) {
-    var t0 = today(), late = t.due < t0;
-    return '<label class="sline"><input type="checkbox" data-chg="task" data-id="' + h(t.id) + '"' + (t.done ? ' checked' : '') + '><span class="s-main"><b class="' + (t.done ? 'done' : '') + '">' + h(t.title) + '</b><small>' + (who ? h(userName(t.user_id)) + ' · ' : '') + h(t.client_name || clientName(t.client_id)) + (late ? ' · <em class="late">متأخرة</em>' : t.due === t0 ? '' : ' · ' + h(dateAr(t.due))) + '</small></span></label>' + (matUrl(t) ? '<span class="mat-r">' + matBtn(t) + '</span>' : '');
+    var t0 = today(), late = !t.done && t.due < t0;
+    var material = !who && isEditor() && t.client_id && !matUrl(t) ?
+      '<a class="btn sm" href="#/mc/' + encodeURIComponent(t.client_id) + '">مشاريع العميل</a>' : '';
+    return '<label class="sline"><input type="checkbox" data-chg="task" data-id="' + h(t.id) + '"' + (t.done ? ' checked' : '') + '><span class="s-main"><b class="' + (t.done ? 'done' : '') + '">' + h(t.title) + '</b><small>' + (who ? h(userName(t.user_id)) + ' · ' : '') + h(t.client_name || clientName(t.client_id)) + (late ? ' · <em class="late">متأخرة</em>' : t.due === t0 ? '' : ' · ' + h(dateAr(t.due))) + '</small></span></label>' + (matUrl(t) ? '<span class="mat-r">' + matBtn(t) + '</span>' : material);
   }
   var DI = {
     money: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18M8 7h6.5a3 3 0 0 1 0 6H9a3 3 0 0 0 0 6h7"/></svg>',
@@ -677,12 +679,13 @@ var fpickTry = null;
     var c = head('خطة المحتوى', cl.name, btn('+ منشور', 'addPost', { client: id }, 'pri') + '<details class="menu opts"><summary><span>خيارات</span>' + CHEV + '</summary><div class="pop"><a class="btn" href="#/client/' + h(id) + '">رجوع للعميل</a><label class="btn" for="xlfile">رفع ملف إكسل</label>' + btn('تحميل قالب إكسل', 'xlTemplate') + '</div></details><input id="xlfile" type="file" accept=".xlsx" data-chg="xlfile" hidden>');
     c += planBox(cl);
     var gaps = all.filter(function (p) { return p.date && p.date.slice(0,7) === ym && pst(p.status) !== 'منشور'; });
-    var missing = gaps.filter(function (p) { return !p.owner; }).length;
-    if (gaps.length) c += '<details class="sbox"><summary>تكليفات الشهر · منشورات بلا مسؤول (' + missing + ')</summary>' +
+    var missing = gaps.filter(function (p) { return !p.deliveryTaskId || !byId('tasks',p.deliveryTaskId); }).length;
+    if (gaps.length) c += '<details class="sbox"><summary>تكليفات الشهر · منشورات بلا تكليف مرتبط (' + missing + ')</summary>' +
       gaps.map(function (p) {
         var task = p.deliveryTaskId && byId('tasks', p.deliveryTaskId);
         var label = task ? (task.done ? 'تم تسليم المهمة' : 'التسليم ' + dateAr(task.due)) : 'لا توجد مهمة مرتبطة';
-        if (task && (task.client_id !== p.client_id || task.user_id !== p.owner)) label = 'راجع العميل والمسؤول عن المهمة';
+        if (task && (task.client_id !== p.client_id || task.user_id !== p.deliveryOwner)) label = 'راجع العميل والمسؤول عن المهمة';
+        if (task) label = userName(task.user_id) + ' · ' + label;
         if (task && !task.done && task.due > p.date) label += ' · التسليم بعد النشر';
         return '<div class="sline"><span class="s-main"><b>' + h(p.name) + '</b><small>النشر ' + h(dateAr(p.date)) + ' · ' + h(label) +
           '</small></span>' + (task ? '<a class="btn sm" href="#/tasks">المهام</a>' : btn('ربط مهمة', 'assignPost', {id:p.id}, 'sm')) + '</div>';
@@ -1189,7 +1192,7 @@ var fpickTry = null;
     assignPost: function (d) {
       var post = byId('items', d.id);
       if (!isMgr() || !post || post.kind !== 'post' || !post.client_id) return;
-      var options = db.tasks.filter(function (t) { return !t.done && t.client_id === post.client_id; });
+      var options = db.tasks.filter(function (t) { return !t.done && t.client_id === post.client_id && !items('post').some(function (p) { return p.deliveryTaskId === t.id; }); });
       openForm('تكليف · ' + post.name, [
         {k:'task', type:'select', label:'مهمة العميل', wide:true, options:[['','إنشاء مهمة جديدة']].concat(options.map(function (t) {
           return [t.id, t.title + ' · ' + dateAr(t.due) + ' · ' + ((byId('users',t.user_id) || {}).name || '')];
@@ -1204,13 +1207,22 @@ var fpickTry = null;
         var user = byId('users',task ? task.user_id : v.person), due = task ? task.due : v.due;
         if (!user || user.active === false || user.role === 'client') return {err:'اختر مسؤولاً مفعّلاً.'};
         if (!due || due > row.date) return {err:'حدد موعد تسليم لا يتجاوز يوم النشر.'};
-        if (!task) {
-          if (db.tasks.some(function (t) { return !t.done && t.title === row.name && t.client_id === row.client_id && t.user_id === user.id; }))
+        if (!task && db.tasks.some(function (t) { return !t.done && t.title === row.name && t.client_id === row.client_id && t.user_id === user.id; }))
             return {err:'توجد مهمة بنفس الاسم والمسؤول. اخترها من القائمة.'};
+        if (ONLINE) {
+          return SRV.idle().then(function () {
+            return SRV.rpc('shafq_assign_v1', {p_post:row.id,p_task:task ? task.id : null,p_person:user.id,p_due:due,p_client:row.client_id,p_date:row.date});
+          }).then(function (id) {
+            if (!id) throw Error('تعذر تأكيد حفظ المهمة');
+            if (user.id !== me().id) notify([{to:[user.id],title:'تكليف جديد',body:row.name+' · التسليم '+dateAr(due),tag:'assignment-'+id,url:'./#/tasks'}]);
+            return {refresh:true,message:'حُفظ التكليف'};
+          }, function () { return {err:'تعذر تأكيد الربط. حدّث الخطة وتحقق من المهمة قبل المحاولة.'}; });
+        }
+        if (!task) {
           task = {id:uid(),title:row.name,user_id:user.id,client_id:row.client_id,client_name:clientName(row.client_id),due:due,done:false,done_at:'',mat_url:''};
           db.tasks.push(task);
         }
-        row.owner = user.id;
+        row.deliveryOwner = user.id;
         row.deliveryTaskId = task.id;
         return 'تم الربط محلياً. تحقق من المزامنة.';
       }, 'النشر ' + dateAr(post.date) + ' · عند اختيار مهمة موجودة يُعتمد مسؤولها وموعدها.', 'ربط المهمة');
@@ -1528,11 +1540,14 @@ var fpickTry = null;
   function clientReview(id, ok, note) {
     var p = portalPost(id) || {}, msg = ok ? 'وصلت موافقتك، شكراً' : 'وصلت ملاحظتك، رح نعدّل ونرجعلك';
     if (!ONLINE) { var it = byId('items', id); if (it) { it.status = ok ? 'مجدول' : 'تصوير ومونتاج'; it.review_note = note || ''; save(); } render(); if (ok) toast(msg); return msg; }
-    return SRV.rpc('client_review', { p_id: id, p_ok: ok, p_note: note || null }).then(function () {
+    if (!p.id || p.submitting) return Promise.resolve({err:'تأكد من النسخة الحالية.'});
+    p.submitting = true;
+    return SRV.rpc('shafq_decide_v1', {p_id:id,p_ok:ok,p_note:note || null,p_revision:p.revision ?? null,
+      p_video:p.video ?? null,p_caption:p.caption ?? null,p_preview:p.preview ?? null}).then(function () {
       var cname = pstate.data && pstate.data.client ? pstate.data.client.name : me().name;
-      SRV.notify([{ to: 'managers', title: (ok ? 'وافق ' : 'طلب تعديل من ') + cname, body: '«' + (p.name || '') + '»' + (note ? ' · ' + note : ''), tag: 'review-' + id, url: './#/m/content' }]);
+      notify([{ to: 'managers', title: (ok ? 'وافق ' : 'طلب تعديل من ') + cname, body: '«' + (p.name || '') + '»' + (note ? ' · ' + note : ''), tag: 'review-' + id, url: './#/m/content' }]);
       pstate.data = null; render(); if (ok) toast(msg); return msg;
-    }, function (e) { var m = /client_review|function/i.test(e.message || '') ? 'الموافقة لسا ما تفعّلت على السيرفر.' : 'ما قدرنا نبعت، جرّب مرة تانية.'; if (ok) { toast(m); return; } return { err: m }; });
+    }, function (e) { p.submitting = false; var m = /version changed/.test(e.message || '') ? 'تغيّرت النسخة أو تم الرد عليها. حدّث الصفحة.' : /client_review|function/i.test(e.message || '') ? 'الموافقة لسا ما تفعّلت على السيرفر.' : 'ما قدرنا نبعت، جرّب مرة تانية.'; if (ok) { toast(m); return; } return { err: m }; });
   }
 
   function items(kind) { return db.items.filter(function (x) { return x.kind === kind; }); }
@@ -1873,7 +1888,7 @@ var fpickTry = null;
     if (!ONLINE) return portalLocal(me().client_id);
     if (!pstate.data && !pstate.loading) {
       pstate.loading = true; pstate.err = '';
-      var cache = pstate; SRV.rpc('client_portal').then(function (d) { cache.data = d; }, function (e) { cache.err = e.message; }).then(function () { cache.loading = false; if (cache === pstate) render(); });
+      var cache = pstate; SRV.rpc('shafq_portal_v1').then(function (d) { cache.data = d; }, function (e) { cache.err = e.message; }).then(function () { cache.loading = false; if (cache === pstate) render(); });
     }
     return pstate.data;
   }
@@ -2547,6 +2562,11 @@ var fpickTry = null;
       Promise.resolve().then(function () { return callback(v); }).then(function (res) {
         if (!f.isConnected || callback !== formCb) return;
         if (res && res.err) return fail(res.err);
+        if (res && res.refresh) {
+          closeForm();
+          toast(res.message);
+          return resync();
+        }
         if (res && res.modalHandled) return fail('');
         save(); closeForm(); render(); if (typeof res === 'string') toast(res);
       }, function (e) { fail(e.message || 'حدث خطأ.'); });
@@ -2639,9 +2659,9 @@ var fpickTry = null;
     if (pending[pid]) return;
     pending[pid] = true;
     SRV.rpc('crew_files_list', { p_project: pid }).then(function (d) {
-      delete pending[pid]; owner.files[pid] = d || [];
+      delete pending[pid]; if (owner.failedFiles) delete owner.failedFiles[pid]; owner.files[pid] = d || [];
       if (owner === crewState) render();
-    }, function () { delete pending[pid]; if (owner === crewState) toast('تعذر تحميل الملفات. أعد فتح المشروع.'); });
+    }, function () { delete pending[pid]; (owner.failedFiles || (owner.failedFiles = {}))[pid]=true; if (owner === crewState) render(); });
   }
   function crewRoles(pid) {
     crewState.roles = crewState.roles || {};
@@ -2753,11 +2773,13 @@ var fpickTry = null;
   function uqLoad() {
     if (upq.items || !window.indexedDB || !ONLINE) return;
     if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(function () {});
+    var queue = upq;
     uqStore('readonly', function (s) { return s.getAll(); }).then(function (items) {
-      upq.items = (items || []).filter(function (x) { return x && x.blob; });
+      if (queue !== upq || !me()) return;
+      upq.items = (items || []).filter(function (x) { return x && x.blob && x.owner === me().id; });
       upq.items.forEach(function (x) { if (x.status === 'uploading') { x.status = 'pending'; uqSave(x); } });
       uqChip(); uqPump();
-    }).catch(function () { upq.items = null; });
+    }).catch(function () { if(queue === upq) upq.items = null; });
   }
   function uqChip() {
     var el = document.getElementById('uqchip'), items = upq.items || [];
@@ -2781,23 +2803,32 @@ var fpickTry = null;
   function uqPump() {
     if (upq.busy || !upq.items || !ONLINE) return;
     var nxt = upq.items.filter(function (x) { return x.status === 'pending'; })[0];
-    if (!nxt) { uqChip(); return; }
+    if (!nxt || !me() || nxt.owner !== me().id) { uqChip(); return; }
     upq.busy = true;
     nxt.status = 'uploading'; nxt.progress = 0; nxt.err = '';
     uqSave(nxt); uqChip();
     var lastP = -1;
-    driveUpload(nxt.blob, nxt.root, function (t) {
+    var queue = upq;
+    var upload = nxt.driveUrl ? Promise.resolve(nxt.driveUrl) : driveUpload(nxt.blob, nxt.root, function (t) {
       var m = /(\d+)%/.exec(t);
       if (m && +m[1] !== lastP) { lastP = +m[1]; nxt.progress = lastP; uqChip(); }
-    }, nxt.spath, nxt.name + (nxt.ext || '')).then(function (url) {
-      return SRV.rpc('crew_file_add', { p_project: nxt.project, p_name: nxt.name, p_kind: nxt.kind, p_url: url, p_note: nxt.note }).then(function (r) {
+    }, nxt.spath, nxt.name + (nxt.ext || ''));
+    upload.then(function (url) {
+      if (!url) throw Error('رابط الملف غير متاح');
+      nxt.driveUrl = url;
+      return uqSave(nxt);
+    }).then(function () {
+      if (queue !== upq || !me() || me().id !== nxt.owner) throw Error('تغيّر الحساب');
+      var url = nxt.driveUrl;
+      return SRV.rpc('shafq_register_v1', { p_project: nxt.project, p_name: nxt.name, p_kind: nxt.kind, p_url: url, p_note: nxt.note }).then(function (r) {
         if (nxt.kind === 'cut') { var cp = (crewState.projects || []).filter(function (x) { return x.id === nxt.project; })[0] || {}; notify([{ to: 'managers', title: 'مونتاج جديد بانتظار مراجعتك', body: '«' + (cp.name || nxt.name) + '» · ' + ((me() || {}).name || ''), tag: 'cut-' + nxt.project, url: './#/crew/' + nxt.project }]); crewState.projects = null; }
         return r;
       });
     }).then(function () {
-      upq.items.splice(upq.items.indexOf(nxt), 1);
+      if (queue === upq && upq.items.indexOf(nxt)>=0) upq.items.splice(upq.items.indexOf(nxt), 1);
       return uqStore('readwrite', function (s) { return s.delete(nxt.id); }).catch(function () {});
     }).then(function () {
+      if (queue !== upq) return;
       upq.busy = false;
       delete crewState.files[nxt.project];
       uqChip();
@@ -2808,6 +2839,7 @@ var fpickTry = null;
       uqPump();
     }, function (e) {
       nxt.status = 'error'; nxt.err = (e && e.message) || 'تعذر الرفع.';
+      if (queue !== upq) { uqSave(nxt); return; }
       upq.busy = false;
       uqSave(nxt); uqChip();
       uqPump();
@@ -2882,11 +2914,12 @@ var fpickTry = null;
       var url;
       try { url = new URL(f.url); } catch (_) {}
       var title = h((i + 1) + '. ' + (f.name || name));
+      var folder = url && url.hostname === 'drive.google.com' && /^\/drive\/(?:u\/\d+\/)?folders\/[\w-]+/.test(url.pathname);
       if (!url || url.protocol !== 'https:' || url.username || url.password ||
-          /\/folders\//i.test(url.pathname) || (url.hostname === 'drive.google.com' && !driveId(url.href))) {
+          (url.hostname === 'drive.google.com' && !folder && !driveId(url.href))) {
         return '<div class="sline">' + title + ' · رابط الملف غير متاح</div>';
       }
-      return '<a class="sline link" target="_blank" rel="noopener noreferrer" href="' + h(url.href) + '"><span class="s-main">' + title + '</span><small>فتح الملف ↗</small></a>';
+      return '<a class="sline link" target="_blank" rel="noopener noreferrer" href="' + h(url.href) + '"><span class="s-main">' + title + '</span><small>' + (folder ? 'فتح المجلد' : 'فتح الملف') + ' ↗</small></a>';
     });
     return '<details class="rawmng"><summary>ملفات ' + h(name) + ' (' + rows.length + ')</summary><div class="slist">' + rows.join('') + '</div></details>';
   }
@@ -2908,8 +2941,8 @@ var fpickTry = null;
       pid = p.id;
     } else p = crewState.projects.filter(function (x) { return x.id === pid; })[0];
     if (!p) { location.hash = '#/crew'; return ''; }
-    if (!crewState.files[pid]) crewFiles(pid);
-    if (!crewState.files[pid]) return shell(head(p.name, 'جارٍ تحميل الملفات…', '') + btn('إعادة المحاولة', 'reloadFiles', {pid: pid}));
+    if (!crewState.files[pid] && !crewState.failedFiles?.[pid]) crewFiles(pid);
+    if (!crewState.files[pid]) return shell(head(p.name, crewState.failedFiles?.[pid] ? 'تعذر تحميل الملفات' : 'جارٍ تحميل الملفات…', '') + (crewState.failedFiles?.[pid] ? btn('إعادة المحاولة', 'reloadFiles', {pid: pid}) : ''));
     var fs = crewState.files[pid] || [];
     var mem2 = (p.members || []).map(function (m) { return h(m.name) + (m.title ? ' <span class="mu">(' + h(m.title) + ')</span>' : ''); }).join('، ');
     var c = head(p.name, p.client_name ? 'العميل: ' + p.client_name : 'بدون عميل', ''); var bottomActs = isMgr() ? '<div class="pg-acts">' + (isMgr() ? btn(p.drive_folder ? 'تغيير مجلد درايف' : 'ربط مجلد درايف', 'crewFolder', { id: pid }) : '') + (isMgr() && p.item_id ? btn('تعديل المشروع', 'editItem', { mod: 'projects', id: p.item_id }) : isMgr() ? btn('تعديل', 'crewEdit', { id: pid }) + btn('حذف المشروع', 'crewDel', { id: pid }, 'danger') : '') + '</div>' : '';
@@ -2968,15 +3001,30 @@ var fpickTry = null;
   function capStep1(d) {
     var f = capFile(d);
     openForm('اعتماد وكتابة الكابشن', [{ k: 'cap', label: 'الكابشن', type: 'area', wide: true, value: capDraft }], function (v) {
+      if ((v.cap || '').trim().length > 2000) return {err:'الحد الأقصى للكابشن 2000 حرف.'};
       capDraft = (v.cap || '').trim(); setTimeout(function () { capStep2(d); }, 60);
     }, { html: '<b>' + h(f.name || '') + '</b> · الخطوة 1 من 2<div style="margin-top:8px">' + playerHtml({ video: f.url }) + '</div>' }, 'التالي');
   }
   function capStep2(d) {
     var f = capFile(d), pr = (crewState.projects || []).filter(function (x) { return x.id === d.pid; })[0] || {};
-    openForm('إرسال للعميل', [], function () {
-      return SRV.rpc('crew_cut_approve', { p_id: d.id, p_caption: capDraft || null }).then(function (nid) {
+    var candidates = items('post').filter(function (p) {
+      return pr.client_id && p.client_id === pr.client_id && p.date && ['منشور','مجدول','موافقة العميل'].indexOf(pst(p.status)) < 0;
+    }).sort(function (a,b) { return a.date.localeCompare(b.date); });
+    var choices = [['','اختر المنشور من خطة العميل']].concat(candidates.map(function (p) {
+      return [p.id, p.name + ' · ' + dateAr(p.date) + ' · ' + (p.time || '')];
+    }));
+    choices.push(['new','إنشاء منشور مستقل بتاريخ اليوم']);
+    openForm('إرسال للعميل', pr.client_id ? [{k:'post',label:'ربط النسخة بالمنشور',type:'select',wide:true,options:choices}] : [], function (v) {
+      if (pr.client_id && !v.post) return {err:'اختر المنشور المقصود أو أنشئ منشوراً مستقلاً.'};
+      var post = candidates.find(function (p) { return p.id === v.post; });
+      if (pr.client_id && !post && v.post !== 'new') return {err:'أعد اختيار المنشور.'};
+      var send = post ? SRV.rpc('shafq_submit_v1',{p_cut:d.id,p_post:post.id,p_caption:capDraft,p_date:post.date})
+        : SRV.rpc('crew_cut_approve',{p_id:d.id,p_caption:capDraft || null});
+      return send.then(function (nid) {
         cutNotify(d, true, ''); delete crewState.files[d.pid]; crewState.projects = null; capDraft = '';
-        return nid ? 'انعتمد وانبعت للعميل ✓' : 'انعتمد المونتاج. المشروع بدون عميل فما انبعت لحدا.';
+        var customer = clientUser({id:pr.client_id});
+        if (nid && customer && customer.active !== false) notify([{to:[customer.id],title:'نسخة بانتظار مراجعتك',body:post ? post.name : f.name,tag:'review-'+nid,url:'./#/'}]);
+        return {refresh:true,message:nid ? 'النسخة بانتظار موافقة العميل' : 'اعتُمدت داخلياً. لا يوجد عميل مرتبط.'};
       }, function (e) { return { err: /already approved/.test(e.message || '') ? 'هالمونتاج انعتمد من قبل.' : (e.message || 'تعذر الاعتماد') }; });
     }, { html: '<b>' + h(f.name || '') + '</b> · الخطوة 2 من 2<div style="margin:8px 0">' + playerHtml({ video: f.url }) + '</div>' + (capDraft ? '<p class="rcap">' + h(capDraft).replace(/\n/g, '<br>') + '</p>' : '<p class="mu">بدون كابشن</p>') + '<p class="mu">بينعتمد المونتاج وبينبعت للعميل ' + (pr.client_name ? '(' + h(pr.client_name) + ') ' : '') + 'وبيظهر عنده للموافقة.</p><div style="margin-top:8px">' + btn('تعديل الكابشن', 'capBack', { id: d.id, pid: d.pid }) + '</div>' }, 'اعتماد وإرسال للعميل');
   }
@@ -3027,7 +3075,7 @@ var fpickTry = null;
             function uniq() { var nm = base, n = 2; while (used.indexOf(nm) >= 0) { nm = base + ' ' + n++; } used.push(nm); return nm; }
             var spath = itm ? (itm && cdr && cdr.folder ? [String(itm).replace(/:/g, ' -'), kn] : (pr.drive_folder ? [] : ['نظام شفق']).concat(['العملاء', cn || pr.client_name || 'بدون عميل', String(itm).replace(/:/g, ' -'), kn])) : null, root = itm && cdr && cdr.folder ? cdr.folder : folderId(pr.drive_folder);
             var jobs = files.map(function (f, idx) {
-              return { id: 'u' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 8), project: d.id, name: uniq(), ext: (f.name.match(/\.[^.]+$/) || [''])[0], blob: f, kind: v.kind, note: v.note || null, spath: spath, root: root, status: 'pending', progress: 0, err: '' };
+              return { owner:me().id, id: 'u' + Date.now() + '_' + idx + '_' + Math.random().toString(36).slice(2, 8), project: d.id, name: uniq(), ext: (f.name.match(/\.[^.]+$/) || [''])[0], blob: f, kind: v.kind, note: v.note || null, spath: spath, root: root, status: 'pending', progress: 0, err: '' };
             });
             var lost = 0, big = 0;
             return jobs.reduce(function (p, j) { return p.then(function () { if (j.blob && j.blob.size > 150 * 1024 * 1024) { big++; return; } return uqSave(j).then(function (ok) { if (!ok) lost++; }); }); }, Promise.resolve()).then(function () {
@@ -3107,6 +3155,8 @@ var fpickTry = null;
     if (app.getAttribute('data-r') !== r && !document.getElementById('modal').hidden) closeForm();
     var identity = (me() || {}).id || '';
     if (crewState.owner !== identity) {
+      upq = {items:null,busy:false};
+      uqChip(); fpicked = {}; capDraft = '';
       crewState = { owner:identity, projects:null, files:{}, err:'', play:'' };
       pstate = { data:null, loading:false, err:'', month:'' };
       pcrew = { data:null, loading:false }; praw = { data:null, loading:false };
