@@ -1300,3 +1300,26 @@ body:not(.t-light) .vz-x{background:rgba(255,255,255,.08);border-color:rgba(255,
   .td-dialog .form{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
   .td-dialog .fld input,.td-dialog .fld select{min-width:0;font-size:16px}
 }
+
+/* Workflow controls use the portal palette in both themes. */
+.portal button.pc-e {cursor:pointer;min-height:44px;transition:background-color .15s ease}
+.portal .pc-e b,.rawgrp .s-main,.dlg #postName {white-space:normal;overflow-wrap:anywhere;line-height:1.55}
+.rawgrp .rawmng summary,details.sbox>summary {display:list-item;padding-block:12px;cursor:pointer;font-size:14px;font-weight:700}
+.rawgrp .rawmng[open] .slist {max-height: min(45vh,420px);overflow:auto;overscroll-behavior:contain}
+.rawgrp .rawmng .sline {min-height:48px;gap:12px}
+.rawgrp .rawmng small {flex-shrink:0}
+.rawgrp .mc-acts .btn:only-child {grid-column:1/-1}
+.rawgrp:focus-within {border-color:var(--act)}
+#modal .dlg {max-height:90dvh;overflow-y:auto;overscroll-behavior:contain}
+#modal .fld small {font-variant-numeric:tabular-nums;color:var(--mu)}
+#modal :focus-visible,.portal button.pc-e:focus-visible,.rawmng :focus-visible,details.sbox>summary:focus-visible {outline:2px solid var(--act);outline-offset:2px}
+#modal button:disabled {opacity:.65;cursor:progress}
+@media (max-width:600px){
+  .rawgrp .rawmng .sline {flex-wrap:wrap}
+  .portal button.pc-e {padding-block:10px}
+  .portal .pc-e small {white-space:normal}
+  details.sbox .sline {flex-wrap:wrap;gap:8px}
+  details.sbox .s-main {overflow-wrap:anywhere;min-width:130px}
+  #modal .dlg {max-height:calc(100dvh - 32px - env(safe-area-inset-bottom))}
+}
+@media (prefers-reduced-motion:reduce){.portal button.pc-e {transition:none}}
