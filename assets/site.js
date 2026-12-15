@@ -149,6 +149,11 @@
     { k: 'growth', n: 'النمو', s: 'الباقة الأنسب لمعظم العلامات.', p: 650, feat: true, f: ['8 ريلز بالشهر', '12 منشوراً بالشهر', '4 كاروسيل بالشهر', '4 منشورات للجمعة', 'خطة محتوى شهرية', 'تقرير شهري بالأرقام'] },
     { k: 'full', n: 'الشاملة', s: 'لمن يريد حضوراً كاملاً بلا حدود.', p: 1100, f: ['كل ما في باقة النمو', 'تصوير جوي شهري', 'تغطية الفعاليات والمعارض', 'إدارة الإعلانات الممولة', 'اجتماع شهري لمراجعة النتائج'] }
   ];
+  var publicPlans = window.SHAFQ_PUBLIC_PLANS;
+  if (publicPlans) {
+    TERMS.forEach(function(t){ var shared = publicPlans.terms.find(function(x){return x.id===t.id;}); if(shared) t.off=shared.off; });
+    PLANS.forEach(function(p){ if(Number.isFinite(publicPlans.prices[p.k])) p.p=publicPlans.prices[p.k]; });
+  }
   var term = TERMS[0];
   var tg = $('#toggle');
   tg.innerHTML = TERMS.map(function (t, i) { return '<button role="tab" data-t="' + i + '" class="' + (i === 0 ? 'on' : '') + '" aria-selected="' + (i === 0) + '">' + t.n + (t.off ? '<small>-' + t.off + '%</small>' : '') + '</button>'; }).join('');
