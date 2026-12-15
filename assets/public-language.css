@@ -1,0 +1,22 @@
+.site-lang{display:inline-flex;align-items:center;justify-content:center;min-width:47px;min-height:44px;padding:0 12px;border:1px solid #27271e;border-radius:5px;color:#171713;background:#e9f6cb;font-size:14px;font-weight:700;white-space:nowrap}
+.site-lang:hover,.site-lang:focus-visible{background:#c3fa4f}
+html[lang=en] .hero{text-align:left}
+html[lang=en] .hero h1{line-height:1.16;letter-spacing:-.035em}
+html[lang=en] .hero h1 span{display:block}
+html[lang=en] .hero .k{letter-spacing:.06em}
+html[lang=en] .hero p{line-height:1.75}
+html[lang=en] .hero-art .blk{transform:translate(18px,18px)}
+html[lang=en] .svc .card,html[lang=en] .rules .t{text-align:start}
+html[lang=en] main .kf{font-style:normal;white-space:normal}
+html[lang=en] .rule-toggle{white-space:normal}
+html[lang=en] .contact-login .btn,html[lang=en] .plan .btn{white-space:normal;text-align:center}
+html[lang=en] .plan .tot,html[lang=en] .plan .pr{text-align:start}
+html[lang=en] .en-media{border:0;width:100%;text-align:start}
+html[lang=en] .en-media img{width:100%}
+@media(max-width:900px){
+  .nav .wrap .nav-act{margin-left:0;margin-right:0;margin-inline-start:auto}
+  html[lang=en] .hero{min-height:auto}
+  html[lang=en] .hero-art .blk{transform:translate(14px,14px)}
+  html[lang=en] .plans .plan{grid-template-columns:minmax(0,1fr) auto}
+  html[lang=en] #contact .grid{gap:20px}
+}
