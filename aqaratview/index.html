@@ -97,7 +97,7 @@ footer img{width:1.5rem;height:1.5rem;border-radius:.45rem}
       <output dir="ltr" aria-live="polite">1 / 5</output>
       <button type="button" aria-label="النموذج التالي" data-delta="1">→</button>
     </nav>
-    <a class="source-link" href="https://drive.google.com/file/d/10GTR-5rVhq77NYkG5yy4TcAGwRAkpWRh/preview" rel="noopener noreferrer" target="_blank">فتح الفيديو على Drive</a>
+
     <ul class="works-data" hidden>
     <li data-drive="https://drive.google.com/file/d/10GTR-5rVhq77NYkG5yy4TcAGwRAkpWRh/preview" data-media="/abdulrhman_yabrodi/estate-sample-01.mp4" data-poster="/abdulrhman_yabrodi/estate-sample-01.jpg"></li>
     <li data-drive="https://drive.google.com/file/d/14AadAkJDKqtDO3N6rG3k_eFABlHWx8Lq/preview" data-media="/abdulrhman_yabrodi/estate-sample-02.mp4" data-poster="/abdulrhman_yabrodi/estate-sample-02.jpg"></li>
@@ -133,7 +133,6 @@ footer img{width:1.5rem;height:1.5rem;border-radius:.45rem}
   const gallery = document.querySelector('.gallery');
   const video = gallery.querySelector('video');
   const source = video.querySelector('source');
-  const fallback = gallery.querySelector('.source-link');
   const count = gallery.querySelector('output');
   const items = [...gallery.querySelectorAll('.works-data li')];
   let current = 0;
@@ -141,12 +140,11 @@ footer img{width:1.5rem;height:1.5rem;border-radius:.45rem}
   for (const button of gallery.querySelectorAll('button[data-delta]')) {
     button.addEventListener('click', () => {
       current = (current + Number(button.dataset.delta) + items.length) % items.length;
-      const { media, poster, drive } = items[current].dataset;
+      const { media, poster } = items[current].dataset;
       video.pause();
       video.poster = poster;
       source.src = media;
       video.setAttribute('aria-label', `الفيديو ${current + 1} من ${items.length}`);
-      fallback.href = drive;
       count.value = `${current + 1} / ${items.length}`;
       video.load();
     });
@@ -154,4 +152,4 @@ footer img{width:1.5rem;height:1.5rem;border-radius:.45rem}
 })();
 </script>
 </body>
-</html>
+  </html>
