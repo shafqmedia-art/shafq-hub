@@ -1,15 +1,13 @@
 <!doctype html>
 <html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>تجربة تشغيل حنة العروس | JAFOOR</title>
-<style>:root{color-scheme:dark;--lime:#e4f222;background:#0b0d0e;color:#f5f5f5;font-family:system-ui,sans-serif}*{box-sizing:border-box}body{margin:0}main{margin:0 auto;max-width:540px;padding:14px 15px 20px}header{border-top:1px solid #2a2e31;padding:12px 0 9px}small{color:var(--lime);font-size:.8rem}h1{font-size:clamp(1.25rem,5.5vw,1.8rem);margin:4px 0 0}.jafoor-player video{width:100%;height:auto;aspect-ratio:9/16}#stage{max-width:405px;margin:0 auto}#stage .jafoor-player:fullscreen video{aspect-ratio:auto}[hidden]{display:none!important}#media-status:empty{display:none}@media(min-width:681px){#stage{max-width:min(405px,43vh)}}</style>
+<style>:root{color-scheme:dark;--lime:#e4f222;background:#0b0d0e;color:#f5f5f5;font-family:system-ui,sans-serif}*{box-sizing:border-box}body{margin:0}main{margin:0 auto;max-width:540px;padding:14px 15px 20px}header{border-top:1px solid #2a2e31;padding:12px 0 9px}small{color:var(--lime);font-size:.8rem}h1{font-size:clamp(1.25rem,5.5vw,1.8rem);margin:4px 0 0}.jafoor-player video{width:100%;height:auto;aspect-ratio:9/16}#stage{max-width:405px;margin:0 auto}#stage .jafoor-player:fullscreen video{aspect-ratio:auto}[hidden]{display:none!important}#media-status:empty{display:none}#direct-video{color:var(--lime);display:inline-flex;align-items:center;min-height:44px}#stage .jafoor-play{background:#222925;border-radius:2px}
+@media(max-width:680px){#stage{max-width:min(405px,max(170px,calc((100vh - 150px) * .5625)));max-width:min(405px,max(170px,calc((100svh - 150px) * .5625)))}}@media(min-width:681px){#stage{max-width:min(405px,43vh)}}</style>
 <style>.jafoor-player{width:100%;min-width:0;background:#000}.jafoor-player video{display:block;object-fit:contain}.jafoor-controls{display:flex;align-items:center;gap:4px;box-sizing:border-box;min-height:49px;padding:2px 4px;background:#141717;border-bottom:1px solid #2d3434}.jafoor-icon{display:grid;place-items:center;flex:0 0 44px;height:44px;color:#edf0eb;background:none;border:0;padding:0;cursor:pointer}.jafoor-icon svg{width:18px;height:18px}.jafoor-icon:focus-visible,.jafoor-seek:focus-visible{outline:2px solid var(--lime);outline-offset:-2px}.jafoor-seek{flex:1;min-width:34px;appearance:none;-webkit-appearance:none;height:44px;margin:0;background:transparent;cursor:pointer;--jafoor-progress:0%}.jafoor-seek:disabled{opacity:.6;cursor:default}.jafoor-seek::-webkit-slider-runnable-track{height:3px;background:linear-gradient(to right,var(--lime) 0 var(--jafoor-progress),#56605c var(--jafoor-progress) 100%);border-radius:2px}.jafoor-seek::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:9px;height:9px;margin-top:-3px;border:0;border-radius:50%;background:var(--lime)}.jafoor-seek::-moz-range-track{height:3px;background:#56605c;border-radius:2px}.jafoor-seek::-moz-range-progress{height:3px;background:var(--lime)}.jafoor-seek::-moz-range-thumb{width:9px;height:9px;border:0;border-radius:50%;background:var(--lime)}.jafoor-time{font:500 10px/1 system-ui,sans-serif;white-space:nowrap;color:#c5cdc6;min-width:61px;text-align:center;font-variant-numeric:tabular-nums}.jafoor-player:fullscreen{display:flex;flex-direction:column;justify-content:center;width:100%;height:100%;background:#000}#stage .jafoor-player:fullscreen video{flex:1;height:0;min-height:0}
 
 #stage .jafoor-player video{background:#000}
-</style></head><body><main><header><small>JAFOOR · تجربة المشغّل</small><h1>حنة العروس</h1></header><div id="stage"></div><p id="media-status" role="status"></p></main><script>const stage=document.querySelector('#stage'),status=document.querySelector('#media-status');let stopPlayer=()=>{};
-function clearPlayer(){stopPlayer();stopPlayer=()=>{};stage.replaceChildren();}
-function player(file){
- clearPlayer();status.textContent='';
- const video=document.createElement('video');video.controls=true;video.playsInline=true;video.preload='metadata';video.setAttribute('aria-label',file.title);
- const shell=document.createElement('div');shell.className='jafoor-player';
+</style></head><body><main><header><small>JAFOOR · تجربة المشغّل</small><h1>حنة العروس</h1></header><div id="stage"><div class="jafoor-player"><video src="./henna.mp4" preload="metadata" playsinline webkit-playsinline width="720" height="1280" aria-label="حنة العروس"></video></div></div><p id="media-status" role="status"></p><a id="direct-video" href="./henna.mp4" hidden>افتح الفيديو لحاله</a></main><script>const stage=document.querySelector('#stage'),status=document.querySelector('#media-status'),direct=document.querySelector('#direct-video');function player(){
+ const shell=stage.querySelector('.jafoor-player');
+ const video=shell.querySelector('video');
  const bar=document.createElement('div');bar.className='jafoor-controls';bar.hidden=true;bar.setAttribute('role','group');bar.setAttribute('aria-label','أزرار تشغيل الفيديو');bar.dir='ltr';
  const icons={play:'<path fill="currentColor" stroke="none" d="M8 4.5v15l12-7.5z"/>',pause:'<path fill="currentColor" stroke="none" d="M6 5h4v14H6zm8 0h4v14h-4z"/>',audio:'<path d="M3 9h4l5-4v14l-5-4H3zM16 9q4 3 0 6M19 6q7 6 0 12"/>',muted:'<path d="M3 9h4l5-4v14l-5-4H3zM16 10l5 5m0-5-5 5"/>',full:'<path d="M9 4H4v5M15 4h5v5M4 15v5h5M20 15v5h-5"/>'};
  const icon=(target,key,label)=>{target.setAttribute('aria-label',label);target.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+icons[key]+'</svg>';};
@@ -23,8 +21,19 @@ function player(file){
  const syncControls=()=>{bar.hidden=!mobile.matches;video.controls=!mobile.matches||iosFull;video.disableRemotePlayback=mobile.matches&&!iosFull;};
  const onChange=()=>syncControls();
  if(mobile.addEventListener)mobile.addEventListener('change',onChange);else mobile.addListener(onChange);
- let playBusy=false;
- toggle.onclick=async()=>{if(playBusy)return;status.textContent='';if(!video.paused){video.pause();return;}playBusy=true;try{await video.play();}catch{if(video.isConnected)status.textContent='ما قدرنا نشغّل الفيديو هون. جرّب مرة تانية.';}finally{playBusy=false;}};
+ let launchTimer;
+ const resetLaunch=()=>{clearTimeout(launchTimer);status.textContent='';direct.hidden=true;};
+ const offerDirect=message=>{clearTimeout(launchTimer);status.textContent=message;direct.hidden=false;};
+ toggle.addEventListener('click',()=>{
+  resetLaunch();
+  if(!video.paused){video.pause();return;}
+  try{
+   const attempt=video.play();
+   launchTimer=setTimeout(()=>offerDirect('التشغيل عم يتأخّر. فيك تفتح الفيديو لحاله.'),5500);
+   if(attempt && typeof attempt.catch==='function')attempt.catch(()=>offerDirect('ما اشتغل الفيديو هون. فيك تفتحه لحاله.'));
+  }catch{offerDirect('ما اشتغل الفيديو هون. فيك تفتحه لحاله.');}
+ });
+ video.addEventListener('playing',resetLaunch);
  video.addEventListener('play',()=>icon(toggle,'pause','إيقاف مؤقت'));video.addEventListener('pause',()=>icon(toggle,'play','تشغيل الفيديو'));video.addEventListener('ended',()=>icon(toggle,'play','تشغيل الفيديو'));
  seek.oninput=()=>{if(!seek.disabled)video.currentTime=Number(seek.value);updateTime();};
  for(const type of ['loadedmetadata','durationchange','timeupdate','seeked','ended'])video.addEventListener(type,updateTime);
@@ -36,10 +45,9 @@ function player(file){
  document.addEventListener('fullscreenchange',setFull);
  full.hidden=typeof video.webkitEnterFullscreen!=='function'&&typeof shell.requestFullscreen!=='function';
  full.onclick=async()=>{try{if(document.fullscreenElement===shell){await document.exitFullscreen();return;}if(typeof video.webkitEnterFullscreen==='function'){iosFull=true;syncControls();video.webkitEnterFullscreen();return;}await shell.requestFullscreen();}catch{iosFull=false;syncControls();if(video.isConnected)status.textContent='ملء الشاشة غير متاح لهالفيديو بهالمتصفّح.';}};
- stopPlayer=()=>{if(mobile.removeEventListener)mobile.removeEventListener('change',onChange);else mobile.removeListener(onChange);document.removeEventListener('fullscreenchange',setFull);video.pause();};
- video.addEventListener('error',()=>{if(video.isConnected){clearPlayer();status.textContent='تعذّر تشغيل الفيديو. جرّب تعيد تحميل الصفحة.';}},{once:true});
- bar.append(toggle,seek,time,mute,full);shell.append(video,bar);stage.append(shell);syncControls();updateTime();
- video.src='./henna.mp4';
+ const sourceError=()=>offerDirect('تعذّر تحميل الفيديو هون. جرّب تفتحه لحاله.');
+ video.addEventListener('error',sourceError);
+ bar.append(toggle,seek,time,mute,full);shell.append(bar);syncControls();updateTime();
+ if(video.error)sourceError();
 }
-
-player({title:'حنة العروس'});</script></body></html>
+player();</script></body></html>
