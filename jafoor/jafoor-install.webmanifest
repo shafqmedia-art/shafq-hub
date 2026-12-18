@@ -1,0 +1,13 @@
+{
+  "name": "jafoor",
+  "short_name": "jafoor",
+  "start_url": "./",
+  "scope": "./",
+  "icons": [
+    {
+      "src": "./jafoor-apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}
