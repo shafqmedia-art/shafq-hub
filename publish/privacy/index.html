@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/assets/cairo.css">
+<title>سياسة الخصوصية | تطبيق نشر الريلز — شفق ميديا</title>
+<meta name="description" content="سياسة خصوصية تطبيق نشر الريلز من درايف: ما نقرأه من حساب Google، ليش، وشو منخزّن.">
+<style>
+  :root{
+    --ink:#16211a;--muted:#5c6b60;--line:#e3e8df;--bg:#f6f8f3;
+    --card:#fff;--lime:#c3fa4f;--lime-soft:#e3f2be;
+    --shadow-1:0 1px 2px rgba(16,32,20,.06);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:'Cairo',system-ui,-apple-system,sans-serif;
+    line-height:1.85;-webkit-font-smoothing:antialiased;
+  }
+  a{color:#25401a;text-decoration:none;border-bottom:1px solid var(--lime)}
+  .rail{
+    position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;
+    gap:16px;padding:14px 28px;background:rgba(255,255,255,.72);
+    backdrop-filter:blur(14px) saturate(1.2);border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+  .mark{width:14px;height:14px;background:var(--lime);border-radius:4px;box-shadow:0 0 0 4px var(--lime-soft)}
+  .rail nav a{font-size:14px;color:var(--muted);border-bottom:1px solid transparent}
+  .rail nav a:hover{color:var(--ink);border-bottom-color:var(--lime)}
+  main{max-width:780px;margin:0 auto;padding:56px 28px 72px}
+  h1{font-size:clamp(26px,3.6vw,38px);line-height:1.3;font-weight:800;letter-spacing:-.02em;margin:0 0 10px}
+  .updated{font-size:13.5px;color:var(--muted);margin:0 0 34px}
+  .intro{font-size:16.5px;color:#39463d;margin:0 0 34px}
+  section{margin:0 0 30px}
+  h2{
+    font-size:17.5px;font-weight:700;margin:0 0 10px;padding-inline-start:12px;
+    border-inline-start:3px solid var(--lime);line-height:1.5;
+  }
+  section p, section li{font-size:15.5px;color:#3a473e;margin:0 0 8px}
+  code{
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:13.5px;
+    background:#eef2e9;border:1px solid #e0e6da;border-radius:5px;padding:1px 6px;
+    direction:ltr;unicode-bidi:isolate;display:inline-block;white-space:nowrap;
+  }
+  ul{margin:0;padding-inline-start:20px}
+  li{margin-bottom:6px}
+  .callout{
+    background:var(--card);border:1px solid var(--line);border-radius:14px;
+    padding:20px 22px;box-shadow:var(--shadow-1);margin:0 0 30px;
+  }
+  .callout p{margin:0;font-size:15px;color:#39463d}
+  .divider{
+    display:flex;align-items:center;gap:14px;margin:52px 0 44px;color:var(--muted);font-size:13px;
+  }
+  .divider:before,.divider:after{content:"";height:1px;background:var(--line);flex:1}
+  .en{direction:ltr;text-align:left;font-family:'Cairo',system-ui,sans-serif}
+  .en h2{border-inline-start:3px solid var(--lime)}
+  footer{border-top:1px solid var(--line);background:rgba(255,255,255,.6);padding:24px 0}
+  footer div{max-width:780px;margin:0 auto;padding:0 28px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}
+  @media (max-width:700px){
+    .rail{padding:12px 18px}
+    main{padding:40px 18px 56px}
+  }
+</style>
+</head>
+<body>
+  <div class="rail">
+    <div class="brand"><span class="mark"></span> شفق ميديا</div>
+    <nav><a href="/publish/">الصفحة الرئيسية</a></nav>
+  </div>
+
+  <main>
+    <h1>سياسة الخصوصية — تطبيق نشر الريلز</h1>
+    <p class="updated">آخر تحديث: ٢٧ كانون الأول ٢٠٢٦</p>
+
+    <p class="intro">
+      تطبيق نشر الريلز أداة ويب تديرها شفق ميديا على shafqmedia.com، تقرأ فيديو تختاره أنت من Google Drive
+      وتنشره على صفحة فيسبوك أو حساب إنستغرام تابعين لك. هالصفحة بتوضّح شو منوصل إله من حساب Google،
+      ليش، وشو منخزّن.
+    </p>
+
+    <div class="callout">
+      <p>
+        باختصار: التطبيق ما بيقرأ إلا الفيديو اللي بتختاره بنفسك من نافذة Google. ما بيشوف بقية ملفات درايفك،
+        وما بيطلب كلمة مرورك، وما بينشر شي قبل ما تأكّد.
+      </p>
+    </div>
+
+    <section>
+      <h2>١. شو منوصل إله من حساب Google</h2>
+      <p>
+        لما تختار فيديو، بيطلب التطبيق صلاحية <code>drive.file</code> فقط. هالصلاحية بتسمح له يقرأ الملفات
+        اللي بتختارها بنفسك من نافذة Google. ما بيوصل لبقية ملفات درايفك ولا لأسمائها، ولا لبريدك،
+        ولا لجهات اتصالك، ولا لأي خدمة Google تانية.
+      </p>
+      <p>ما منطلب كلمة مرور حسابك، وما منحتفظ فيها.</p>
+    </section>
+
+    <section>
+      <h2>٢. ليش منستخدم هالبيانات</h2>
+      <p>
+        لقراءة الفيديو اللي اخترته ومعاينته جوّا التطبيق، وتجهيز نشره على صفحة فيسبوك أو حساب إنستغرام
+        اللي بتحدده، بناءً على طلبك.
+      </p>
+    </section>
+
+    <section>
+      <h2>٣. كيف بينعالج الفيديو</h2>
+      <ul>
+        <li>الفيديو بينقرأ بالمتصفح عندك ليظهر بالمعاينة، والأصل بيضل بدرايفك.</li>
+        <li>ما منحتفظ بنسخة دائمة من الفيديو على خوادمنا.</li>
+        <li>الفيديو ما بينرسل لـ Meta إلا لما تضغط زر النشر، وبس للمنصات اللي اخترتها.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>٤. شو منخزّن</h2>
+      <ul>
+        <li>قائمة العملاء والحسابات اللي بتضيفها للتطبيق.</li>
+        <li>سجلّ عمليات النشر: المنصة، الوقت، النتيجة، ومعرّف الريل.</li>
+        <li>إعداداتك جوّا التطبيق.</li>
+      </ul>
+      <p>ما منخزّن بيانات اعتماد Google، ولا محتوى ملفاتك.</p>
+    </section>
+
+    <section>
+      <h2>٥. المشاركة مع أطراف تانية</h2>
+      <ul>
+        <li>ما منبيع بياناتك ولا منشاركها لأغراض تسويقية.</li>
+        <li>المشاركة الوحيدة مع Meta Platforms لتنفيذ النشر اللي طلبته، ووفق شروط منصاتها.</li>
+        <li>منستخدم مزوّد استضافة لتشغيل التطبيق، بحدود اللي بيلزم لتشغيله بس.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2>٦. الأمان</h2>
+      <p>
+        الاتصال مع التطبيق عبر HTTPS، والوصول لحساب Google بيصير من عندك عبر شاشة موافقة Google،
+        وتقدر تلغي الإذن بأي وقت.
+      </p>
+    </section>
+
+    <section>
+      <h2>٧. الاحتفاظ والحذف</h2>
+      <p>
+        بتقدر تلغي وصول التطبيق لحسابك من
+        <a href="https://myaccount.google.com/permissions">إعدادات اتصالات حساب Google</a>،
+        وعندها بيتوقف الوصول فوراً. لحذف سجلّ النشر أو قائمة العملاء، راسلنا على
+        shafqmedia@gmail.com ومنحذفها.
+      </p>
+    </section>
+
+    <section>
+      <h2>٨. استخدام بيانات Google</h2>
+      <p>
+        استخدام التطبيق للمعلومات الواردة من Google APIs يلتزم
+        <a href="https://developers.google.com/terms/api-services-user-data-policy">بسياسة خدمات واجهات برمجة تطبيقات Google لبيانات المستخدم</a>،
+        بما في ذلك متطلبات الاستخدام المحدود (Limited Use).
+      </p>
+    </section>
+
+    <section>
+      <h2>٩. الأطفال</h2>
+      <p>التطبيق أداة عمل داخلية لشفق ميديا، ومو موجّه للاستخدام من الأطفال.</p>
+    </section>
+
+    <section>
+      <h2>١٠. تغييرات على هالسياسة</h2>
+      <p>منحدّث تاريخ آخر تعديل فوق، وأي تغيير جوهري منذكرّه بهالصفحة.</p>
+    </section>
+
+    <section>
+      <h2>١١. التواصل</h2>
+      <p>شفق ميديا · دمشق، سوريا · shafqmedia@gmail.com</p>
+    </section>
+
+    <div class="divider">English</div>
+
+    <div class="en">
+      <h1>Privacy Policy — Reel Publisher</h1>
+      <p class="updated">Last updated: December 27, 2026</p>
+      <p class="intro">
+        Reel Publisher is a web tool operated by Shafq Media on shafqmedia.com. It reads a video you choose
+        in Google Drive and publishes it to a Facebook Page or Instagram account you control. This page
+        explains what we access from your Google Account, why, and what we store.
+      </p>
+      <div class="callout">
+        <p>
+          In short: the app only reads the video you pick yourself in the Google picker. It cannot see the
+          rest of your Drive, it never asks for your password, and it publishes nothing until you confirm.
+        </p>
+      </div>
+      <section>
+        <h2>1. What we access from Google</h2>
+        <p>
+          The app requests the <code>drive.file</code> scope only. This lets it read the specific files you
+          select in the Google picker. It has no access to the rest of your Drive or their names, to your
+          email, your contacts, or any other Google service. We never ask for or store your Google password.
+        </p>
+      </section>
+      <section>
+        <h2>2. Why we use it</h2>
+        <p>
+          To read and preview the video you selected, and to prepare it for publishing to the Facebook Page
+          or Instagram account you choose, at your request.
+        </p>
+      </section>
+      <section>
+        <h2>3. How the video is handled</h2>
+        <ul>
+          <li>The video is read in your browser for preview; the original stays in your Drive.</li>
+          <li>We do not keep a permanent copy of the video on our servers.</li>
+          <li>The video is sent to Meta only when you press publish, and only to the platforms you selected.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>4. What we store</h2>
+        <ul>
+          <li>The clients and accounts you add to the app.</li>
+          <li>A log of publishing attempts: platform, time, result, and reel ID.</li>
+          <li>Your app settings.</li>
+        </ul>
+        <p>We do not store Google credentials or the contents of your files.</p>
+      </section>
+      <section>
+        <h2>5. Sharing</h2>
+        <ul>
+          <li>We do not sell your data or share it for marketing.</li>
+          <li>The only sharing is with Meta Platforms to carry out the publishing you requested, under its platform terms.</li>
+          <li>We use a hosting provider to run the app, limited to what is needed to operate it.</li>
+        </ul>
+      </section>
+      <section>
+        <h2>6. Security</h2>
+        <p>
+          Traffic to the app uses HTTPS. Google access happens through Google's own consent screen and can be
+          revoked at any time.
+        </p>
+      </section>
+      <section>
+        <h2>7. Retention and deletion</h2>
+        <p>
+          You can revoke the app's access from your
+          <a href="https://myaccount.google.com/permissions">Google Account connections</a>, which stops
+          access immediately. To delete the publishing log or client list, email shafqmedia@gmail.com and we
+          will remove it.
+        </p>
+      </section>
+      <section>
+        <h2>8. Google user data</h2>
+        <p>
+          Use of information received from Google APIs adheres to the
+          <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>,
+          including the Limited Use requirements.
+        </p>
+      </section>
+      <section>
+        <h2>9. Children</h2>
+        <p>This is an internal work tool for Shafq Media and is not directed at children.</p>
+      </section>
+      <section>
+        <h2>10. Changes</h2>
+        <p>We update the date above and note any material change on this page.</p>
+      </section>
+      <section>
+        <h2>11. Contact</h2>
+        <p>Shafq Media · Damascus, Syria · shafqmedia@gmail.com</p>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    <div>
+      <span>شفق ميديا · Shafq Media</span>
+      <span><a href="/publish/">الصفحة الرئيسية</a> · shafqmedia@gmail.com</span>
+    </div>
+  </footer>
+</body>
+</html>
