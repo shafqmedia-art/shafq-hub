@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="/assets/cairo.css">
+<title>نشر الريلز من درايف | شفق ميديا</title>
+<meta name="description" content="أداة شفق ميديا لنشر الريلز من Google Drive على فيسبوك وإنستغرام: رابط واحد، مراجعة قبل النشر، ونتيجة لكل منصة.">
+<style>
+  :root{
+    --ink:#16211a;
+    --muted:#5c6b60;
+    --line:#e3e8df;
+    --bg:#f6f8f3;
+    --card:#ffffff;
+    --lime:#c3fa4f;
+    --lime-soft:#e3f2be;
+    --shadow-1:0 1px 2px rgba(16,32,20,.06);
+    --shadow-2:0 10px 30px rgba(16,32,20,.06);
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Cairo',system-ui,-apple-system,sans-serif;
+    background:var(--bg);
+    color:var(--ink);
+    line-height:1.75;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:inherit}
+  .rail{
+    position:sticky;top:0;z-index:10;
+    display:flex;align-items:center;justify-content:space-between;
+    gap:16px;
+    padding:14px 28px;
+    background:rgba(255,255,255,.72);
+    backdrop-filter:blur(14px) saturate(1.2);
+    border-bottom:1px solid var(--line);
+  }
+  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;letter-spacing:-.01em}
+  .mark{width:14px;height:14px;background:var(--lime);border-radius:4px;box-shadow:0 0 0 4px var(--lime-soft)}
+  .rail nav a{
+    font-size:14px;color:var(--muted);text-decoration:none;
+    padding:6px 2px;border-bottom:1px solid transparent;
+  }
+  .rail nav a:hover{color:var(--ink);border-bottom-color:var(--lime)}
+  .wrap{max-width:1000px;margin:0 auto;padding:0 28px}
+  .hero{padding:84px 0 56px}
+  .eyebrow{
+    display:inline-block;font-size:13px;font-weight:600;color:#3f4d43;
+    background:var(--lime-soft);border-radius:8px;padding:5px 12px;margin:0 0 22px;
+  }
+  h1{
+    font-size:clamp(30px,4.4vw,48px);
+    line-height:1.28;
+    font-weight:800;
+    letter-spacing:-.02em;
+    margin:0 0 20px;
+  }
+  .lead{font-size:18px;color:var(--muted);max-width:56ch;margin:0 0 34px}
+  .actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  .btn{
+    display:inline-flex;align-items:center;justify-content:center;
+    padding:13px 26px;border-radius:12px;font-size:15px;font-weight:700;
+    text-decoration:none;border:1px solid transparent;transition:transform .15s ease, box-shadow .15s ease;
+  }
+  .btn.primary{background:var(--lime);color:#12200f;box-shadow:var(--shadow-1)}
+  .btn.primary:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(120,170,20,.28)}
+  .btn.ghost{background:#fff;color:var(--ink);border-color:var(--line);box-shadow:var(--shadow-1)}
+  .btn.ghost:hover{border-color:#cfd8c9}
+  .fineprint{margin:16px 0 0;font-size:13.5px;color:var(--muted)}
+  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding-bottom:28px}
+  .step{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:24px 22px;box-shadow:var(--shadow-1);
+  }
+  .num{
+    width:34px;height:34px;border-radius:9px;background:var(--lime-soft);color:#25401a;
+    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;
+    margin-bottom:14px;
+  }
+  .step h3{margin:0 0 6px;font-size:17px;font-weight:700}
+  .step p{margin:0;font-size:14.5px;color:var(--muted);line-height:1.7}
+  .note{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;
+    padding:26px 24px;box-shadow:var(--shadow-2);
+    display:flex;gap:18px;align-items:flex-start;margin-bottom:56px;
+  }
+  .note .glyph{
+    flex:0 0 auto;width:38px;height:38px;border-radius:10px;background:var(--bg);
+    border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:18px;
+  }
+  .note h2{margin:0 0 8px;font-size:16.5px;font-weight:700}
+  .note p{margin:0;font-size:14.5px;color:var(--muted);max-width:70ch}
+  .note a{color:#25401a;text-decoration:none;border-bottom:1px solid var(--lime);font-weight:600}
+  footer{
+    border-top:1px solid var(--line);background:rgba(255,255,255,.6);
+    padding:26px 0;
+  }
+  footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}
+  footer a{text-decoration:none;border-bottom:1px solid var(--line)}
+  footer a:hover{border-bottom-color:var(--lime)}
+  @media (max-width:760px){
+    .rail{padding:12px 18px}
+    .wrap{padding:0 18px}
+    .hero{padding:52px 0 36px}
+    .steps{grid-template-columns:1fr}
+    .note{flex-direction:column;gap:12px;padding:22px}
+    .actions{flex-direction:column;align-items:stretch}
+    .btn{width:100%}
+    h1{max-width:none}
+  }
+</style>
+</head>
+<body>
+  <div class="rail">
+    <div class="brand"><span class="mark"></span> شفق ميديا</div>
+    <nav><a href="/publish/privacy/">سياسة الخصوصية</a></nav>
+  </div>
+
+  <main class="wrap">
+    <section class="hero">
+      <p class="eyebrow">أداة داخلية لشفق ميديا</p>
+      <h1>انشر ريلز درايف<br>على فيسبوك وإنستغرام</h1>
+      <p class="lead">
+        تلصق رابط الفيديو من Google Drive، تختار العميل، وتراجع الريل قبل ما ينزل.
+        زر واحد ينشر على المنصتين، ونتيجة كل منصة تظهر لحالها.
+      </p>
+      <div class="actions">
+        <a class="btn primary" href="#how">كيف يشتغل</a>
+        <a class="btn ghost" href="/publish/privacy/">سياسة الخصوصية</a>
+      </div>
+      <p class="fineprint">الدخول للتطبيق بحساب شفق ميديا فقط.</p>
+    </section>
+
+    <section class="steps" id="how">
+      <article class="step">
+        <div class="num">١</div>
+        <h3>الصق رابط الفيديو</h3>
+        <p>الرابط من درايفك مباشرة. ما في تنزيل يدوي ولا رفع مكرر.</p>
+      </article>
+      <article class="step">
+        <div class="num">٢</div>
+        <h3>راجع واختار العميل</h3>
+        <p>تتأكد من الفيديو والوصف والحساب قبل النشر. ما بينزل شي بلا تأكيدك.</p>
+      </article>
+      <article class="step">
+        <div class="num">٣</div>
+        <h3>انشر على المنصتين</h3>
+        <p>فيسبوك وإنستغرام سوا. إذا نجحت وحدة وتعطّلت التانية، بتعيد بس اللي تعطّل.</p>
+      </article>
+    </section>
+
+    <section class="note" id="app">
+      <div class="glyph">🔒</div>
+      <div>
+        <h2>التطبيق يقرأ فقط الفيديو اللي بتختاره</h2>
+        <p>
+          الوصول لدرايف محدود بالملف اللي تختاره بنفسك من نافذة Google، وما بيشوف بقية ملفاتك ولا أسمائها.
+          التفاصيل كاملة في <a href="/publish/privacy/">سياسة الخصوصية</a>.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="wrap">
+      <span>شفق ميديا · دمشق، سوريا</span>
+      <span><a href="/publish/privacy/">سياسة الخصوصية</a> · shafqmedia@gmail.com</span>
+    </div>
+  </footer>
+</body>
+</html>
