@@ -3,113 +3,103 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<link rel="stylesheet" href="/assets/cairo.css">
-<title>نشر الريلز من درايف | شفق ميديا</title>
-<meta name="description" content="أداة شفق ميديا لنشر الريلز من Google Drive على فيسبوك وإنستغرام: رابط واحد، مراجعة قبل النشر، ونتيجة لكل منصة.">
+<title>نشر ريل | شفق ميديا</title>
+<meta name="robots" content="noindex">
 <style>
-  :root{
-    --ink:#16211a;
-    --muted:#5c6b60;
-    --line:#e3e8df;
-    --bg:#f6f8f3;
-    --card:#ffffff;
-    --lime:#c3fa4f;
-    --lime-soft:#e3f2be;
-    --shadow-1:0 1px 2px rgba(16,32,20,.06);
-    --shadow-2:0 10px 30px rgba(16,32,20,.06);
-  }
-  *{box-sizing:border-box}
-  html,body{margin:0;padding:0}
-  body{
-    font-family:'Cairo',system-ui,-apple-system,sans-serif;
-    background:var(--bg);
-    color:var(--ink);
-    line-height:1.75;
-    -webkit-font-smoothing:antialiased;
-  }
-  a{color:inherit}
-  .rail{
-    position:sticky;top:0;z-index:10;
-    display:flex;align-items:center;justify-content:space-between;
-    gap:16px;
-    padding:14px 28px;
-    background:rgba(255,255,255,.72);
-    backdrop-filter:blur(14px) saturate(1.2);
-    border-bottom:1px solid var(--line);
-  }
-  .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px;letter-spacing:-.01em}
-  .mark{width:14px;height:14px;background:var(--lime);border-radius:4px;box-shadow:0 0 0 4px var(--lime-soft)}
-  .rail nav a{
-    font-size:14px;color:var(--muted);text-decoration:none;
-    padding:6px 2px;border-bottom:1px solid transparent;
-  }
-  .rail nav a:hover{color:var(--ink);border-bottom-color:var(--lime)}
-  .wrap{max-width:1000px;margin:0 auto;padding:0 28px}
-  .hero{padding:84px 0 56px}
-  .eyebrow{
-    display:inline-block;font-size:13px;font-weight:600;color:#3f4d43;
-    background:var(--lime-soft);border-radius:8px;padding:5px 12px;margin:0 0 22px;
-  }
-  h1{
-    font-size:clamp(30px,4.4vw,48px);
-    line-height:1.28;
-    font-weight:800;
-    letter-spacing:-.02em;
-    margin:0 0 20px;
-  }
-  .lead{font-size:18px;color:var(--muted);max-width:56ch;margin:0 0 34px}
-  .actions{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
-  .btn{
-    display:inline-flex;align-items:center;justify-content:center;
-    padding:13px 26px;border-radius:12px;font-size:15px;font-weight:700;
-    text-decoration:none;border:1px solid transparent;transition:transform .15s ease, box-shadow .15s ease;
-  }
-  .btn.primary{background:var(--lime);color:#12200f;box-shadow:var(--shadow-1)}
-  .btn.primary:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(120,170,20,.28)}
-  .btn.ghost{background:#fff;color:var(--ink);border-color:var(--line);box-shadow:var(--shadow-1)}
-  .btn.ghost:hover{border-color:#cfd8c9}
-  .fineprint{margin:16px 0 0;font-size:13.5px;color:var(--muted)}
-  .steps{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;padding-bottom:28px}
-  .step{
-    background:var(--card);border:1px solid var(--line);border-radius:16px;
-    padding:24px 22px;box-shadow:var(--shadow-1);
-  }
-  .num{
-    width:34px;height:34px;border-radius:9px;background:var(--lime-soft);color:#25401a;
-    display:flex;align-items:center;justify-content:center;font-weight:800;font-size:15px;
-    margin-bottom:14px;
-  }
-  .step h3{margin:0 0 6px;font-size:17px;font-weight:700}
-  .step p{margin:0;font-size:14.5px;color:var(--muted);line-height:1.7}
-  .note{
-    background:var(--card);border:1px solid var(--line);border-radius:16px;
-    padding:26px 24px;box-shadow:var(--shadow-2);
-    display:flex;gap:18px;align-items:flex-start;margin-bottom:56px;
-  }
-  .note .glyph{
-    flex:0 0 auto;width:38px;height:38px;border-radius:10px;background:var(--bg);
-    border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:18px;
-  }
-  .note h2{margin:0 0 8px;font-size:16.5px;font-weight:700}
-  .note p{margin:0;font-size:14.5px;color:var(--muted);max-width:70ch}
-  .note a{color:#25401a;text-decoration:none;border-bottom:1px solid var(--lime);font-weight:600}
-  footer{
-    border-top:1px solid var(--line);background:rgba(255,255,255,.6);
-    padding:26px 0;
-  }
-  footer .wrap{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:13.5px;color:var(--muted)}
-  footer a{text-decoration:none;border-bottom:1px solid var(--line)}
-  footer a:hover{border-bottom-color:var(--lime)}
-  @media (max-width:760px){
-    .rail{padding:12px 18px}
-    .wrap{padding:0 18px}
-    .hero{padding:52px 0 36px}
-    .steps{grid-template-columns:1fr}
-    .note{flex-direction:column;gap:12px;padding:22px}
-    .actions{flex-direction:column;align-items:stretch}
-    .btn{width:100%}
-    h1{max-width:none}
-  }
+@font-face{font-family:'Cairo';src:url('/assets/fonts/Cairo-Regular.ttf') format('truetype');font-weight:300 400;font-display:swap}
+@font-face{font-family:'Cairo';src:url('/assets/fonts/Cairo-SemiBold.ttf') format('truetype');font-weight:500 600;font-display:swap}
+@font-face{font-family:'Cairo';src:url('/assets/fonts/Cairo-Bold.ttf') format('truetype');font-weight:700 800;font-display:swap}
+@font-face{font-family:'Cairo';src:url('/assets/fonts/Cairo-Black.ttf') format('truetype');font-weight:900;font-display:swap}
+
+:root{
+  --ink:#16211a;--muted:#5c6b60;--line:#e3e8df;--bg:#f6f8f3;--card:#fff;
+  --lime:#c3fa4f;--lime-soft:#e3f2be;--warn:#b4691a;--warn-bg:#fdf6e7;--warn-line:#f0e2c2;
+  --ok:#2f7a3d;--ok-bg:#f1f9ef;--ok-line:#d6ecd2;--err:#a3341f;
+  --shadow-1:0 1px 2px rgba(16,32,20,.06);--shadow-2:0 12px 34px rgba(16,32,20,.07);
+}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Cairo',system-ui,sans-serif;line-height:1.7;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+.rail{position:sticky;top:0;z-index:10;display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 28px;background:rgba(255,255,255,.72);backdrop-filter:blur(14px) saturate(1.2);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:16px}
+.mark{width:14px;height:14px;background:var(--lime);border-radius:4px;box-shadow:0 0 0 4px var(--lime-soft)}
+.rail nav{display:flex;gap:18px;font-size:14px;color:var(--muted)}
+.wrap{max-width:1120px;margin:0 auto;padding:34px 28px 60px}
+.head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;margin-bottom:26px;flex-wrap:wrap}
+h1{font-size:30px;font-weight:800;letter-spacing:-.02em;margin:0}
+.sub{margin:6px 0 0;font-size:15px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1.05fr .95fr;gap:22px;align-items:start}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:var(--shadow-1)}
+.card + .card{margin-top:16px}
+.step{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.num{width:26px;height:26px;border-radius:8px;background:var(--lime-soft);color:#25401a;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px}
+.card h2{margin:0;font-size:16px;font-weight:700}
+.hint{margin:0 0 12px;font-size:13.5px;color:var(--muted)}
+.linkrow{display:flex;gap:10px}
+input[type=text],input[type=datetime-local],textarea{width:100%;font-family:inherit;font-size:15px;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;outline:none}
+input[type=text]{direction:ltr;text-align:left}
+input[type=text]:focus,input[type=datetime-local]:focus,textarea:focus{border-color:#b7d98a;box-shadow:0 0 0 3px #f0f8df}
+input[type=text]::placeholder{color:#9aa79d}
+textarea{resize:none;line-height:1.8;min-height:132px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 20px;border-radius:12px;font-family:inherit;font-size:14.5px;font-weight:700;border:1px solid transparent;cursor:pointer;white-space:nowrap;transition:transform .12s ease,box-shadow .12s ease}
+.btn:active{transform:translateY(1px)}
+.btn.primary{background:var(--lime);color:#12200f;box-shadow:var(--shadow-1)}
+.btn.ghost{background:#fff;border-color:var(--line);color:var(--ink);box-shadow:var(--shadow-1)}
+.btn.wide{width:100%;padding:14px 20px;font-size:15.5px}
+.btn[disabled]{background:#eef1ea;color:#8d998f;border-color:var(--line);box-shadow:none;cursor:not-allowed}
+.btn.primary[disabled]{background:#eef1ea;color:#8d998f}
+.status{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin-top:12px;font-size:13.5px;color:var(--ok);min-height:22px}
+.status.err{color:var(--err)}
+.status .dim{color:var(--muted)}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 3px var(--ok-bg)}
+.status.err .dot{background:var(--err);box-shadow:0 0 0 3px #fbeae6}
+.tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.tile{border:1px solid var(--line);border-radius:14px;padding:12px 13px;background:#fff;cursor:pointer;text-align:right;font-family:inherit}
+.tile .name{font-size:14.5px;font-weight:700;color:var(--ink)}
+.tile .plats{font-size:12.5px;color:var(--muted);margin-top:2px}
+.tile.on{border-color:#a9d94a;background:#f8fdf0;box-shadow:0 0 0 3px #eef8d8}
+.tile:disabled{cursor:not-allowed;opacity:.6}
+.count{display:flex;justify-content:space-between;align-items:center;margin-top:10px;font-size:12.5px;color:var(--muted)}
+.preview{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;box-shadow:var(--shadow-2)}
+.frame{position:relative;border-radius:14px;overflow:hidden;background:linear-gradient(160deg,#1d2a1f,#2c3f2b 60%,#415a3c);aspect-ratio:9/16;height:430px;margin:0 auto;display:grid;place-items:center}
+.frame video{grid-area:1/1;width:100%;height:100%;object-fit:cover;display:block}
+.frame .tag{position:absolute;top:14px;right:14px;background:rgba(255,255,255,.9);color:#1d2a1f;font-size:12px;font-weight:700;border-radius:8px;padding:4px 10px;z-index:2}
+.play{grid-area:1/1;width:54px;height:54px;border-radius:50%;background:rgba(255,255,255,.92);display:flex;align-items:center;justify-content:center;color:#1d2a1f;font-size:18px}
+.frame .cap{position:absolute;left:0;right:0;bottom:0;padding:14px;color:#eaf3e6;font-size:12.5px;background:linear-gradient(transparent,rgba(12,20,12,.75));z-index:2}
+.frame .empty{grid-area:1/1;color:#c9dcc3;font-size:13px;text-align:center;padding:0 18px;max-width:24ch;line-height:1.9}
+.meta{display:flex;justify-content:space-between;gap:10px;margin-top:14px;font-size:13px;color:var(--muted)}
+.notice{display:flex;gap:12px;align-items:flex-start;background:var(--warn-bg);border:1px solid var(--warn-line);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.notice .glyph{flex:0 0 auto;width:26px;height:26px;border-radius:8px;background:#fff;border:1px solid var(--warn-line);display:flex;align-items:center;justify-content:center;font-size:14px;color:var(--warn)}
+.notice p{margin:0;font-size:13.5px;color:#6b5220}
+.platrow{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:11px 14px;margin-top:10px;background:#fff}
+.picon{width:26px;height:26px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:800;color:#fff;flex:0 0 auto}
+.fb{background:#1877f2}.ig{background:#c13584}
+.pname{font-size:14px;font-weight:700}
+.pstate{margin-inline-start:auto;font-size:13px;color:var(--muted)}
+.pstate.ok{color:var(--ok);font-weight:600}
+.pstate.bad{color:var(--warn);font-weight:600}
+.retry{font-size:13px;font-weight:700;color:#25401a;border-bottom:1px solid var(--lime);cursor:pointer;background:none;border-top:0;border-inline:0;font-family:inherit;padding:0}
+.fineprint{margin:12px 0 0;font-size:12.5px;color:var(--muted)}
+.schedule{display:flex;gap:10px;align-items:center;margin-top:10px;flex-wrap:wrap}
+.schedule input{flex:1 1 200px}
+.ready{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+.list{margin:14px 0 0;padding:0;list-style:none}
+.list li{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin-top:8px;font-size:13.5px;color:#3a473e}
+.list .when{margin-inline-start:auto;color:var(--muted);font-size:12.5px}
+.toast{position:fixed;inset-inline:0;bottom:22px;display:flex;justify-content:center;pointer-events:none;z-index:40}
+.toast span{background:#16211a;color:#f2f7ee;font-size:13.5px;border-radius:10px;padding:10px 18px;box-shadow:var(--shadow-2);opacity:0;transform:translateY(8px);transition:opacity .2s,transform .2s}
+.toast.show span{opacity:1;transform:none}
+@media (max-width:900px){
+  .grid{grid-template-columns:1fr}
+  .rail{padding:12px 18px}
+  .wrap{padding:22px 18px 44px}
+  .tiles{grid-template-columns:1fr}
+  .frame{height:auto;width:100%;max-width:320px}
+  .head{margin-bottom:18px}
+  h1{font-size:25px}
+}
+
 </style>
 </head>
 <body>
@@ -119,55 +109,414 @@
   </div>
 
   <main class="wrap">
-    <section class="hero">
-      <p class="eyebrow">أداة داخلية لشفق ميديا</p>
-      <h1>انشر ريلز درايف<br>على فيسبوك وإنستغرام</h1>
-      <p class="lead">
-        تلصق رابط الفيديو من Google Drive، تختار العميل، وتراجع الريل قبل ما ينزل.
-        زر واحد ينشر على المنصتين، ونتيجة كل منصة تظهر لحالها.
-      </p>
-      <div class="actions">
-        <a class="btn primary" href="#how">كيف يشتغل</a>
-        <a class="btn ghost" href="/publish/privacy/">سياسة الخصوصية</a>
-      </div>
-      <p class="fineprint">الدخول للتطبيق بحساب شفق ميديا فقط.</p>
-    </section>
-
-    <section class="steps" id="how">
-      <article class="step">
-        <div class="num">١</div>
-        <h3>الصق رابط الفيديو</h3>
-        <p>الرابط من درايفك مباشرة. ما في تنزيل يدوي ولا رفع مكرر.</p>
-      </article>
-      <article class="step">
-        <div class="num">٢</div>
-        <h3>راجع واختار العميل</h3>
-        <p>تتأكد من الفيديو والوصف والحساب قبل النشر. ما بينزل شي بلا تأكيدك.</p>
-      </article>
-      <article class="step">
-        <div class="num">٣</div>
-        <h3>انشر على المنصتين</h3>
-        <p>فيسبوك وإنستغرام سوا. إذا نجحت وحدة وتعطّلت التانية، بتعيد بس اللي تعطّل.</p>
-      </article>
-    </section>
-
-    <section class="note" id="app">
-      <div class="glyph">🔒</div>
+    <div class="head">
       <div>
-        <h2>التطبيق يقرأ فقط الفيديو اللي بتختاره</h2>
-        <p>
-          الوصول لدرايف محدود بالملف اللي تختاره بنفسك من نافذة Google، وما بيشوف بقية ملفاتك ولا أسمائها.
-          التفاصيل كاملة في <a href="/publish/privacy/">سياسة الخصوصية</a>.
-        </p>
+        <h1>نشر ريل</h1>
+        <p class="sub">رابط من درايف، مراجعة سريعة، وبعدها نشر أو جدولة على فيسبوك وإنستغرام.</p>
       </div>
-    </section>
+    </div>
+
+    <div class="grid">
+      <div>
+        <section class="card">
+          <div class="step"><span class="num">١</span><h2>رابط الفيديو من درايف</h2></div>
+          <div class="linkrow">
+            <input id="link" type="text" inputmode="url" autocomplete="off" spellcheck="false"
+                   placeholder="https://drive.google.com/file/d/…/view">
+            <button id="open" class="btn ghost" type="button">افتح</button>
+          </div>
+          <div id="fileStatus" class="status" hidden><span class="dot"></span><span id="fileStatusText"></span></div>
+        </section>
+
+        <section class="card">
+          <div class="step"><span class="num">٢</span><h2>العميل</h2></div>
+          <p class="hint">الاختيار بيحدّد الصفحة والحساب اللي بينزل عليهن الريل.</p>
+          <div class="tiles" id="clients">
+            <button class="tile on" type="button" data-client="alkhabbaz">
+              <div class="name">الخباز</div>
+              <div class="plats">فيسبوك + إنستغرام</div>
+            </button>
+            <button class="tile" type="button" data-client="aqaratview">
+              <div class="name">عقارات فيو</div>
+              <div class="plats">فيسبوك + إنستغرام</div>
+            </button>
+            <button class="tile" type="button" data-client="shafq">
+              <div class="name">شفق ميديا</div>
+              <div class="plats">فيسبوك + إنستغرام</div>
+            </button>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="step"><span class="num">٣</span><h2>الوصف</h2></div>
+          <p class="hint">نفس النص بينزل على المنصتين، وتقدر تعدّله قبل النشر.</p>
+          <textarea id="caption" maxlength="2200" placeholder="اكتب وصف الريل…"></textarea>
+          <div class="count">
+            <span><span id="captionCount">0</span> حرف من 2200</span>
+            <button id="suggest" class="retry" type="button">اقترح وصف</button>
+          </div>
+        </section>
+      </div>
+
+      <div>
+        <section class="preview">
+          <div class="frame" id="frame">
+            <div class="tag">معاينة</div>
+            <div class="play" id="playIcon" hidden>▶</div>
+            <div class="empty" id="emptyText">افتح رابط فيديو من درايف لتظهر المعاينة هون.</div>
+            <video id="video" playsinline controls hidden></video>
+            <div class="cap" id="capOverlay" hidden></div>
+          </div>
+          <div class="meta"><span id="metaName">ما في فيديو مفتوح</span><span id="metaState"></span></div>
+        </section>
+
+        <section class="card">
+          <div class="notice" id="metaNotice">
+            <div class="glyph">!</div>
+            <p>النشر والجدولة الحقيقيين موقوفين لحد ما توافق ميتا على التطبيق. هلّق التطبيق بيجهّز الفيديو والكابشن، وأنت بتنشر من Business Suite.</p>
+          </div>
+
+          <button id="publish" class="btn primary wide" type="button" disabled>انشر على المنصتين</button>
+          <div class="schedule">
+            <input id="scheduleAt" type="datetime-local" aria-label="وقت الجدولة">
+            <button id="schedule" class="btn ghost" type="button" disabled>جدولة</button>
+          </div>
+          <p class="fineprint" id="gateNote">النشر والجدولة بيفتحوا بعد موافقة ميتا، وبتظهر نتيجة كل منصة لحالها.</p>
+
+          <div class="ready">
+            <button id="prepare" class="btn ghost" type="button" disabled>جهّز الفيديو والكابشن</button>
+            <button id="copyCaption" class="btn ghost" type="button" disabled>انسخ الكابشن</button>
+          </div>
+
+          <div class="platrow">
+            <span class="picon fb">f</span>
+            <span class="pname" id="fbName">فيسبوك · الخباز</span>
+            <span class="pstate" id="fbState">بانتظار موافقة ميتا</span>
+          </div>
+          <div class="platrow">
+            <span class="picon ig">◎</span>
+            <span class="pname" id="igName">إنستغرام · الخباز</span>
+            <span class="pstate" id="igState">بانتظار موافقة ميتا</span>
+          </div>
+
+          <ul class="list" id="queue" hidden></ul>
+        </section>
+      </div>
+    </div>
   </main>
 
-  <footer>
-    <div class="wrap">
-      <span>شفق ميديا · دمشق، سوريا</span>
-      <span><a href="/publish/privacy/">سياسة الخصوصية</a> · shafqmedia@gmail.com</span>
-    </div>
-  </footer>
+  <div class="toast" id="toast"><span id="toastText"></span></div>
+
+  <script async src="https://accounts.google.com/gsi/client"></script>
+  <script async src="https://apis.google.com/js/api.js"></script>
+  <script type="module">
+const config = {
+  // Google OAuth client of the Shafq "Reel Drive Read Test" project (drive.file only).
+  clientId: "39472786469-uidq8vrd6gukro42l10gp0c8c4qv76ac.apps.googleusercontent.com",
+  pickerKey: "AIzaSyA4EWkI_T0j0QGDlgNMjX29_bI0Q7g8ME4",
+  projectNumber: "39472786469",
+  // Origins where Google sign-in is allowed to run (must match the OAuth client).
+  allowedOrigins: ["https://shafqmedia.com", "http://localhost:8080", "http://127.0.0.1:8080"],
+  // Inline preview is only attempted for files small enough to stream into memory.
+  inlinePreviewMaxBytes: 150 * 1024 * 1024,
+  // Meta publishing stays off until the Meta app passes App Review.
+  metaApproved: false
+};
+
+import { parseDriveFileId, formatBytes, formatDuration, validateSchedule, draftCaption, canPublish } from "./logic.js";
+
+const $ = (id) => document.getElementById(id);
+const el = {
+  link: $("link"), open: $("open"),
+  fileStatus: $("fileStatus"), fileStatusText: $("fileStatusText"),
+  clients: $("clients"), caption: $("caption"), captionCount: $("captionCount"), suggest: $("suggest"),
+  frame: $("frame"), video: $("video"), playIcon: $("playIcon"), emptyText: $("emptyText"),
+  capOverlay: $("capOverlay"), metaName: $("metaName"), metaState: $("metaState"),
+  publish: $("publish"), schedule: $("schedule"), scheduleAt: $("scheduleAt"),
+  gateNote: $("gateNote"), prepare: $("prepare"), copyCaption: $("copyCaption"),
+  fbName: $("fbName"), igName: $("igName"), fbState: $("fbState"), igState: $("igState"),
+  queue: $("queue"), toast: $("toast"), toastText: $("toastText")
+};
+
+const CLIENT_NAMES = { alkhabbaz: "الخباز", aqaratview: "عقارات فيو", shafq: "شفق ميديا" };
+const QUEUE_KEY = "shafq-reel-queue";
+const state = {
+  token: null, file: null, objectUrl: null, clientId: "alkhabbaz",
+  queue: loadQueue(), busy: false
+};
+let tokenClient = null;
+
+function loadQueue() {
+  try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || "[]"); } catch { return []; }
+}
+function saveQueue() {
+  try { localStorage.setItem(QUEUE_KEY, JSON.stringify(state.queue)); } catch {}
+}
+let toastTimer;
+function toast(message) {
+  el.toastText.textContent = message;
+  el.toast.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.toast.classList.remove("show"), 3200);
+}
+function setFileStatus(text, isError = false) {
+  el.fileStatus.hidden = !text;
+  el.fileStatus.classList.toggle("err", isError);
+  el.fileStatusText.textContent = text;
+}
+function setCaption(value) {
+  el.caption.value = value;
+  el.captionCount.textContent = String(value.length);
+  el.capOverlay.textContent = value.length > 110 ? value.slice(0, 110) + "…" : value;
+  el.capOverlay.hidden = !value;
+}
+function clearPreview() {
+  if (state.objectUrl) { URL.revokeObjectURL(state.objectUrl); state.objectUrl = null; }
+  el.video.pause();
+  el.video.removeAttribute("src");
+  el.video.load();
+  el.video.hidden = true;
+  el.playIcon.hidden = false;
+  el.emptyText.hidden = false;
+}
+
+/* ---------- Google ---------- */
+
+function googleReady() {
+  return typeof globalThis.google?.accounts?.oauth2?.initTokenClient === "function";
+}
+function originAllowed() {
+  return config.allowedOrigins.includes(location.origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(location.origin);
+}
+
+function initGoogle() {
+  if (!googleReady() || !originAllowed()) return;
+  tokenClient = google.accounts.oauth2.initTokenClient({
+    client_id: config.clientId,
+    scope: "https://www.googleapis.com/auth/drive.file",
+    include_granted_scopes: false,
+    callback: (response) => {
+      if (response.error || !response.access_token) {
+        setFileStatus("ما انعطى إذن قراءة الملف. ما قرينا شي.", true);
+        el.open.disabled = false;
+        return;
+      }
+      state.token = response.access_token;
+      if (pendingFileId) { const id = pendingFileId; pendingFileId = null; openFile(id); }
+    },
+    error_callback: () => {
+      setFileStatus("ما قدرنا نفتح تسجيل Google. افتح الصفحة بسفاري أو كروم مباشرة وجرّب مرة تانية.", true);
+      el.open.disabled = false;
+    }
+  });
+}
+let pendingFileId = null;
+
+async function driveGet(path, params) {
+  const url = new URL("https://www.googleapis.com/drive/v3/" + path);
+  for (const [k, v] of Object.entries(params || {})) url.searchParams.set(k, v);
+  const res = await fetch(url, {
+    headers: { Authorization: `Bearer ${state.token}` },
+    cache: "no-store", credentials: "omit", redirect: "error", referrerPolicy: "no-referrer"
+  });
+  if (!res.ok) { const error = new Error("http_" + res.status); error.status = res.status; throw error; }
+  return res;
+}
+
+async function openFile(id) {
+  if (state.busy) return;
+  state.busy = true;
+  el.open.disabled = true;
+  setFileStatus("عم نفتح الفيديو من درايف…");
+  try {
+    const meta = await (await driveGet(`files/${id}`, {
+      fields: "id,name,mimeType,size,videoMediaMetadata(durationMillis),capabilities(canDownload)"
+    })).json();
+    if (!/^video\//.test(meta.mimeType || "")) {
+      setFileStatus("هالملف مو فيديو. اختَر ريل.", true);
+      return;
+    }
+    state.file = {
+      id: meta.id, name: meta.name, size: Number(meta.size) || 0,
+      durationMs: Number(meta.videoMediaMetadata?.durationMillis) || 0
+    };
+    const bits = [formatDuration(state.file.durationMs), formatBytes(state.file.size)].filter(Boolean);
+    setFileStatus(`تم فتح الفيديو من درايف${bits.length ? " · " + bits.join(" · ") : ""}`);
+    el.metaName.textContent = state.file.name;
+    el.metaState.textContent = "جاهز";
+    clearPreview();
+    if (state.file.size && state.file.size <= config.inlinePreviewMaxBytes) {
+      const blob = await (await driveGet(`files/${id}`, { alt: "media" })).blob();
+      state.objectUrl = URL.createObjectURL(blob);
+      el.video.src = state.objectUrl;
+      el.video.hidden = false;
+      el.playIcon.hidden = true;
+      el.emptyText.hidden = true;
+    } else {
+      el.emptyText.textContent = "الملف كبير على المعاينة داخل الصفحة. بيتنزّل وقت التجهيز.";
+      el.emptyText.hidden = false;
+    }
+    if (!el.caption.value.trim()) setCaption(draftCaption(CLIENT_NAMES[state.clientId], state.file.name));
+    refreshActions();
+  } catch (error) {
+    if (error.status === 404 || error.status === 403) {
+      setFileStatus("ما فينا نوصل لهالملف بالرابط لحاله. اختَره مرة وحدة من درايف وبيضل مربوط.", true);
+      openPicker(id);
+    } else {
+      setFileStatus("ما قدرنا نقرأ الملف من درايف. جرّب مرة تانية.", true);
+    }
+  } finally {
+    state.busy = false;
+    el.open.disabled = false;
+  }
+}
+
+function openPicker(preferredId) {
+  if (typeof globalThis.google?.picker?.PickerBuilder !== "function" || !state.token) return;
+  const view = new google.picker.DocsView(google.picker.ViewId.DOCS_VIDEOS)
+    .setIncludeFolders(false).setSelectFolderEnabled(false);
+  new google.picker.PickerBuilder()
+    .addView(view)
+    .enableFeature(google.picker.Feature.NAV_HIDDEN)
+    .setOAuthToken(state.token)
+    .setDeveloperKey(config.pickerKey)
+    .setAppId(config.projectNumber)
+    .setOrigin(location.origin)
+    .setTitle("اختَر فيديو الريل")
+    .setCallback((result) => {
+      if (result.action !== google.picker.Action.PICKED) return;
+      const docs = result[google.picker.Response.DOCUMENTS] || [];
+      const picked = docs[0]?.[google.picker.Document.ID];
+      if (picked) openFile(picked);
+    })
+    .build().setVisible(true);
+}
+
+/* ---------- actions ---------- */
+
+function refreshActions() {
+  const gate = canPublish({ metaApproved: config.metaApproved, file: state.file, clientId: state.clientId });
+  el.publish.disabled = !gate.ok;
+  el.schedule.disabled = !gate.ok;
+  el.prepare.disabled = !state.file;
+  el.copyCaption.disabled = !el.caption.value.trim();
+  el.gateNote.textContent = gate.ok
+    ? "زر واحد للمنصتين، ونتيجة كل منصة لحالها. إذا نجحت وحدة وتعطّلت التانية، بتعيد بس اللي تعطّلت."
+    : gate.reason;
+  const waiting = config.metaApproved ? "جاهز" : "بانتظار موافقة ميتا";
+  el.fbState.textContent = waiting;
+  el.igState.textContent = waiting;
+  el.fbName.textContent = "فيسبوك · " + CLIENT_NAMES[state.clientId];
+  el.igName.textContent = "إنستغرام · " + CLIENT_NAMES[state.clientId];
+}
+
+function renderQueue() {
+  el.queue.hidden = state.queue.length === 0;
+  el.queue.innerHTML = "";
+  for (const item of state.queue) {
+    const li = document.createElement("li");
+    const name = document.createElement("span");
+    name.textContent = `${CLIENT_NAMES[item.clientId] || item.clientId} · ${item.fileName || "ريل"}`;
+    const when = document.createElement("span");
+    when.className = "when";
+    when.textContent = new Date(item.at).toLocaleString("ar-SY", { dateStyle: "short", timeStyle: "short" }) + " · بانتظار ربط ميتا";
+    li.append(name, when);
+    el.queue.append(li);
+  }
+}
+
+async function copyCaption() {
+  const text = el.caption.value.trim();
+  if (!text) return;
+  try { await navigator.clipboard.writeText(text); toast("انسخ الكابشن ✅"); }
+  catch { toast("ما قدرنا ننسخ. حدّد النص وانسخه بإيدك."); }
+}
+
+async function prepare() {
+  if (!state.file) return;
+  if (state.objectUrl) {
+    const a = document.createElement("a");
+    a.href = state.objectUrl;
+    a.download = state.file.name || "reel.mp4";
+    a.click();
+  } else {
+    window.open(`https://drive.google.com/file/d/${state.file.id}/view`, "_blank", "noopener");
+  }
+  if (el.caption.value.trim()) { try { await navigator.clipboard.writeText(el.caption.value.trim()); } catch {} }
+  toast("الفيديو والكابشن جاهزين للنشر من Business Suite");
+}
+
+function queueSchedule() {
+  const check = validateSchedule(el.scheduleAt.value);
+  if (!check.ok) { toast(check.reason); return; }
+  if (!state.file) { toast("افتح فيديو من درايف أول."); return; }
+  state.queue.push({ at: new Date(el.scheduleAt.value).toISOString(), clientId: state.clientId, fileName: state.file.name, fileId: state.file.id });
+  saveQueue();
+  renderQueue();
+  toast("انحفظت الجدولة. بتنفّذ لما يتوصل حساب ميتا.");
+}
+
+/* ---------- wiring ---------- */
+
+el.open.addEventListener("click", () => {
+  const id = parseDriveFileId(el.link.value);
+  if (!id) { setFileStatus("الرابط مو رابط ملف درايف. الصق رابط الملف كامل أو معرّفه.", true); return; }
+  if (!originAllowed()) { setFileStatus("الربط بغوغل مو مفعّل على هالعنوان. افتح الصفحة من shafqmedia.com.", true); return; }
+  if (!state.token) {
+    if (!tokenClient) { setFileStatus("خدمة غوغل لسا ما حمّلت. جرّب بعد ثانية.", true); return; }
+    pendingFileId = id;
+    setFileStatus("اختَر حساب شفق من نافذة غوغل.");
+    tokenClient.requestAccessToken({ prompt: "consent" });
+    return;
+  }
+  openFile(id);
+});
+
+el.clients.addEventListener("click", (event) => {
+  const tile = event.target.closest(".tile");
+  if (!tile) return;
+  for (const other of el.clients.querySelectorAll(".tile")) other.classList.toggle("on", other === tile);
+  state.clientId = tile.dataset.client;
+  refreshActions();
+});
+
+el.caption.addEventListener("input", () => {
+  el.captionCount.textContent = String(el.caption.value.length);
+  el.capOverlay.textContent = el.caption.value.length > 110 ? el.caption.value.slice(0, 110) + "…" : el.caption.value;
+  el.capOverlay.hidden = !el.caption.value;
+  refreshActions();
+});
+
+el.suggest.addEventListener("click", () => {
+  setCaption(draftCaption(CLIENT_NAMES[state.clientId], state.file?.name || ""));
+  refreshActions();
+  toast("مسودة من اسم الملف. عدّلها قبل النشر.");
+});
+
+el.publish.addEventListener("click", () => toast("ربط ميتا مو جاهز بعد، فما اننشر شي."));
+el.schedule.addEventListener("click", queueSchedule);
+el.prepare.addEventListener("click", prepare);
+el.copyCaption.addEventListener("click", copyCaption);
+
+renderQueue();
+refreshActions();
+window.addEventListener("pagehide", clearPreview);
+
+const waitFor = (ready) => new Promise((resolve, reject) => {
+  let tries = 0;
+  const timer = setInterval(() => {
+    if (ready()) { clearInterval(timer); resolve(); }
+    else if (++tries > 100) { clearInterval(timer); reject(new Error("timeout")); }
+  }, 100);
+});
+try {
+  await waitFor(() => typeof globalThis.gapi?.load === "function" && googleReady());
+  await new Promise((resolve, reject) => gapi.load("picker", { callback: resolve, onerror: reject, timeout: 8000, ontimeout: reject }));
+  initGoogle();
+} catch {
+  setFileStatus("خدمة غوغل ما حمّلت. حدّث الصفحة أو افتحها بسفاري.", true);
+}
+
+</script>
 </body>
 </html>
