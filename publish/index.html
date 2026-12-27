@@ -268,7 +268,7 @@ function setCaption(value) {
   el.caption.value = value;
   el.captionCount.textContent = String(value.length);
   el.capOverlay.textContent = value.length > 110 ? value.slice(0, 110) + "…" : value;
-  el.capOverlay.hidden = !value;
+  el.capOverlay.hidden = !value || !el.video.hidden;
 }
 function clearPreview() {
   if (state.objectUrl) { URL.revokeObjectURL(state.objectUrl); state.objectUrl = null; }
@@ -352,6 +352,7 @@ async function openFile(id) {
       el.video.hidden = false;
       el.playIcon.hidden = true;
       el.emptyText.hidden = true;
+      el.capOverlay.hidden = true;
     } else {
       el.emptyText.textContent = "الملف كبير على المعاينة داخل الصفحة. بيتنزّل وقت التجهيز.";
       el.emptyText.hidden = false;
@@ -483,7 +484,7 @@ el.clients.addEventListener("click", (event) => {
 el.caption.addEventListener("input", () => {
   el.captionCount.textContent = String(el.caption.value.length);
   el.capOverlay.textContent = el.caption.value.length > 110 ? el.caption.value.slice(0, 110) + "…" : el.caption.value;
-  el.capOverlay.hidden = !el.caption.value;
+  el.capOverlay.hidden = !el.caption.value || !el.video.hidden;
   refreshActions();
 });
 
